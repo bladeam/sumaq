@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qhurakuna - Cuestionario de Plantas Medicinales</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        amber: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f4f7f5;
+        }
+        .option-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-card:hover:not(.disabled) {
+            transform: translateY(-2px);
+            border-color: #059669;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between p-4 sm:p-6 md:p-8">
+
+    <!-- Header / Navbar -->
+    <header class="max-w-4xl mx-auto w-full mb-6 text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-sm font-semibold mb-3">
+            <i class="fa-solid fa-leaf text-emerald-600"></i>
+            Capítulo 7: Qhurakuna
+        </div>
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-emerald-900 tracking-tight">
+            Yachayninchik: Plantas Medicinales
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 mt-2">
+            Pon a prueba tus conocimientos sobre la medicina tradicional y sus términos en Quechua
+        </p>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-3xl mx-auto w-full bg-white rounded-2xl shadow-xl shadow-emerald-900/5 border border-emerald-100 overflow-hidden fade-in">
+        
+        <!-- START SCREEN -->
+        <div id="start-screen" class="p-6 sm:p-10 text-center">
+            <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl shadow-inner">
+                <i class="fa-solid fa-mortar-pestle"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-800 mb-3">¿Listo para el desafío?</h2>
+            <p class="text-slate-600 mb-6 max-w-md mx-auto">
+                El cuestionario consta de 20 preguntas extraídas del documento oficial sobre propiedades medicinales, enfermedades y vocabulario.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-lg mx-auto mb-8 text-left text-sm">
+                <div class="bg-emerald-50/50 p-3 rounded-xl border border-emerald-100 flex items-center gap-3">
+                    <i class="fa-solid fa-list-check text-emerald-600 text-lg"></i>
+                    <div>
+                        <span class="block font-semibold text-slate-700">20 Preguntas</span>
+                        <span class="text-xs text-slate-500">Opción múltiple</span>
+                    </div>
+                </div>
+                <div class="bg-emerald-50/50 p-3 rounded-xl border border-emerald-100 flex items-center gap-3">
+                    <i class="fa-solid fa-bolt text-emerald-600 text-lg"></i>
+                    <div>
+                        <span class="block font-semibold text-slate-700">Inmediato</span>
+                        <span class="text-xs text-slate-500">Retroalimentación</span>
+                    </div>
+                </div>
+                <div class="bg-emerald-50/50 p-3 rounded-xl border border-emerald-100 flex items-center gap-3">
+                    <i class="fa-solid fa-language text-emerald-600 text-lg"></i>
+                    <div>
+                        <span class="block font-semibold text-slate-700">Quechua</span>
+                        <span class="text-xs text-slate-500">Vocabulario nativo</span>
+                    </div>
+                </div>
+            </div>
+            <button id="start-btn" class="w-full sm:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold rounded-xl transition duration-200 shadow-lg shadow-emerald-600/30">
+                Iniciar Cuestionario <i class="fa-solid fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div id="quiz-screen" class="hidden p-6 sm:p-8">
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="question-count" class="text-xs sm:text-sm font-semibold text-emerald-800">Pregunta 1 de 20</span>
+                    <span id="score-live" class="text-xs sm:text-sm font-medium text-slate-500">Puntos: 0</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-emerald-500 h-full w-0 transition-all duration-300 rounded-full"></div>
+                </div>
+            </div>
+
+            <!-- Question Box -->
+            <div class="mb-6">
+                <h3 id="question-text" class="text-lg sm:text-xl font-bold text-slate-800 leading-snug">
+                    <!-- Pregunta cargada con JS -->
+                </h3>
+            </div>
+
+            <!-- Options Grid -->
+            <div id="options-container" class="space-y-3 mb-6">
+                <!-- Opciones generadas por JS -->
+            </div>
+
+            <!-- Feedback Message -->
+            <div id="feedback-box" class="hidden p-4 rounded-xl border mb-6 text-sm sm:text-base fade-in">
+                <div class="flex items-start gap-3">
+                    <i id="feedback-icon" class="fa-solid text-xl mt-0.5"></i>
+                    <div>
+                        <h4 id="feedback-title" class="font-bold mb-1"></h4>
+                        <p id="feedback-desc" class="text-slate-600"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-end">
+                <button id="next-btn" class="hidden px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition duration-200 flex items-center gap-2">
+                    Siguiente <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div id="result-screen" class="hidden p-6 sm:p-10 text-center fade-in">
+            <div id="result-icon-bg" class="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl shadow-inner">
+                <i id="result-icon" class="fa-solid"></i>
+            </div>
+            
+            <h2 id="result-title" class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2"></h2>
+            <p id="result-subtitle" class="text-slate-600 mb-6"></p>
+
+            <!-- Score Summary Cards -->
+            <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto mb-8">
+                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                    <span class="block text-2xl font-bold text-emerald-700" id="final-score">0 / 20</span>
+                    <span class="text-xs text-slate-500 font-medium">Respuestas Correctas</span>
+                </div>
+                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                    <span class="block text-2xl font-bold text-emerald-700" id="final-percentage">0%</span>
+                    <span class="text-xs text-slate-500 font-medium">Porcentaje de Acierto</span>
+                </div>
+            </div>
+
+            <button id="restart-btn" class="px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition duration-200 shadow-md flex items-center gap-2 mx-auto">
+                <i class="fa-solid fa-rotate-right"></i> Intentar de Nuevo
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-4xl mx-auto w-full text-center mt-8 text-xs text-slate-400">
+        Material Educativo Quechua - Español &copy; Qhurakuna (Plantas Medicinales)
+    </footer>
+
+    <script>
+        // Banco de 20 preguntas basadas estrictamente en el documento proporcionado
+        const questions = [
+            {
+                question: "1. ¿Qué planta medicinal se utiliza para aliviar la tos (Ch'ujuta thañichin)?",
+                options: ["Kuka", "Anis", "Wira wira", "Perejil"],
+                answer: 2,
+                explanation: "Según el texto: Wira wira se utiliza para 'Ch'ujuta thañichin / thañin' (calmar o curar la tos)."
+            },
+            {
+                question: "2. La planta Rura (Ruda) es recomendada para:",
+                options: ["Wiksa nanaypaq", "Wayra unquykunapaq y Uma nanaypaq", "Jisp'ay phukuchu nanaypaq", "Gastritis nisqapaq"],
+                answer: 1,
+                explanation: "La Rura (Ruda) cura 'Wayra unquykunapaq' (enfermedades del viento) y 'Uma nanaypaq' (dolor de cabeza)."
+            },
+            {
+                question: "3. ¿Qué afecciones cura la Ritamu (Retama)?",
+                options: ["Jap'iqa unquykunata y Ariwatutu", "Wiksa k'ajaypaq", "Ch'ujuta thañichin", "Ruru nanaypaq"],
+                answer: 0,
+                explanation: "La Retama (Ritamu) saniyachin (cura) las enfermedades de Jap'iqa y Ariwatutu."
+            },
+            {
+                question: "4. ¿Qué beneficio medicinal tiene la Kuka (Coca)?",
+                options: ["Gastritis nisqapaq", "Wawa paqariyta yanapananpaq", "Ch'unchulapi khurukunatapis wañuchin", "Tukuy ch'ichita mayllan"],
+                answer: 1,
+                explanation: "La Kuka ayuda en el parto ('Wawa paqariyta yanapananpaq'), para dolor de estómago y detener sangrados."
+            },
+            {
+                question: "5. ¿Qué significa la expresión 'Jap'iqay' según el vocabulario del documento?",
+                options: ["Enfermedad estomacal por comer frío", "Dolor de cabeza producido por el viento", "Agarrar una enfermedad del alma (pachamama)", "Sanar la tos severa"],
+                answer: 2,
+                explanation: "El documento especifica claramente: 'Jap'iqay = Agarrar una enfermedad del alma (pachamama)'."
+            },
+            {
+                question: "6. ¿Para qué se utiliza la Manzanilla?",
+                options: ["Jisp'ay phukuchu nanaypaq, Ruru nanaypaq y Uma nanaypaq", "Wiksapi khurutapis wañuchin", "Yawarta llimphuchan", "Wawa paqariyta yanapananpaq"],
+                answer: 0,
+                explanation: "Manzanilla es útil para dolor de vejiga (Jisp'ay phukuchu), dolor de riñones (Ruru) y dolor de cabeza (Uma)."
+            },
+            {
+                question: "7. ¿Cuál de las siguientes plantas mata los parásitos intestinales (Ch'unchulapi khurukunatapis wañuchin)?",
+                options: ["Rumiru", "Payqu", "Altamisa", "Wira wira"],
+                answer: 1,
+                explanation: "El Payqu (Paico) sirve para el calor estomacal (Wiksa k'ajaypaq) y elimina parásitos de los intestinos."
+            },
+            {
+                question: "8. ¿Qué función cumple la Muqu muqu (Cola de caballo)?",
+                options: ["Ch'ujuta thañichin", "Ukhunchikta llimphuchan y Tukuy ch'ichita mayllan", "Wiksapi khurutapis wañuchin", "Gastritis nisqapaq"],
+                answer: 1,
+                explanation: "Muqu muqu (Cola de caballo) limpia nuestro organismo por dentro y lava toda la suciedad."
+            },
+            {
+                question: "9. ¿Para qué dolencia específica se indica el 'Jugo de papa'?",
+                options: ["Wayra unquykunapaq", "Uma nanaypaq", "Gastritis nisqapaq", "Ch'ujuta thañichin"],
+                answer: 2,
+                explanation: "En la lista del capítulo 7, el Jugo de papa está indicado explícitamente para 'Gastritis nisqapaq'."
+            },
+            {
+                question: "10. El Perejil tiene varias propiedades, entre las cuales destaca:",
+                options: ["Yawarta llimphuchan y Wawakunata mikhunayachin", "Jap'iqa unquykunata saniyachin", "Uma nanaypaq", "Wiksa k'ajaypaq"],
+                answer: 0,
+                explanation: "El Perejil limpia la sangre (Yawarta llimphuchan), detiene sangrados y estimula el apetito en niños."
+            },
+            {
+                question: "11. ¿Qué dolencias ayuda a tratar el Anis?",
+                options: ["Wiksa nanaypaq y Willallita achkhayachin", "Wayra unquykunapaq solas", "Jisp'ay phukuchu nanaypaq", "Ch'ujuta thañichin"],
+                answer: 0,
+                explanation: "El Anís alivia el dolor de estómago (Wiksa nanaypaq) e incrementa la leche materna (Willallita achkhayachin)."
+            },
+            {
+                question: "12. ¿Qué planta medicinal cura el dolor de cabeza (Uma nanaypaq)?",
+                options: ["Altamisa", "Payqu", "Wakataya", "Jugo de papa"],
+                answer: 0,
+                explanation: "La Altamisa está señalada en el documento específicamente para 'Uma nanaypaq' (dolor de cabeza)."
+            },
+            {
+                question: "13. ¿Para qué se utiliza la Hierbabuena?",
+                options: ["Wiksa punkiyta walliqyachin", "Ch'ujuta thañichin", "Jap'iqa unquykunata saniyachin", "Gastritis nisqapaq"],
+                answer: 0,
+                explanation: "La Hierbabuena alivia la hinchazón / inflamación del estómago ('Wiksa punkiyta walliqyachin')."
+            },
+            {
+                question: "14. ¿Qué propiedad se atribuye a la Wakataya según el documento?",
+                options: ["Wiksapi khurutapis wañuchin", "Uma nanaypaq", "Yawarta llimphuchan", "Ruru nanaypaq"],
+                answer: 0,
+                explanation: "La Wakataya mata los gusanos/parásitos del estómago ('Wiksapi khurutapis wañuchin')."
+            },
+            {
+                question: "15. ¿Para qué sirve la Yana muña?",
+                options: ["Wiksa nanaypaq", "Ch'ujuta thañichin", "Jisp'ay phukuchu nanaypaq", "Ariwatutapis saniyachin"],
+                answer: 0,
+                explanation: "La Yana muña está catalogada para 'Wiksa nanaypaq' (dolor de estómago)."
+            },
+            {
+                question: "16. En la conversación de ejemplo, Juan dice: 'wiksay, umay nanachkawan...'. ¿Qué le ocurre?",
+                options: ["Le duele los pies y la espalda", "Le duele el estómago y la cabeza", "Tiene tos y fiebre alta", "Le duele la garganta"],
+                answer: 1,
+                explanation: "'Wiksa' es estómago y 'uma' es cabeza. Juan manifiesta dolor de estómago y de cabeza."
+            },
+            {
+                question: "17. ¿Qué significa 'Yawar llimphuchanapaq' en español?",
+                options: ["Para limpiar la sangre", "Para el dolor de cabeza", "Para calmar la tos", "Para curar la vesícula"],
+                answer: 0,
+                explanation: "'Yawar' significa sangre y 'llimphuchanapaq' significa para limpiar o purificar."
+            },
+            {
+                question: "18. El Rumiru (Romero) es útil para varias cosas, EXCEPTO:",
+                options: ["Yawar llimphuchanapaq", "Wayra unquykunapaqpis", "Wiksa unquykunapaqpis", "Gastritis nisqapaq"],
+                answer: 3,
+                explanation: "El Romero sirve para la sangre, males de viento y estómago, pero la Gastritis se indicó para el jugo de papa."
+            },
+            {
+                question: "19. ¿Qué síntoma indica Juan con 'chirichirita jump'ichkani'?",
+                options: ["Está sudando con escalofríos/frió", "Tiene diarrea severa", "No puede dormir", "Tiene pérdida de hambre"],
+                answer: 0,
+                explanation: "'Chirichiri' alude al frío/escalofrío y 'jump'ichkani' a estar sudando."
+            },
+            {
+                question: "20. En Quechua, ¿cómo se dice 'dolor de riñones' según la tabla de la Manzanilla?",
+                options: ["Jisp'ay phukuchu nanay", "Ruru nanay", "Uma nanay", "Wiksa nanay"],
+                answer: 1,
+                explanation: "'Ruru' hace referencia a los riñones, por tanto 'Ruru nanaypaq' es para el dolor de riñones."
+            }
+        ];
+
+        // Estado del Juego
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+
+        // Elementos del DOM
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        const questionCount = document.getElementById('question-count');
+        const scoreLive = document.getElementById('score-live');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackDesc = document.getElementById('feedback-desc');
+
+        // Listeners
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', loadNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reiniciar estado de la pregunta
+            selectedOption = null;
+            nextBtn.classList.add('hidden');
+            feedbackBox.classList.add('hidden');
+            
+            const q = questions[currentQuestionIndex];
+            
+            // Actualizar interfaz
+            questionCount.textContent = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+            scoreLive.textContent = `Puntos: ${score}`;
+            progressBar.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+            
+            questionText.textContent = q.question;
+            
+            // Cargar opciones
+            optionsContainer.innerHTML = '';
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = `option-card w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-emerald-500 bg-white flex items-center justify-between group font-medium text-slate-700`;
+                btn.onclick = () => selectAnswer(index);
+                
+                const optionLetter = String.fromCharCode(97 + index); // a, b, c, d
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-emerald-100 group-hover:text-emerald-700 text-slate-500 flex items-center justify-center font-bold text-sm transition-colors">
+                            ${optionLetter.toUpperCase()}
+                        </span>
+                        <span>${option}</span>
+                    </div>
+                    <i class="fa-regular fa-circle text-slate-300 text-lg group-hover:text-emerald-500 transition-colors"></i>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(index) {
+            if (selectedOption !== null) return; // Evitar selecciones múltiples
+            selectedOption = index;
+
+            const q = questions[currentQuestionIndex];
+            const optionButtons = optionsContainer.children;
+            const isCorrect = index === q.answer;
+
+            if (isCorrect) {
+                score++;
+                scoreLive.textContent = `Puntos: ${score}`;
+            }
+
+            // Deshabilitar todas las opciones y aplicar estilos visuales
+            for (let i = 0; i < optionButtons.length; i++) {
+                const btn = optionButtons[i];
+                btn.classList.add('disabled', 'cursor-default');
+                btn.onclick = null; // Remover click event
+
+                const icon = btn.querySelector('i');
+
+                if (i === q.answer) {
+                    // Opción Correcta
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50/50 flex items-center justify-between font-medium text-emerald-900";
+                    icon.className = "fa-solid fa-circle-check text-emerald-600 text-xl";
+                } else if (i === index && !isCorrect) {
+                    // Opción Incorrecta seleccionada
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-rose-400 bg-rose-50/50 flex items-center justify-between font-medium text-rose-900";
+                    icon.className = "fa-solid fa-circle-xmark text-rose-500 text-xl";
+                } else {
+                    // Otras opciones
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-slate-100 bg-white flex items-center justify-between font-medium text-slate-400 opacity-60";
+                    icon.className = "fa-regular fa-circle text-slate-200 text-lg";
+                }
+            }
+
+            // Mostrar Feedback
+            feedbackBox.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackBox.className = "p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 mb-6 fade-in";
+                feedbackIcon.className = "fa-solid fa-circle-check text-emerald-600 text-xl mt-0.5";
+                feedbackTitle.textContent = "¡Correcto! (Allin)";
+            } else {
+                feedbackBox.className = "p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 mb-6 fade-in";
+                feedbackIcon.className = "fa-solid fa-circle-exclamation text-rose-600 text-xl mt-0.5";
+                feedbackTitle.textContent = "Incorrecto";
+            }
+            feedbackDesc.textContent = q.explanation;
+
+            // Mostrar botón Siguiente
+            nextBtn.classList.remove('hidden');
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.innerHTML = `Ver Resultados <i class="fa-solid fa-trophy ml-1"></i>`;
+            } else {
+                nextBtn.innerHTML = `Siguiente <i class="fa-solid fa-chevron-right ml-1"></i>`;
+            }
+        }
+
+        function loadNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('final-score').textContent = `${score} / ${questions.length}`;
+            document.getElementById('final-percentage').textContent = `${percentage}%`;
+
+            const iconBg = document.getElementById('result-icon-bg');
+            const icon = document.getElementById('result-icon');
+            const title = document.getElementById('result-title');
+            const subtitle = document.getElementById('result-subtitle');
+
+            if (percentage >= 80) {
+                iconBg.className = "w-24 h-24 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-6 text-4xl shadow-inner";
+                icon.className = "fa-solid fa-award";
+                title.textContent = "¡Excelente Trabajo! / ¡Ancha waliq!";
+                subtitle.textContent = "Tienes un conocimiento sobresaliente sobre el uso de las plantas medicinales y vocabulario en Quechua.";
+            } else if (percentage >= 50) {
+                iconBg.className = "w-24 h-24 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-6 text-4xl shadow-inner";
+                icon.className = "fa-solid fa-thumbs-up";
+                title.textContent = "¡Buen Intento! / Waliqlla";
+                subtitle.textContent = "Has demostrado buen conocimiento, aunque puedes repasar algunos conceptos del documento.";
+            } else {
+                iconBg.className = "w-24 h-24 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-6 text-4xl shadow-inner";
+                icon.className = "fa-solid fa-book-open";
+                title.textContent = "Sigue Practicando";
+                subtitle.textContent = "Te recomendamos revisar el texto de Qhurakuna y volver a intentarlo.";
+            }
+        }
+    </script>
+</body>
+</html>
