@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario de Quechua</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --correct-color: #2ecc71;
+            --incorrect-color: #c0392b;
+            --bg-color: #f0f4f8;
+            --card-bg-color: #fff;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: var(--secondary-color);
+            margin-bottom: 5px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+
+        .container {
+            background-color: var(--card-bg-color);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .section {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .section.active {
+            display: flex;
+        }
+
+        #setup-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        label {
+            font-weight: bold;
+            color: var(--primary-color);
+            text-align: left;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        #quiz-section h2, #quiz-section #student-name {
+            margin: 0 0 20px 0;
+        }
+
+        #student-name {
+            font-size: 1.5em;
+            color: var(--accent-color);
+            min-height: 25px;
+        }
+
+        #drawn-word-container {
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        #drawn-word {
+            font-size: 5em;
+            font-weight: bold;
+            color: var(--secondary-color);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .blink {
+            animation: blink 0.5s linear 6;
+        }
+
+        #options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background-color: #ecf0f1;
+            color: var(--primary-color);
+            border: 2px solid #bdc3c7;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .option-btn:hover {
+            background-color: #dce0e3;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-color);
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--incorrect-color);
+            color: white;
+            border-color: #e74c3c;
+        }
+
+        #feedback-container {
+            min-height: 30px;
+            margin-top: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        #feedback {
+            color: var(--correct-color);
+        }
+        
+        #next-question-btn, #finish-btn {
+            margin-top: 20px;
+        }
+
+        #results-section {
+            text-align: left;
+        }
+
+        #results-section h2 {
+            text-align: center;
+        }
+
+        #results-list {
+            list-style-type: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        #results-list li {
+            background-color: #f4f8fb;
+            border: 1px solid #e0e6ec;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .score-correct {
+            color: var(--correct-color);
+            font-weight: bold;
+        }
+        
+        .score-incorrect {
+            color: var(--incorrect-color);
+            font-weight: bold;
+        }
+
+        #restart-btn {
+            background-color: var(--accent-color);
+        }
+        
+        #restart-btn:hover {
+            background-color: #c0392b;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Cuestionario de Quechua</h1>
+
+    <div class="container" id="main-container">
+
+        <div id="setup-section" class="section active">
+            <h2>Configuración del Cuestionario</h2>
+            <form id="setup-form">
+                <label for="student-names">Lista de Estudiantes (uno por línea):</label>
+                <textarea id="student-names" placeholder="Ejemplo:&#10;Juan&#10;Ana&#10;Pedro"></textarea>
+                
+                <button type="submit" class="btn">Empezar Cuestionario</button>
+            </form>
+        </div>
+
+        <div id="quiz-section" class="section">
+            <h2 id="student-name"></h2>
+            
+            <div id="drawn-word-container">
+                <span id="drawn-word"></span>
+            </div>
+            
+            <div id="options-container"></div>
+            
+            <div id="feedback-container">
+                <span id="feedback"></span>
+            </div>
+            
+            <button id="next-question-btn" class="btn" style="display: none;">Siguiente Pregunta</button>
+            <button id="finish-btn" class="btn" style="display: none;">Finalizar Cuestionario</button>
+        </div>
+
+        <div id="results-section" class="section">
+            <h2>Resultados del Cuestionario</h2>
+            <ul id="results-list"></ul>
+            <button id="restart-btn" class="btn">Volver a Empezar</button>
+        </div>
+
+    </div>
+
+    <script>
+        const database = `akllay	escoger
+aklluy	tartamudear
+allay	cavar
+amiy	Empalagar,hastiar
+apay	llevar
+aquy	Recoger arena
+aqhay	elaborar chicha
+arawiy	componer versos
+armay	bañar
+arqhiy	respirar con dificultad
+asiy	reir
+asnay	heder, despedir mal olor
+astay	transportar
+atiy	poder
+away	tejer
+awqay	guerrear
+ayñay	ladrar
+ayqiy	huir
+aysay	jalar
+aytiy	enjuagar
+aywiy	pulupar
+chakay	cruzar
+challpuy	humedecer
+chaqmay	recolectar productos no recogidos
+chaqnay	cargar
+chaqruy	mezclar
+chayay	llegar
+chimpay	acercarse
+chinkay	perderse
+chiqniy	odiar
+chiriy	hacer frio
+chukuy	acuclillarse
+chulluy	remojar
+chuqay	arrojar piedras
+churay	poner
+ch'allay	brindar
+ch'allpay	salpicar
+ch'anqay	arrojar
+ch'aqchuy	rociar
+ch'aqway	hacer bulla
+ch'arkiy	hacer tasajo
+ch'atay	cerrar con candado
+ch'away	ordeñar
+ch'ipay	embalar
+ch'iqtay	rajar leña
+ch'irmiy	parpadear
+ch'irway	escurrir la ropa
+ch'umay	esprimir
+ch'unqay	chupar
+ch'uskiy	desollar
+ch'utiy	hacer carambola
+chhapuy	mezclar agua con harina
+chhasay	peer
+chhukuy	acunar
+chhuruy	picotear
+chhusuy	desinflarse
+chhutuy	picotear
+ichhuy	segar
+illay	brillar
+inqhay	atizar
+iñiy	creer, tener fé
+ismuy	podrirse
+jak'uy	moler harina
+jallmay	aporcar
+jampiy	curar
+jamuy	venir
+jank'ay	tostar maiz
+janllay	abrir la boca
+jap'ay	erupto
+jap'iy	agarrar
+jarka'ay	atajar
+jasp'iy	arañar
+jatariy	levantarse
+jawiy	untar
+jayt'ay	patear
+jayway	alcanzar
+jich'ay	derramar, verter
+jillpuy	sangrar
+jisp'ay	orinar
+jumpiy	sudar
+junt'ay	llenar, cumplir una obligación
+juqhariy	levantar
+jurqhuy	sacar afuera
+jutku'y	agujerear
+kachay	enviar
+kallchay	segar
+kallpay	hacer fuerza
+kanay	hacer fogata
+kankay	asar
+kawsay	vivir
+kaynay	descansar
+kichay	abrir
+killay	alumbrar la luna
+kuchuy	cortar
+kuntuy	perfumar
+kutay	moler
+kutiy	volver
+kuyuy	moverse
+k'ajay	hacer calor
+k'amiy	Reprender
+k'anchay	alumbrar
+k'antiy	torcer en rueca hilo de dos o mas ramales
+k'aray	doler fuerte
+k'arkuy	avinagrarse
+k'askay	adherir
+k'illpiy	marcar el ganado
+k'iriy	herir
+k'iruy	fajar
+k'ichkiy	apretujar
+k'isñiy	encajar
+k'umpuy	tapar
+k'utuy	cortar
+khakay	encajar
+khallay	abrir brecha
+khamuy	masticar
+khaniy	morder
+khapay	dar zancadas
+khituy	frotar
+khiwiy	envolver
+khuchuy	cortar
+khuskiy	examinar
+khuyay	compadecer, amar
+khuyuy	silvar
+laqray	rajarse
+lat'ay	caminar de 4 pies
+lawray	arder
+llakiy	entristecerse
+llamiy	probar
+llamk'ay	trabajar
+llamt'ay	rajar leña
+llamkhay	palpar
+llaqhiy	deshojar
+llaqllay	labrar la madera
+llaqway	lamer
+llawsay	babear
+llik'iy	desgarrar
+llimp'iy	pintar
+lliqhuy	mirar de soslayo
+lluchk'ay	resbalarse
+lluch'uy	despelar
+lluk'iy	traer debajo del brazo
+llump'ay	limpiar
+llumk'iy	pulir, lustrar
+llunk'uy	adular
+lluq'ay	trepar
+lluqchiy	palpar
+lluqsiy	salir afuera
+llut'ay	embadunar
+machay	emborracharse
+mach'ay	adherir
+malliy	gustar, catar
+mallkiy	plantar
+manchay	tener miedo
+manuy	prestar, fiar
+mañay	prestar
+maqay	pegar
+maqch'iy	enjuagar
+marq'ay	llevar en brazos
+mask'ay	buscar
+mast'ay	tender, extender
+mat'iy	apretar
+mayllay	lavar
+mayt'uy	envolver
+michiy	pastar el ganado
+mikhuy	comer
+millpuy	tragar
+miray	aumentarse
+misk'ay	tropezar
+mismiy	filtrar
+muchuy	padecer, sufrir
+much'ay	besar
+muchuy	sufrir
+munay	querer
+muskhiy	oler
+musphay	estar en error
+musquy	soñar
+musyay	sentir
+muyuy	dar vueltas
+nanay	doler
+napay	saludar
+ñak'ay	degollar
+ñaqch'ay	peinar
+ñat'uy	aplastar
+ñit'iy	apretar
+ñiy	decir
+ñukñay	engañar
+ñuñuy	lactar
+ñut'uy	machacar
+pakay	esconder
+pallay	recoger del suelo
+pantay	equivocarse
+paray	llover
+pichay	barrer
+pikchuy	masticar coca
+piqtuy	mezclar
+pirqay	construir paredes
+pirway	construir depósitos
+pituy	comer el maiz tostado y pulverizado
+puchuy	sobrar
+pukllay	jugar
+punkiy	hinchar
+puñuy	dormir
+puquy	madurar
+puriy	caminar
+pusay	conducir
+p'akiy	romper en pedazos
+p'ampay	enterrar
+p'aspay	secarse u agrietarse la piel
+p'atay	morder
+p'inqay	avergonzado
+p'itay	tejer
+p'itiy	arrancar
+p'utuy	germinar
+phaskay	soltar
+phanchiy	echar brotes
+phaqchay	caer el agua en cascada
+pharpay	batir las alas
+phatay	reventar
+phaway	volar
+phinkiy	saltar sobre un pie
+phiriy	preparar el phiri
+phuchkay	hilar
+phukuy	soplar
+phullpuy	hervir
+phurmuy	rebosar
+phutiy	estar triste
+phuyuy	anublarse
+qallariy	comenzar
+qaray	alimentar
+qasay	helar
+qawiy	asolear la oca
+qayllay	acercarse
+qaywiy	agitar, mover un líquido
+qillqay	escribir
+qunqay	olvidar
+qurmay	rodar
+qutuy	apilar, amontonar
+quy	dar
+q'apay	heder
+q'apiy	apretar la mano
+q'aqchay	dar de latigazos
+q'asay	desportillar
+q'ichay	evacuar diarrea
+q'imiy	apoyar
+q'impiy	enrollar
+q'ipiy	cargar
+q'usniy	humear
+qhachqay	roer
+qhalliy	echar un líquido
+qhapariy	gritar
+qhaquy	frotar
+qharquy	desterrar
+qhatay	cubrir
+qhatiy	seguir
+qhatuy	vender
+qhaway	ver
+qhichuy	quitar
+qhipay	quedarse
+qhispiy	salvarse
+qhuray	desherbar
+qhurquy	roncar
+qhutuy	sorber los mocos
+rak'iy	dividir
+rantiy	comprar
+rikch'ariy	despertar
+rikuy	ver
+rimay	hablar
+riqsiy	conocer
+rit'iy	nevar
+riy	ir
+ruthuy	cortar cabellos
+ruway	hacer
+samay	respirar, descansar
+saqiy	dejar
+saqmay	pegar con los puños
+saqsay	hartarse
+saqiy	dejar
+saruy	pisar
+sat'iy	abarrotar
+saway	enlazar, casar
+sayay	ponerse de pie
+sayk'uy	cansarse
+sik'iy	arrancar
+silluy	arañar
+simp'ay	trenzar
+sinruy	enfilar
+sipiy	asfixiar
+sip'uy	fruncir
+siq'iy	dibujar
+siqsiy	escocer
+siray	coser
+siriy	recostarse
+suchuy	recorrer
+sunt'iy	revolcarse
+supiy	peer
+suruy	chorrear
+sut'uy	gotear
+suway	robar
+suyay	esperar
+suysuy	cernir
+takay	golpear
+takiy	cantar
+tanqay	empujar
+tapuy	preguntar
+tariy	encontrar
+tarpuy	sembrar
+tawqay	amontonar
+tikay	hacer adobes
+tikray	colocar al revés
+tinkuy	encontrarse
+tipiy	cosechar maiz
+tiyay	sentarse
+tukuy	terminar
+tunkiy	dudar
+tumpay	acusar
+tupuy	medir, pesar
+tuqtuy	cloquear
+tusuy	bailar
+tuytuy	flotar
+t'akay	derramar
+t'aqay	separar
+t'aqllay	palmear
+t'aqsay	lavar
+t'ikay	florecer
+t'impuy	hervir
+t'inkiy	unir, aparear
+t'ipay	prender con el prendedor
+t'ipiy	arrancar (hilo)
+t'iqiy	embutir
+t'iray	arrancar
+t'iqway	descascarar
+t'uqpiy	hurgar, remover el fuego
+t'uqsiy	pinchar
+t'uqyay	reventar
+thamay	caminar sin rumbo
+thantay	envejecer, raer la ropa usándola
+thañiy	cesar amainar
+thasnuy	apagar
+thatay	beber en demasía
+thatkiy	andar
+thawtiy	disparatar
+thunkuy	saltar en un pie
+thuñiy	derribar
+thuqay	escupir
+thutay	apolillarse
+unquy	enfermarse
+upyay	beber
+upiy	beber a sorbos
+uqllay	empollar, calentar con el cuerpo
+urmay	caerse
+usuy	desperdiciarse
+utqhay	apresurarse
+uyway	criar
+wachay	parir
+wach'iy	picar los insectos
+wamp'uy	navegar
+wanay	escarmentar
+wantuy	conducir en litera
+wanuy	abonar
+wañuy	morir
+waqay	llorar
+waqtay	golpear
+waqyay	llamar
+warkhuy	colgar
+watay	amarrar
+watuy	adivinar
+wayk'uy	cocinar
+waylluy	amar, acariciar
+wayt'ay	nadar
+wichq'ay	cerrar
+wikch'uy	echar lejos
+willay	avisar
+winay	llenar
+wiñay	crecer
+wisiy	sacar agua con un jarro
+yachay	saber
+yapay	añadir
+yarqay	tener hambre
+yaykuy	entrar
+yupay	contar
+yuyay	pensar, recordar
+kay	ser
+ñawiriy	leer
+kutichiy	responder
+Yachachiy	enseñar
+yachakuy	aprender`;
+
+        const setupSection = document.getElementById('setup-section');
+        const quizSection = document.getElementById('quiz-section');
+        const resultsSection = document.getElementById('results-section');
+
+        const setupForm = document.getElementById('setup-form');
+        const studentNamesInput = document.getElementById('student-names');
+
+        const studentNameEl = document.getElementById('student-name');
+        const drawnWordEl = document.getElementById('drawn-word');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback');
+        const nextQuestionBtn = document.getElementById('next-question-btn');
+        const finishBtn = document.getElementById('finish-btn');
+
+        const resultsListEl = document.getElementById('results-list');
+        const restartBtn = document.getElementById('restart-btn');
+
+        let students = [];
+        let studentIndex = 0;
+        let allWords = [];
+        let currentQuestion = null;
+        let isAnswered = false;
+        let currentStudent = null;
+
+        const allWordsDatabase = database.split('\n').map(line => {
+            const [quechua, spanish] = line.split('\t');
+            return { quechua: quechua.trim(), spanish: spanish.trim() };
+        }).filter(item => item.quechua && item.spanish);
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        setupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const names = studentNamesInput.value.split('\n').map(s => s.trim()).filter(s => s.length > 0);
+            
+            students = names.map(name => ({
+                name: name,
+                score: 0,
+                history: []
+            }));
+
+            startGame();
+        });
+
+        function startGame() {
+            setupSection.classList.remove('active');
+            quizSection.classList.add('active');
+            resultsSection.classList.remove('active');
+            
+            allWords = [...allWordsDatabase];
+            shuffle(allWords);
+            studentIndex = 0;
+
+            finishBtn.style.display = 'block';
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            if (allWords.length === 0) {
+                alert('¡Se han agotado las palabras! Finaliza el cuestionario para ver los resultados.');
+                return;
+            }
+
+            isAnswered = false;
+            feedbackEl.textContent = '';
+            nextQuestionBtn.style.display = 'none';
+
+            // Asignar el turno al estudiante actual
+            if (students.length > 0) {
+                currentStudent = students[studentIndex];
+                studentNameEl.textContent = `Turno de: ${currentStudent.name}`;
+            } else {
+                currentStudent = null;
+                studentNameEl.textContent = '¡A practicar!';
+            }
+
+            // Seleccionar una palabra al azar
+            const wordData = allWords.pop();
+            currentQuestion = wordData;
+            
+            drawnWordEl.textContent = wordData.quechua;
+            drawnWordEl.title = wordData.spanish;
+            drawnWordEl.classList.add('blink');
+            setTimeout(() => {
+                drawnWordEl.classList.remove('blink');
+            }, 3000);
+
+            // Generar opciones de respuesta
+            const options = [wordData.spanish];
+            const incorrectOptions = [...allWordsDatabase].filter(item => item.spanish !== wordData.spanish);
+            shuffle(incorrectOptions);
+            for (let i = 0; i < 3 && i < incorrectOptions.length; i++) {
+                options.push(incorrectOptions[i].spanish);
+            }
+            shuffle(options);
+            
+            renderOptions(options, wordData.spanish);
+            
+            // Preparar el índice para el siguiente turno
+            if (students.length > 0) {
+                studentIndex = (studentIndex + 1) % students.length;
+            }
+        }
+
+        function renderOptions(options, correctAnswer) {
+            optionsContainer.innerHTML = '';
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.addEventListener('click', () => checkAnswer(btn, option, correctAnswer));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(clickedBtn, selectedAnswer, correctAnswer) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const allOptions = optionsContainer.querySelectorAll('.option-btn');
+            allOptions.forEach(btn => btn.disabled = true);
+
+            const isCorrect = selectedAnswer === correctAnswer;
+            
+            if (isCorrect) {
+                feedbackEl.textContent = '¡Correcto!';
+                feedbackEl.style.color = 'var(--correct-color)'; // Corrección de sintaxis
+                clickedBtn.classList.add('correct');
+                if (currentStudent) {
+                    currentStudent.score++;
+                    currentStudent.history.push({ word: currentQuestion.quechua, answer: 'correcta' });
+                }
+            } else {
+                feedbackEl.textContent = `Incorrecto. La respuesta correcta era: ${correctAnswer}`;
+                feedbackEl.style.color = 'var(--incorrect-color)'; // Corrección de sintaxis
+                clickedBtn.classList.add('incorrect');
+                const correctButton = Array.from(allOptions).find(btn => btn.textContent === correctAnswer);
+                if (correctButton) {
+                    correctButton.classList.add('correct');
+                }
+                if (currentStudent) {
+                    currentStudent.history.push({ word: currentQuestion.quechua, answer: 'incorrecta', correctAnswer: correctAnswer });
+                }
+            }
+            
+            nextQuestionBtn.style.display = 'block';
+        }
+
+        finishBtn.addEventListener('click', showResults);
+        nextQuestionBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', () => window.location.reload());
+
+        function showResults() {
+            quizSection.classList.remove('active');
+            resultsSection.classList.add('active');
+            resultsListEl.innerHTML = '';
+
+            if (students.length === 0) {
+                const totalCorrect = allWordsDatabase.length - allWords.length - (currentStudent ? currentStudent.history.filter(q => q.answer === 'incorrecta').length : 0);
+                const totalIncorrect = (currentStudent ? currentStudent.history.filter(q => q.answer === 'incorrecta').length : 0);
+                
+                const summaryHtml = `
+                    <li>
+                        <div>Resumen de tus resultados:</div>
+                        <div>Correctas: <span class="score-correct">${totalCorrect}</span>, Incorrectas: <span class="score-incorrect">${totalIncorrect}</span></div>
+                    </li>
+                `;
+                resultsListEl.innerHTML = summaryHtml;
+
+            } else {
+                students.forEach(student => {
+                    const correctCount = student.history.filter(h => h.answer === 'correcta').length;
+                    const incorrectCount = student.history.filter(h => h.answer === 'incorrecta').length;
+                    
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <strong>${student.name}</strong>
+                        <div>Correctas: <span class="score-correct">${correctCount}</span>, Incorrectas: <span class="score-incorrect">${incorrectCount}</span></div>
+                    `;
+                    
+                    const detailsBtn = document.createElement('button');
+                    detailsBtn.textContent = 'Ver detalles';
+                    detailsBtn.className = 'btn';
+                    detailsBtn.style.fontSize = '0.9em';
+                    detailsBtn.style.padding = '8px 15px';
+                    detailsBtn.style.backgroundColor = '#7f8c8d';
+                    detailsBtn.style.marginTop = '0';
+                    detailsBtn.addEventListener('click', () => {
+                        alert(`Historial de ${student.name}:\n\n` + student.history.map(item => {
+                            const result = item.answer === 'correcta' ? 'Correcta' : `Incorrecta (correcta: ${item.correctAnswer})`;
+                            return `• ${item.word}: ${result}`;
+                        }).join('\n'));
+                    });
+                    li.appendChild(detailsBtn);
+                    resultsListEl.appendChild(li);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
