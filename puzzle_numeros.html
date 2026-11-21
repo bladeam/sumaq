@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puzzle Numérico en Quechua</title>
+    <style>
+        :root {
+            --grid-size: 3;
+            --tile-size: 100px;
+            --primary: #e67e22;
+            --bg-dark: #2c3e50;
+            --bg-panel: #34495e;
+            --accent: #2ecc71;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: var(--bg-dark);
+            color: #ecf0f1;
+        }
+
+        h1 {
+            color: var(--primary);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        #game-setup, #puzzle-container, #win-message {
+            background-color: var(--bg-panel);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            max-width: 90%;
+        }
+
+        #game-setup label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        #game-setup input, #game-setup select {
+            padding: 10px;
+            font-size: 1em;
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 250px;
+            box-sizing: border-box;
+        }
+
+        #timer-display {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--accent);
+            font-family: monospace;
+        }
+
+        #board {
+            display: grid;
+            grid-template-columns: repeat(var(--grid-size), var(--tile-size));
+            grid-template-rows: repeat(var(--grid-size), var(--tile-size));
+            gap: 8px;
+            background-color: #7f8c8d;
+            border: 8px solid #7f8c8d;
+            border-radius: 10px;
+            margin: 20px auto;
+        }
+
+        .tile {
+            width: var(--tile-size);
+            height: var(--tile-size);
+            background-color: #3498db;
+            color: white;
+            font-size: calc(var(--tile-size) * 0.18);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 6px;
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.2);
+            text-align: center;
+            padding: 5px;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        .tile:hover {
+            transform: scale(1.02);
+            background-color: #2980b9;
+        }
+
+        .empty {
+            background-color: rgba(255,255,255,0.05);
+            box-shadow: none;
+            cursor: default;
+        }
+
+        #win-message {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            border: 3px solid var(--accent);
+            min-width: 300px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background-color: var(--accent);
+            color: white;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        
+        button:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .stats-highlight {
+            color: var(--primary);
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Puzzle Numérico en Quechua</h1>
+
+    <div id="game-setup">
+        <label for="player-name">Tu nombre:</label>
+        <input type="text" id="player-name" value="Jugador">
+        
+        <label for="grid-size">Tamaño del puzzle:</label>
+        <select id="grid-size">
+            <option value="3">3x3 (Fácil)</option>
+            <option value="4">4x4 (Difícil)</option>
+        </select>
+        
+        <label for="game-time">Tiempo límite:</label>
+        <select id="game-time">
+            <option value="2">2 minutos</option>
+            <option value="5">5 minutos</option>
+            <option value="15" selected>15 minutos</option>
+        </select>
+        
+        <div id="controls">
+            <button id="start-button">¡Empezar a Jugar!</button>
+        </div>
+    </div>
+
+    <div id="puzzle-container" style="display: none;">
+        <div id="timer-display">00:00</div>
+        <div id="board"></div>
+        <div id="info-message" style="color: #e74c3c; height: 20px;"></div>
+    </div>
+
+    <div id="win-message">
+        <h2 style="color: var(--accent);">¡Kusa! (¡Excelente!)</h2>
+        <div id="win-details"></div>
+        <br>
+        <button onclick="resetGame()">Jugar de nuevo</button>
+    </div>
+
+    <script>
+        const quechuaWords = [
+            'juk', 'iskay', 'kimsa', 'tawa', 'phichqa', 'suqta', 'qanchis', 'pusaq', 'jisq\'un', 
+            'chunka', 'chunka jukniyuq', 'chunka iskayniyuq', 'chunka kimsayuq', 'chunka tawayuq', 'chunka phichqayuq'
+        ];
+        
+        let board = [];
+        let emptyIndex = 0;
+        let gridSize = 3;
+        let timerInterval = null;
+        let timeRemaining = 0;
+        let initialTime = 0;
+        let moves = 0;
+
+        const boardElement = document.getElementById('board');
+        const infoMessage = document.getElementById('info-message');
+        const startButton = document.getElementById('start-button');
+        const setupContainer = document.getElementById('game-setup');
+        const puzzleContainer = document.getElementById('puzzle-container');
+        const winModal = document.getElementById('win-message');
+        const winDetails = document.getElementById('win-details');
+        const timerDisplay = document.getElementById('timer-display');
+
+        function createBoard() {
+            boardElement.innerHTML = '';
+            board = [];
+            const totalTiles = gridSize * gridSize;
+            const numbers = Array.from({ length: totalTiles - 1 }, (_, i) => i + 1);
+            numbers.push(0);
+
+            let shuffledNumbers;
+            do {
+                shuffledNumbers = [...numbers].sort(() => Math.random() - 0.5);
+            } while (!isSolvable(shuffledNumbers));
+
+            shuffledNumbers.forEach((num, i) => {
+                const tile = document.createElement('div');
+                tile.classList.add('tile');
+                if (num === 0) {
+                    tile.classList.add('empty');
+                    emptyIndex = i;
+                } else {
+                    tile.textContent = quechuaWords[num - 1];
+                    tile.dataset.value = num;
+                    tile.onclick = () => moveTile(i);
+                }
+                board.push(tile);
+            });
+
+            boardElement.style.setProperty('--grid-size', gridSize);
+            boardElement.style.setProperty('--tile-size', gridSize === 4 ? '80px' : '110px');
+            renderBoard();
+        }
+        
+        function isSolvable(arr) {
+            let inversions = 0;
+            const flatArr = arr.filter(n => n !== 0);
+            for (let i = 0; i < flatArr.length; i++) {
+                for (let j = i + 1; j < flatArr.length; j++) {
+                    if (flatArr[i] > flatArr[j]) inversions++;
+                }
+            }
+            if (gridSize % 2 !== 0) return inversions % 2 === 0;
+            const emptyRowFromBottom = gridSize - Math.floor(arr.indexOf(0) / gridSize);
+            return (inversions + emptyRowFromBottom) % 2 === 0;
+        }
+
+        function moveTile(index) {
+            const row = Math.floor(index / gridSize);
+            const col = index % gridSize;
+            const emptyRow = Math.floor(emptyIndex / gridSize);
+            const emptyCol = emptyIndex % gridSize;
+
+            if (Math.abs(row - emptyRow) + Math.abs(col - emptyCol) === 1) {
+                [board[index], board[emptyIndex]] = [board[emptyIndex], board[index]];
+                emptyIndex = index;
+                moves++;
+                renderBoard();
+                checkWin();
+            }
+        }
+
+        function renderBoard() {
+            boardElement.innerHTML = '';
+            board.forEach((tile, i) => {
+                tile.onclick = tile.classList.contains('empty') ? null : () => moveTile(i);
+                boardElement.appendChild(tile);
+            });
+        }
+
+        function checkWin() {
+            let isSolved = true;
+            for (let i = 0; i < board.length - 1; i++) {
+                if (!board[i].dataset.value || board[i].dataset.value != (i + 1)) {
+                    isSolved = false;
+                    break;
+                }
+            }
+
+            if (isSolved) {
+                clearInterval(timerInterval);
+                const timeSpent = initialTime - timeRemaining;
+                const mins = Math.floor(timeSpent / 60);
+                const secs = timeSpent % 60;
+                const playerName = document.getElementById('player-name').value;
+
+                // Mostrar felicitaciones y tiempo
+                winDetails.innerHTML = `
+                    <p>¡Felicidades, <span class="stats-highlight">${playerName}</span>!</p>
+                    <p>Tiempo empleado: <span class="stats-highlight">${mins}m ${secs}s</span></p>
+                    <p>Movimientos: <span class="stats-highlight">${moves}</span></p>
+                `;
+                
+                winModal.style.display = 'block';
+                puzzleContainer.style.opacity = '0.2';
+                puzzleContainer.style.pointerEvents = 'none';
+            }
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                timerDisplay.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    alert("¡Tiempo agotado!");
+                    resetGame();
+                }
+            }, 1000);
+        }
+
+        function startGame() {
+            gridSize = parseInt(document.getElementById('grid-size').value);
+            initialTime = parseInt(document.getElementById('game-time').value) * 60;
+            timeRemaining = initialTime;
+            moves = 0;
+            
+            setupContainer.style.display = 'none';
+            puzzleContainer.style.display = 'flex';
+            puzzleContainer.style.flexDirection = 'column';
+            puzzleContainer.style.alignItems = 'center';
+            puzzleContainer.style.opacity = '1';
+            puzzleContainer.style.pointerEvents = 'all';
+
+            createBoard();
+            startTimer();
+        }
+
+        function resetGame() {
+            winModal.style.display = 'none';
+            setupContainer.style.display = 'block';
+            puzzleContainer.style.display = 'none';
+            clearInterval(timerInterval);
+        }
+
+        startButton.addEventListener('click', startGame);
+    </script>
+</body>
+</html>
