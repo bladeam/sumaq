@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuestionario de Quechua para Optometría (Ñawi Unquykuna)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f0f7f7;
+    }
+    .clinical-gradient {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+    }
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.08), 0 8px 10px -6px rgba(13, 148, 136, 0.05);
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff;
+      }
+      .card-shadow {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col">
+
+  <!-- Barra de Navegación Superior -->
+  <header class="clinical-gradient text-white shadow-md no-print">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="bg-white/20 p-2 rounded-xl backdrop-blur-sm">
+          <!-- Icono de Ojo Optométrico SVG -->
+          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">Quechua para Optometría</h1>
+          <p class="text-xs sm:text-sm text-teal-100 font-medium">Ñawi Unquykuna • Evaluación Integral</p>
+        </div>
+      </div>
+      <div id="header-badge" class="hidden sm:flex items-center bg-teal-900/40 px-3 py-1.5 rounded-full text-xs font-semibold border border-teal-400/30">
+        Banco Oficial: 140 Preguntas
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-10">
+
+    <!-- ==================== VISTA 1: PANTALLA DE INICIO ==================== -->
+    <section id="start-screen" class="bg-white rounded-3xl card-shadow border border-teal-100 overflow-hidden transition-all">
+      <div class="bg-teal-50/70 border-b border-teal-100 px-6 py-6 sm:px-8">
+        <span class="inline-block px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold uppercase tracking-wider mb-2">
+          Evaluación Académica
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          Cuestionario de Quechua para Optometría (Ñawi Unquykuna)
+        </h2>
+        <p class="mt-2 text-sm sm:text-base text-slate-600">
+          Practica y evalúa tus conocimientos sobre enfermedades oculares, síntomas, anatomía externa del ojo, atención optométrica y verbos derivados en quechua.
+        </p>
+      </div>
+
+      <form id="start-form" class="p-6 sm:p-8 space-y-6" novalidate>
+        <!-- Alerta de validación inline (reemplazo seguro de alert) -->
+        <div id="start-error" class="hidden bg-rose-50 border-l-4 border-rose-500 text-rose-800 p-4 rounded-xl text-sm font-medium flex items-center gap-3">
+          <svg class="w-5 h-5 text-rose-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+          </svg>
+          <span id="start-error-text">Por favor completa los campos requeridos.</span>
+        </div>
+
+        <!-- Campo: Nombre y Apellido -->
+        <div>
+          <label for="student-name" class="block text-sm font-bold text-slate-700 mb-2">
+            Nombre y Apellido del Estudiante <span class="text-rose-500">*</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+              </svg>
+            </div>
+            <input
+              type="text"
+              id="student-name"
+              placeholder="Ej. María Fernanda Mamani Quispe"
+              class="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/15 outline-none transition text-slate-800 font-medium"
+              required
+            >
+          </div>
+        </div>
+
+        <!-- Campo: Cantidad de Preguntas con el Máximo entre paréntesis -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label for="question-count" class="block text-sm font-bold text-slate-700">
+              Cantidad de preguntas <span class="text-teal-700 font-extrabold">(Máximo: 140)</span>
+            </label>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setQuestionCount(10)" class="preset-btn px-3 py-1 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-teal-100 text-slate-700 hover:text-teal-800 transition">10</button>
+              <button type="button" onclick="setQuestionCount(20)" class="preset-btn px-3 py-1 text-xs font-semibold rounded-xl bg-teal-100 text-teal-800 border border-teal-300 transition">20</button>
+              <button type="button" onclick="setQuestionCount(50)" class="preset-btn px-3 py-1 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-teal-100 text-slate-700 hover:text-teal-800 transition">50</button>
+              <button type="button" onclick="setQuestionCount(140)" class="preset-btn px-3 py-1 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-teal-100 text-slate-700 hover:text-teal-800 transition">Todas (140)</button>
+            </div>
+          </div>
+          <input
+            type="number"
+            id="question-count"
+            min="1"
+            max="140"
+            value="20"
+            class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/15 outline-none transition text-slate-800 font-bold text-lg"
+            required
+          >
+          <p class="mt-1.5 text-xs text-slate-500">
+            Elige entre 1 y 140 preguntas del banco oficial (Verdadero/Falso, Selección Múltiple, Pareo y Complemento).
+          </p>
+        </div>
+
+        <!-- Opción de Mezcla Aleatoria -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 flex items-center justify-between gap-4">
+          <div>
+            <p class="text-sm font-bold text-slate-800">Orden aleatorio de preguntas y alternativas</p>
+            <p class="text-xs text-slate-500">Si desactivas esta opción, las preguntas aparecerán en el orden correlativo del examen (1 al 140).</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="shuffle-toggle" class="sr-only peer" checked>
+            <div class="w-12 h-7 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-teal-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-teal-600"></div>
+          </label>
+        </div>
+
+        <!-- Resumen de estructura -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+          <div class="bg-emerald-50/70 border border-emerald-100 p-3 rounded-2xl text-center">
+            <span class="block text-xs font-bold text-emerald-700">I. V / F</span>
+            <span class="text-sm font-extrabold text-slate-800">35 preg.</span>
+          </div>
+          <div class="bg-teal-50/70 border border-teal-100 p-3 rounded-2xl text-center">
+            <span class="block text-xs font-bold text-teal-700">II. Múltiple</span>
+            <span class="text-sm font-extrabold text-slate-800">45 preg.</span>
+          </div>
+          <div class="bg-cyan-50/70 border border-cyan-100 p-3 rounded-2xl text-center">
+            <span class="block text-xs font-bold text-cyan-700">III. Pareo</span>
+            <span class="text-sm font-extrabold text-slate-800">30 preg.</span>
+          </div>
+          <div class="bg-sky-50/70 border border-sky-100 p-3 rounded-2xl text-center">
+            <span class="block text-xs font-bold text-sky-700">IV. Complemento</span>
+            <span class="text-sm font-extrabold text-slate-800">30 preg.</span>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full clinical-gradient hover:opacity-95 active:scale-[0.99] text-white font-bold text-base sm:text-lg py-4 px-6 rounded-2xl shadow-lg shadow-teal-600/25 transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>Comenzar Cuestionario</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== VISTA 2: DESARROLLO DEL CUESTIONARIO ==================== -->
+    <section id="quiz-screen" class="hidden space-y-5">
+      <!-- Barra Superior de Progreso e Información -->
+      <div class="bg-white rounded-3xl card-shadow border border-teal-100 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-500 animate-pulse"></span>
+            <span id="display-student-name" class="font-bold text-slate-800 text-sm sm:text-base">Estudiante</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs sm:text-sm font-bold">
+            <span id="question-counter" class="bg-teal-50 text-teal-800 px-3 py-1 rounded-full border border-teal-200">
+              Pregunta 1 de 20
+            </span>
+            <span id="progress-percent" class="text-teal-700">5%</span>
+          </div>
+        </div>
+
+        <!-- Barra de avance -->
+        <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+          <div id="progress-bar" class="clinical-gradient h-full rounded-full transition-all duration-300" style="width: 5%"></div>
+        </div>
+
+        <!-- Navegador rápido de preguntas (píldoras) -->
+        <div class="mt-4 pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span>Mapa de preguntas (clic para saltar):</span>
+            <span id="answered-count-label" class="font-semibold text-teal-700">0 respondidas</span>
+          </div>
+          <div id="question-pills" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Tarjeta de la Pregunta Actual -->
+      <div class="bg-white rounded-3xl card-shadow border border-teal-100 p-6 sm:p-8">
+        <!-- Etiqueta de Sección y Número Original -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span id="question-type-badge" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-teal-50 text-teal-800 border border-teal-200">
+            I. Falso y Verdadero
+          </span>
+          <span id="original-id-badge" class="text-xs font-semibold text-slate-400">
+            Ítem Oficial #1
+          </span>
+        </div>
+
+        <!-- Instrucción específica del bloque -->
+        <p id="question-instruction" class="text-xs sm:text-sm text-slate-500 italic mb-3">
+          Indica si la afirmación es Verdadera (V) o Falsa (F).
+        </p>
+
+        <!-- Enunciado de la Pregunta -->
+        <h3 id="question-text" class="text-lg sm:text-2xl font-bold text-slate-900 leading-snug mb-6">
+          Cargando pregunta...
+        </h3>
+
+        <!-- Contenedor Dinámico de Opciones / Input -->
+        <div id="answer-container" class="space-y-3"></div>
+      </div>
+
+      <!-- Modal/Banner de Confirmación de Finalización (sin confirm() nativo) -->
+      <div id="finish-confirm-box" class="hidden bg-amber-50 border-2 border-amber-300 rounded-3xl p-5 sm:p-6 shadow-md">
+        <div class="flex items-start gap-3">
+          <svg class="w-6 h-6 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+          <div class="flex-grow">
+            <h4 class="font-bold text-amber-900 text-base">Tienes preguntas sin responder</h4>
+            <p id="unanswered-warning-text" class="text-sm text-amber-800 mt-1">
+              Aún quedan preguntas en blanco. Si finalizas ahora, se calificarán como incorrectas. ¿Deseas entregar el cuestionario de todos modos?
+            </p>
+            <div class="mt-4 flex flex-wrap gap-3">
+              <button type="button" onclick="submitQuiz()" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm transition cursor-pointer">
+                Sí, finalizar y ver nota
+              </button>
+              <button type="button" onclick="hideFinishConfirm()" class="px-5 py-2.5 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 font-semibold text-sm transition cursor-pointer">
+                Seguir respondiendo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones de Navegación -->
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <button
+          type="button"
+          id="prev-btn"
+          onclick="navigateQuestion(-1)"
+          class="px-5 py-3.5 rounded-2xl bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-bold text-sm sm:text-base transition flex items-center gap-2 cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+          <span>Anterior</span>
+        </button>
+
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            id="next-btn"
+            onclick="navigateQuestion(1)"
+            class="px-6 py-3.5 rounded-2xl clinical-gradient hover:opacity-95 text-white font-bold text-sm sm:text-base shadow-md shadow-teal-600/20 transition flex items-center gap-2 cursor-pointer"
+          >
+            <span>Siguiente</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="finish-btn"
+            onclick="attemptFinishQuiz()"
+            class="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-md shadow-emerald-600/20 transition flex items-center gap-2 cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Finalizar Cuestionario</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 3: RESULTADOS E HISTORIAL ==================== -->
+    <section id="results-screen" class="hidden space-y-6">
+      <!-- Tarjeta de Resumen y Nota en % -->
+      <div class="bg-white rounded-3xl card-shadow border border-teal-100 overflow-hidden">
+        <div class="clinical-gradient px-6 py-6 sm:px-8 text-white flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-100">Acta de Resultados</span>
+            <h2 id="res-student-name" class="text-2xl sm:text-3xl font-extrabold mt-0.5">Nombre del Estudiante</h2>
+            <p id="res-timestamp" class="text-xs sm:text-sm text-teal-100 mt-1">Fecha y hora</p>
+          </div>
+          <div class="flex gap-2 no-print">
+            <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm border border-white/25 transition flex items-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+              </svg>
+              <span>Imprimir / PDF</span>
+            </button>
+            <button type="button" onclick="resetToStart()" class="px-4 py-2.5 rounded-xl bg-white text-teal-800 hover:bg-teal-50 font-bold text-xs sm:text-sm shadow transition flex items-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              <span>Nuevo Intento</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <!-- Círculo de Nota Porcentual -->
+          <div class="md:col-span-5 flex flex-col items-center justify-center">
+            <div class="relative w-44 h-44 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="11" />
+                <circle id="score-ring" cx="60" cy="60" r="52" fill="none" stroke="#0d9488" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" class="transition-all duration-1000 ease-out" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Nota Final</span>
+                <span id="res-percentage" class="text-3xl sm:text-4xl font-extrabold text-slate-900">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detalle Numérico y Mensaje -->
+          <div class="md:col-span-7 space-y-4">
+            <div id="res-feedback-banner" class="p-4 rounded-2xl bg-teal-50 border border-teal-200">
+              <h3 id="res-feedback-title" class="font-extrabold text-teal-900 text-lg">¡Buen trabajo!</h3>
+              <p id="res-feedback-desc" class="text-sm text-teal-800 mt-1">Revisa el historial detallado de tus respuestas a continuación.</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl text-center">
+                <span class="block text-xs font-semibold text-slate-500">Total Evaluadas</span>
+                <span id="res-total" class="text-xl font-extrabold text-slate-800">0</span>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl text-center">
+                <span class="block text-xs font-semibold text-emerald-700">Correctas</span>
+                <span id="res-correct" class="text-xl font-extrabold text-emerald-700">0</span>
+              </div>
+              <div class="bg-rose-50 border border-rose-200 p-3.5 rounded-2xl text-center">
+                <span class="block text-xs font-semibold text-rose-700">Incorrectas</span>
+                <span id="res-incorrect" class="text-xl font-extrabold text-rose-700">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Historial Detallado de Respuestas -->
+      <div class="bg-white rounded-3xl card-shadow border border-teal-100 p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-900">Historial de Respuestas</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Revisión pregunta por pregunta con la clave oficial del examen.</p>
+          </div>
+
+          <!-- Filtros de historial -->
+          <div class="flex flex-wrap gap-2 no-print" id="history-filters">
+            <button type="button" onclick="filterHistory('all')" data-filter="all" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-600 text-white transition cursor-pointer">
+              Todas
+            </button>
+            <button type="button" onclick="filterHistory('incorrect')" data-filter="incorrect" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 transition cursor-pointer">
+              Solo Incorrectas
+            </button>
+            <button type="button" onclick="filterHistory('correct')" data-filter="correct" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer">
+              Solo Correctas
+            </button>
+          </div>
+        </div>
+
+        <div id="history-list" class="mt-6 space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center py-5 text-xs text-slate-400 no-print">
+    Cuestionario Interactivo de Quechua para Optometría (Ñawi Unquykuna) • 140 Ítems Oficiales
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. CONJUNTOS DE PAREO (SECCIÓN III: PREGUNTAS 81 - 110)
+    // =========================================================================
+    const MATCHING_SETS = {
+      A: [
+        { code: "A", label: "A. Catarata / Ojo nublado" },
+        { code: "B", label: "B. Conjuntivitis (Ojo rojo)" },
+        { code: "C", label: "C. Ceguera nocturna" },
+        { code: "D", label: "D. Ojo seco" },
+        { code: "E", label: "E. Miopía (Solo ve de cerca)" },
+        { code: "F", label: "F. Astigmatismo / Visión distorsionada" },
+        { code: "G", label: "G. Estrabismo (Ojo desviado)" },
+        { code: "H", label: "H. Hipermetropía / Presbicia" },
+        { code: "I", label: "I. Presión ocular" },
+        { code: "J", label: "J. Úlceras corneales / Herida en el ojo" }
+      ],
+      B: [
+        { code: "A", label: "A. Picazón de ojos" },
+        { code: "B", label: "B. Ardor de ojos" },
+        { code: "C", label: "C. Legaña / Secreción ocular" },
+        { code: "D", label: "D. Iris" },
+        { code: "E", label: "E. Pupila" },
+        { code: "F", label: "F. Esclera" },
+        { code: "G", label: "G. Pestañas" },
+        { code: "H", label: "H. Córnea transparente" },
+        { code: "I", label: "I. Siéntate aquí" },
+        { code: "J", label: "J. No te muevas por favor" }
+      ],
+      C: [
+        { code: "A", label: "A. Ver más claro / mejorar la vista / devolver la visión" },
+        { code: "B", label: "B. Enrojecer (volverse rojo)" },
+        { code: "C", label: "C. Limpiar" },
+        { code: "D", label: "D. Construir una casa" },
+        { code: "E", label: "E. Borroso" },
+        { code: "F", label: "F. Si se rompe / al romperse" },
+        { code: "G", label: "G. Tienes que hacerte gotear estas gotas" },
+        { code: "H", label: "H. Te debes frotar este ungüento" },
+        { code: "I", label: "I. Vas a tomar estas píldoras" },
+        { code: "J", label: "J. Hasta luego" }
+      ]
+    };
+
+    // =========================================================================
+    // 2. BASE DE DATOS COMPLETA DE LAS 140 PREGUNTAS DEL EXAMEN
+    // =========================================================================
+    const QUESTION_BANK = [
+      // --- I. PREGUNTAS DE FALSO Y VERDADERO (1 a 35) ---
+      { id: 1, type: "tf", section: "I. Falso y Verdadero", text: "\"Puka ñawi unquy\" significa conjuntivitis u ojo rojo.", correct: "V" },
+      { id: 2, type: "tf", section: "I. Falso y Verdadero", text: "\"Q'uyu ñawi unquy\" significa catarata u ojo nublado.", correct: "V" },
+      { id: 3, type: "tf", section: "I. Falso y Verdadero", text: "\"Ch'aki ñawi unquy\" significa ojo seco.", correct: "V" },
+      { id: 4, type: "tf", section: "I. Falso y Verdadero", text: "\"Tutalla qhawana unquy\" significa ceguera nocturna.", correct: "V" },
+      { id: 5, type: "tf", section: "I. Falso y Verdadero", text: "\"P'akisqa qhaway unquy\" significa astigmatismo o visión distorsionada.", correct: "V" },
+      { id: 6, type: "tf", section: "I. Falso y Verdadero", text: "\"Karullamanta qhawana unquy\" significa miopía.", correct: "V" },
+      { id: 7, type: "tf", section: "I. Falso y Verdadero", text: "\"Kayllallamanta qhawana unquy\" significa hipermetropía o presbicia.", correct: "V" },
+      { id: 8, type: "tf", section: "I. Falso y Verdadero", text: "\"Wirp'a ñawi\" o \"q'iwi ñawi\" se traduce como estrabismo u ojo desviado.", correct: "V" },
+      { id: 9, type: "tf", section: "I. Falso y Verdadero", text: "\"Glaucoma unquy\" se refiere a la presión ocular.", correct: "V" },
+      { id: 10, type: "tf", section: "I. Falso y Verdadero", text: "\"T'uqu ñawi unquy\" significa úlceras corneales o herida en el ojo.", correct: "V" },
+      { id: 11, type: "tf", section: "I. Falso y Verdadero", text: "\"Ch'ichi unquy\" significa infección ocular por mugre o cuerpo extraño.", correct: "V" },
+      { id: 12, type: "tf", section: "I. Falso y Verdadero", text: "\"Ch'ujchu ñawi unquy\" significa nistagmo o movimiento involuntario del ojo.", correct: "V" },
+      { id: 13, type: "tf", section: "I. Falso y Verdadero", text: "\"Ñawisa unquy\" significa ceguera total.", correct: "V" },
+      { id: 14, type: "tf", section: "I. Falso y Verdadero", text: "\"Ñawi siqsi\" significa picazón de ojos.", correct: "V" },
+      { id: 15, type: "tf", section: "I. Falso y Verdadero", text: "\"Ñawi ruphay\" significa ardor de ojos.", correct: "V" },
+      { id: 16, type: "tf", section: "I. Falso y Verdadero", text: "\"Ñawi yaku phaway\" significa lagrimeo excesivo.", correct: "V" },
+      { id: 17, type: "tf", section: "I. Falso y Verdadero", text: "\"Ñawi llawsa\" significa lagaña o secreción ocular.", correct: "V" },
+      { id: 18, type: "tf", section: "I. Falso y Verdadero", text: "\"Inti k'anchay nanay\" se refiere a la fotofobia o molestia a la luz.", correct: "V" },
+      { id: 19, type: "tf", section: "I. Falso y Verdadero", text: "\"Ñawi qulana\" o \"llimphi\" corresponde al iris.", correct: "V" },
+      { id: 20, type: "tf", section: "I. Falso y Verdadero", text: "\"Ñawi ruru\" o \"liyun\" corresponde a la pupila.", correct: "V" },
+      { id: 21, type: "tf", section: "I. Falso y Verdadero", text: "\"Yuraq ñawi\" corresponde a la esclera (parte blanca del ojo).", correct: "V" },
+      { id: 22, type: "tf", section: "I. Falso y Verdadero", text: "\"Ñawi qara\" o \"qara p'istuna\" corresponde al párpado.", correct: "V" },
+      { id: 23, type: "tf", section: "I. Falso y Verdadero", text: "\"Qñi phichu\" o \"qñipha\" corresponde a las pestañas.", correct: "V" },
+      { id: 24, type: "tf", section: "I. Falso y Verdadero", text: "\"Ñawip qichipran\" corresponde a las cejas.", correct: "V" },
+      { id: 25, type: "tf", section: "I. Falso y Verdadero", text: "\"Llawsa irqi\" corresponde a la glándula lagrimal.", correct: "V" },
+      { id: 26, type: "tf", section: "I. Falso y Verdadero", text: "\"K'illimsani\" corresponde a la córnea transparente.", correct: "V" },
+      { id: 27, type: "tf", section: "I. Falso y Verdadero", text: "Según las recomendaciones, está permitido frotarse fuertemente los ojos con las manos.", correct: "F" },
+      { id: 28, type: "tf", section: "I. Falso y Verdadero", text: "Está prohibido tocarse el ojo con manos sucias (\"Ama ch'ichi makiwan ñawita llamkhankichu\").", correct: "V" },
+      { id: 29, type: "tf", section: "I. Falso y Verdadero", text: "\"Ruphasqa\" significa quemado (químico o térmico) en accidentes oculares.", correct: "V" },
+      { id: 30, type: "tf", section: "I. Falso y Verdadero", text: "\"T'uqsisqa\" significa incisado, perforado o hincado.", correct: "V" },
+      { id: 31, type: "tf", section: "I. Falso y Verdadero", text: "\"Khuchusqa\" significa cortado.", correct: "V" },
+      { id: 32, type: "tf", section: "I. Falso y Verdadero", text: "\"Waqtasqa\" o \"p'anasqa\" significa golpeado o trauma ocular.", correct: "V" },
+      { id: 33, type: "tf", section: "I. Falso y Verdadero", text: "\"Satisqa\" significa cuerpo extraño introducido en el ojo.", correct: "V" },
+      { id: 34, type: "tf", section: "I. Falso y Verdadero", text: "El sufijo denominativo \"-cha\" aplicado a \"wasi\" da \"wasichay\" (construir una casa).", correct: "V" },
+      { id: 35, type: "tf", section: "I. Falso y Verdadero", text: "El sufijo adjetivo \"-ya\" aplicado a \"puka\" da \"pukayay\" (enrojecer).", correct: "V" },
+
+      // --- II. PREGUNTAS DE SELECCIÓN MÚLTIPLE (36 a 80) ---
+      { id: 36, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"puka ñawi unquy\"?", options: ["Catarata", "Ojo seco", "Conjuntivitis (Ojo rojo)", "Glaucoma"], correct: "Conjuntivitis (Ojo rojo)" },
+      { id: 37, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"q'uyu ñawi unquy\"?", options: ["Ceguera nocturna", "Catarata / Ojo nublado", "Astigmatismo", "Miopía"], correct: "Catarata / Ojo nublado" },
+      { id: 38, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"ch'aki ñawi unquy\"?", options: ["Ojo seco", "Conjuntivitis", "Úlcera corneal", "Estrabismo"], correct: "Ojo seco" },
+      { id: 39, type: "mc", section: "II. Selección Múltiple", text: "¿Cuál es el significado de \"tutalla qhawana unquy\"?", options: ["Ceguera total", "Ceguera nocturna", "Glaucoma", "Ojo rojo"], correct: "Ceguera nocturna" },
+      { id: 40, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"p'akisqa qhaway unquy\"?", options: ["Miopía", "Hipermetropía", "Astigmatismo / Visión distorsionada", "Catarata"], correct: "Astigmatismo / Visión distorsionada" },
+      { id: 41, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"karullamanta qhawana unquy\"?", options: ["Miopía (Solo ve de cerca)", "Hipermetropía", "Presbicia", "Estrabismo"], correct: "Miopía (Solo ve de cerca)" },
+      { id: 42, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"kayllallamanta qhawana unquy\"?", options: ["Miopía", "Hipermetropía / Presbicia (Solo ve de lejos)", "Ojo seco", "Conjuntivitis"], correct: "Hipermetropía / Presbicia (Solo ve de lejos)" },
+      { id: 43, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"wirp'a ñawi\" o \"q'iwi ñawi\"?", options: ["Glaucoma", "Estrabismo (Ojo desviado)", "Ceguera", "Catarata"], correct: "Estrabismo (Ojo desviado)" },
+      { id: 44, type: "mc", section: "II. Selección Múltiple", text: "¿Qué es \"glaucoma unquy\"?", options: ["Presión ocular", "Infección por mugre", "Dolor de cabeza", "Lagrimeo"], correct: "Presión ocular" },
+      { id: 45, type: "mc", section: "II. Selección Múltiple", text: "¿Qué es \"t'uqu ñawi unquy\"?", options: ["Úlceras corneales / Herida en el ojo", "Pestaña caída", "Ceja poblada", "Iris pequeño"], correct: "Úlceras corneales / Herida en el ojo" },
+      { id: 46, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"ch'ichi unquy\"?", options: ["Infección ocular por mugre/cuerpo extraño", "Ojo seco", "Catarata", "Miopía"], correct: "Infección ocular por mugre/cuerpo extraño" },
+      { id: 47, type: "mc", section: "II. Selección Múltiple", text: "¿Qué es \"ch'ujchu ñawi unquy\"?", options: ["Nistagmo (Movimiento involuntario del ojo)", "Estrabismo", "Conjuntivitis", "Ceguera"], correct: "Nistagmo (Movimiento involuntario del ojo)" },
+      { id: 48, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"ñawisa unquy\"?", options: ["Ceguera total", "Ojo rojo", "Astigmatismo", "Párpado caído"], correct: "Ceguera total" },
+      { id: 49, type: "mc", section: "II. Selección Múltiple", text: "¿Cómo se traduce \"Picazón de ojos\" en quechua?", options: ["Ñawi ruphay", "Ñawi siqsi", "Ñawi llawsa", "Ñawi nanay"], correct: "Ñawi siqsi" },
+      { id: 50, type: "mc", section: "II. Selección Múltiple", text: "¿Cómo se traduce \"Ardor de ojos\" en quechua?", options: ["Ñawi ruphay", "Ñawi yaku phaway", "Ñawi siqsi", "Uma nanay"], correct: "Ñawi ruphay" },
+      { id: 51, type: "mc", section: "II. Selección Múltiple", text: "¿Qué es \"ñawi yaku phaway\"?", options: ["Lagrimeo excesivo", "Secreción ocular", "Ardor", "Picazón"], correct: "Lagrimeo excesivo" },
+      { id: 52, type: "mc", section: "II. Selección Múltiple", text: "¿Qué es \"ñawi llawsa\"?", options: ["Legaña / Secreción ocular", "Córnea", "Iris", "Párpado"], correct: "Legaña / Secreción ocular" },
+      { id: 53, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"Inti k'anchay nanay\"?", options: ["Dolor de cabeza", "Molestia a la luz / Fotofobia", "Ceguera nocturna", "Ojo seco"], correct: "Molestia a la luz / Fotofobia" },
+      { id: 54, type: "mc", section: "II. Selección Múltiple", text: "En la anatomía del ojo, ¿qué es \"ñawi qulana\" o \"llimphi\"?", options: ["Pupila", "Iris", "Esclera", "Córnea"], correct: "Iris" },
+      { id: 55, type: "mc", section: "II. Selección Múltiple", text: "En la anatomía del ojo, ¿qué es \"ñawi ruru\" o \"liyun\"?", options: ["Párpado", "Pupila", "Ceja", "Glándula lagrimal"], correct: "Pupila" },
+      { id: 56, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"yuraq ñawi\"?", options: ["Córnea", "Esclera", "Iris", "Pestaña"], correct: "Esclera" },
+      { id: 57, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"ñawi qara\" o \"qara p'istuna\"?", options: ["Párpado", "Ceja", "Pupila", "Esclera"], correct: "Párpado" },
+      { id: 58, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"qñi phichu\" o \"qñipha\"?", options: ["Pestañas", "Cejas", "Glándula lagrimal", "Iris"], correct: "Pestañas" },
+      { id: 59, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"ñawip qichipran\"?", options: ["Cejas", "Pestañas", "Párpado", "Córnea"], correct: "Cejas" },
+      { id: 60, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"llawsa irqi\"?", options: ["Glándula lagrimal", "Córnea", "Pupila", "Iris"], correct: "Glándula lagrimal" },
+      { id: 61, type: "mc", section: "II. Selección Múltiple", text: "¿Qué es \"k'illimsani\"?", options: ["Córnea transparente", "Iris", "Esclera", "Párpado"], correct: "Córnea transparente" },
+      { id: 62, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"ruphasqa\" en accidentes oculares?", options: ["Cortado", "Quemado (químico/térmico)", "Golpeado", "Perforado"], correct: "Quemado (químico/térmico)" },
+      { id: 63, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"t'uqsisqa\"?", options: ["Incisado / Perforado / Hincado", "Quemado", "Cortado", "Sano"], correct: "Incisado / Perforado / Hincado" },
+      { id: 64, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"khuchusqa\"?", options: ["Cortado", "Golpeado", "Quemado", "Perforado"], correct: "Cortado" },
+      { id: 65, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"waqtasqa\" o \"p'anasqa\"?", options: ["Quemado", "Cortado", "Golpeado (Trauma ocular)", "Hincado"], correct: "Golpeado (Trauma ocular)" },
+      { id: 66, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"sat'isqa\"?", options: ["Cuerpo extraño introducido", "Ojo seco", "Catarata", "Conjuntivitis"], correct: "Cuerpo extraño introducido" },
+      { id: 67, type: "mc", section: "II. Selección Múltiple", text: "¿Cómo se traduce \"¿Cómo estás?\" en la atención optométrica?", options: ["¿Imaynalla kachkanki?", "¿Machkha watayuq kanki?", "¿Ima sutiyki?", "¿Imapi llamk'anki?"], correct: "¿Imaynalla kachkanki?" },
+      { id: 68, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"Machkha watayuq kanki?\"", options: ["¿A qué te dedicas?", "¿Cuántos años tienes?", "¿Sabes leer?", "¿Cuál es tu nombre?"], correct: "¿Cuántos años tienes?" },
+      { id: 69, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"Ñawiriy atinkichu?\" o \"Ñawiriy yachankichu?\"", options: ["¿Dónde trabajas?", "¿Sabes leer?", "¿Tienes dinero?", "¿Te duele el ojo?"], correct: "¿Sabes leer?" },
+      { id: 70, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"Kaypi tiyarinki\" o \"Kaypi chukurinki\"?", options: ["Ponte los lentes", "Siéntate aquí", "Levántate", "Mira la luz"], correct: "Siéntate aquí" },
+      { id: 71, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"Ama kuyurinkichu\"?", options: ["No te muevas por favor", "No parpadees", "Cierra los ojos", "Espera un momento"], correct: "No te muevas por favor" },
+      { id: 72, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"Chharpu\"?", options: ["Claro", "Borroso", "Sano", "Roto"], correct: "Borroso" },
+      { id: 73, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa el verbo derivado \"ñawichay\"?", options: ["Ensuciar el ojo", "Ver más claro / mejorar la vista / devolver la visión", "Cerrar los ojos", "Comprar lentes"], correct: "Ver más claro / mejorar la vista / devolver la visión" },
+      { id: 74, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa el verbo derivado \"pukayay\"?", options: ["Blanquear", "Enrojecer", "Limpiar", "Endulzar"], correct: "Enrojecer" },
+      { id: 75, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa el verbo derivado \"llimphuchay\"?", options: ["Ensuciar", "Colorear de rojo", "Limpiar", "Adelantar"], correct: "Limpiar" },
+      { id: 76, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"Kay chujas lintarpakun\"?", options: ["Estos lentes son buenos", "Estos lentes se han roto", "Estos lentes son baratos", "Estos lentes son caros"], correct: "Estos lentes se han roto" },
+      { id: 77, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"Ñuqa kusa lentesta rantiyta munani\"?", options: ["Quiero comprarme lentes económicos", "Quiero comprarme lentes de calidad", "No tengo dinero", "Quiero lentes rojos"], correct: "Quiero comprarme lentes de calidad" },
+      { id: 78, type: "mc", section: "II. Selección Múltiple", text: "¿Qué significa \"Tinkunakama\"?", options: ["Buenos días", "Hasta luego", "Gracias", "Por favor"], correct: "Hasta luego" },
+      { id: 79, type: "mc", section: "II. Selección Múltiple", text: "En la oración \"Ñuqa ch'aki ñawi unquywan kani\", ¿qué padece el sujeto?", options: ["Catarata", "Conjuntivitis", "Ojo seco", "Glaucoma"], correct: "Ojo seco" },
+      { id: 80, type: "mc", section: "II. Selección Múltiple", text: "¿Qué indica la instrucción \"Juk ñawiykita q'ipichay (wisk'ay)\"?", options: ["Tápate un ojo", "Mira arriba", "Cierra ambos ojos", "No te muevas"], correct: "Tápate un ojo" },
+
+      // --- III. PREGUNTAS DE PAREO (81 a 110) ---
+      // Conjunto A: Enfermedades y Condiciones Oculares (81 - 90)
+      { id: 81, type: "match", set: "A", section: "III. Pareo (Conjunto A: Enfermedades)", text: "Puka ñawi unquy", correct: "B" },
+      { id: 82, type: "match", set: "A", section: "III. Pareo (Conjunto A: Enfermedades)", text: "Q'uyu ñawi unquy", correct: "A" },
+      { id: 83, type: "match", set: "A", section: "III. Pareo (Conjunto A: Enfermedades)", text: "Ch'aki ñawi unquy", correct: "D" },
+      { id: 84, type: "match", set: "A", section: "III. Pareo (Conjunto A: Enfermedades)", text: "Tutalla qhawana unquy", correct: "C" },
+      { id: 85, type: "match", set: "A", section: "III. Pareo (Conjunto A: Enfermedades)", text: "P'akisqa qhaway unquy", correct: "F" },
+      { id: 86, type: "match", set: "A", section: "III. Pareo (Conjunto A: Enfermedades)", text: "Karullamanta qhawana unquy", correct: "E" },
+      { id: 87, type: "match", set: "A", section: "III. Pareo (Conjunto A: Enfermedades)", text: "Kayllallamanta qhawana unquy", correct: "H" },
+      { id: 88, type: "match", set: "A", section: "III. Pareo (Conjunto A: Enfermedades)", text: "Wirp'a ñawi / q'iwi ñawi", correct: "G" },
+      { id: 89, type: "match", set: "A", section: "III. Pareo (Conjunto A: Enfermedades)", text: "Glaucoma unquy", correct: "I" },
+      { id: 90, type: "match", set: "A", section: "III. Pareo (Conjunto A: Enfermedades)", text: "T'uqu ñawi unquy", correct: "J" },
+
+      // Conjunto B: Síntomas, Anatomía y Comandos Optométricos (91 - 100)
+      { id: 91, type: "match", set: "B", section: "III. Pareo (Conjunto B: Anatomía y Síntomas)", text: "Ñawi siqsi", correct: "A" },
+      { id: 92, type: "match", set: "B", section: "III. Pareo (Conjunto B: Anatomía y Síntomas)", text: "Ñawi ruphay", correct: "B" },
+      { id: 93, type: "match", set: "B", section: "III. Pareo (Conjunto B: Anatomía y Síntomas)", text: "Ñawi llawsa", correct: "C" },
+      { id: 94, type: "match", set: "B", section: "III. Pareo (Conjunto B: Anatomía y Síntomas)", text: "Ñawi qulana / llimphi", correct: "D" },
+      { id: 95, type: "match", set: "B", section: "III. Pareo (Conjunto B: Anatomía y Síntomas)", text: "Ñawi ruru / liyun", correct: "E" },
+      { id: 96, type: "match", set: "B", section: "III. Pareo (Conjunto B: Anatomía y Síntomas)", text: "Yuraq ñawi", correct: "F" },
+      { id: 97, type: "match", set: "B", section: "III. Pareo (Conjunto B: Anatomía y Síntomas)", text: "Qñi phichu / qñipha", correct: "G" },
+      { id: 98, type: "match", set: "B", section: "III. Pareo (Conjunto B: Anatomía y Síntomas)", text: "K'illimsani", correct: "H" },
+      { id: 99, type: "match", set: "B", section: "III. Pareo (Conjunto B: Anatomía y Síntomas)", text: "Kaypi tiyarinki", correct: "I" },
+      { id: 100, type: "match", set: "B", section: "III. Pareo (Conjunto B: Anatomía y Síntomas)", text: "Ama kuyurinkichu", correct: "J" },
+
+      // Conjunto C: Verbos Derivados y Expresiones Optométricas (101 - 110)
+      { id: 101, type: "match", set: "C", section: "III. Pareo (Conjunto C: Verbos y Expresiones)", text: "ñawichay", correct: "A" },
+      { id: 102, type: "match", set: "C", section: "III. Pareo (Conjunto C: Verbos y Expresiones)", text: "pukayay", correct: "B" },
+      { id: 103, type: "match", set: "C", section: "III. Pareo (Conjunto C: Verbos y Expresiones)", text: "llimphuchay", correct: "C" },
+      { id: 104, type: "match", set: "C", section: "III. Pareo (Conjunto C: Verbos y Expresiones)", text: "wasichay", correct: "D" },
+      { id: 105, type: "match", set: "C", section: "III. Pareo (Conjunto C: Verbos y Expresiones)", text: "chharpu", correct: "E" },
+      { id: 106, type: "match", set: "C", section: "III. Pareo (Conjunto C: Verbos y Expresiones)", text: "p'akikuqtin", correct: "F" },
+      { id: 107, type: "match", set: "C", section: "III. Pareo (Conjunto C: Verbos y Expresiones)", text: "Kay sut'uchinawan sut'uchikunki", correct: "G" },
+      { id: 108, type: "match", set: "C", section: "III. Pareo (Conjunto C: Verbos y Expresiones)", text: "Kay jawinawan jawikunki", correct: "H" },
+      { id: 109, type: "match", set: "C", section: "III. Pareo (Conjunto C: Verbos y Expresiones)", text: "Kay traganasta upyaykunki", correct: "I" },
+      { id: 110, type: "match", set: "C", section: "III. Pareo (Conjunto C: Verbos y Expresiones)", text: "Tinkunakama", correct: "J" },
+
+      // --- IV. PREGUNTAS DE COMPLEMENTO (111 a 140) ---
+      { id: 111, type: "fill", section: "IV. Complemento", text: "La expresión en quechua para referirse a la \"conjuntivitis\" u ojo rojo es _______________.", accepted: ["puka ñawi unquy"], official: "puka ñawi unquy" },
+      { id: 112, type: "fill", section: "IV. Complemento", text: "La condición visual conocida como catarata u ojo nublado se denomina _______________.", accepted: ["q'uyu ñawi unquy", "quyu ñawi unquy"], official: "q'uyu ñawi unquy" },
+      { id: 113, type: "fill", section: "IV. Complemento", text: "El término en quechua para referirse al \"ojo seco\" es _______________.", accepted: ["ch'aki ñawi unquy", "chaki ñawi unquy"], official: "ch'aki ñawi unquy" },
+      { id: 114, type: "fill", section: "IV. Complemento", text: "La ceguera nocturna se traduce en los términos médicos como _______________.", accepted: ["tutalla qhawana unquy"], official: "tutalla qhawana unquy" },
+      { id: 115, type: "fill", section: "IV. Complemento", text: "El astigmatismo o visión distorsionada se denomina en quechua _______________.", accepted: ["p'akisqa qhaway unquy", "pakisqa qhaway unquy"], official: "p'akisqa qhaway unquy" },
+      { id: 116, type: "fill", section: "IV. Complemento", text: "La miopía (solo ve de cerca) se expresa correctamente como _______________.", accepted: ["karullamanta qhawana unquy"], official: "karullamanta qhawana unquy" },
+      { id: 117, type: "fill", section: "IV. Complemento", text: "La hipermetropía o presbicia se traduce en las lecciones como _______________.", accepted: ["kayllallamanta qhawana unquy"], official: "kayllallamanta qhawana unquy" },
+      { id: 118, type: "fill", section: "IV. Complemento", text: "El estrabismo u ojo desviado se nombra en quechua como _______________.", accepted: ["wirp'a ñawi", "q'iwi ñawi", "wirpa ñawi", "qiwi ñawi", "wirp'a ñawi / q'iwi ñawi"], official: "wirp'a ñawi / q'iwi ñawi" },
+      { id: 119, type: "fill", section: "IV. Complemento", text: "La presión ocular o glaucoma se conoce como _______________.", accepted: ["glaucoma unquy"], official: "glaucoma unquy" },
+      { id: 120, type: "fill", section: "IV. Complemento", text: "Las úlceras corneales o herida en el ojo se denominan _______________.", accepted: ["t'uqu ñawi unquy", "tuqu ñawi unquy"], official: "t'uqu ñawi unquy" },
+      { id: 121, type: "fill", section: "IV. Complemento", text: "La infección ocular por mugre o cuerpo extraño se llama _______________.", accepted: ["ch'ichi unquy", "chichi unquy"], official: "ch'ichi unquy" },
+      { id: 122, type: "fill", section: "IV. Complemento", text: "El nistagmo (movimiento involuntario del ojo) se expresa como _______________.", accepted: ["ch'ujchu ñawi unquy", "chujchu ñawi unquy"], official: "ch'ujchu ñawi unquy" },
+      { id: 123, type: "fill", section: "IV. Complemento", text: "La ceguera total se traduce en las lecciones de optometría como _______________.", accepted: ["ñawisa unquy"], official: "ñawisa unquy" },
+      { id: 124, type: "fill", section: "IV. Complemento", text: "El síntoma de \"picazón de ojos\" se nombra en quechua como _______________.", accepted: ["ñawi siqsi"], official: "ñawi siqsi" },
+      { id: 125, type: "fill", section: "IV. Complemento", text: "El síntoma de \"ardor de ojos\" se escribe en las lecciones como _______________.", accepted: ["ñawi ruphay"], official: "ñawi ruphay" },
+      { id: 126, type: "fill", section: "IV. Complemento", text: "La secreción ocular o lagaña se denomina en quechua _______________.", accepted: ["ñawi llawsa"], official: "ñawi llawsa" },
+      { id: 127, type: "fill", section: "IV. Complemento", text: "La fotofobia o molestia a la luz se traduce como _______________.", accepted: ["inti k'anchay nanay", "inti kanchay nanay"], official: "inti k'anchay nanay" },
+      { id: 128, type: "fill", section: "IV. Complemento", text: "En la anatomía ocular externa, el iris se conoce en quechua como _______________.", accepted: ["ñawi qulana", "llimphi", "ñawi qulana / llimphi"], official: "ñawi qulana / llimphi" },
+      { id: 129, type: "fill", section: "IV. Complemento", text: "La pupila se traduce en el vocabulario del ojo como _______________.", accepted: ["ñawi ruru", "liyun", "ñawi ruru / liyun"], official: "ñawi ruru / liyun" },
+      { id: 130, type: "fill", section: "IV. Complemento", text: "La esclera o parte blanca del ojo se denomina _______________.", accepted: ["yuraq ñawi"], official: "yuraq ñawi" },
+      { id: 131, type: "fill", section: "IV. Complemento", text: "El párpado se expresa en las lecciones como _______________.", accepted: ["ñawi qara", "qara p'istuna", "qara pistuna", "ñawi qara / qara p'istuna"], official: "ñawi qara / qara p'istuna" },
+      { id: 132, type: "fill", section: "IV. Complemento", text: "Las pestañas se nombran en quechua como _______________.", accepted: ["qñi phichu", "qñipha", "qñi phichu / qñipha"], official: "qñi phichu / qñipha" },
+      { id: 133, type: "fill", section: "IV. Complemento", text: "Las cejas se traducen como _______________.", accepted: ["ñawip qichipran"], official: "ñawip qichipran" },
+      { id: 134, type: "fill", section: "IV. Complemento", text: "La córnea transparente se conoce como _______________.", accepted: ["k'illimsani", "killimsani"], official: "k'illimsani" },
+      { id: 135, type: "fill", section: "IV. Complemento", text: "El accidente ocular de tipo \"quemado\" (químico/térmico) se denomina _______________.", accepted: ["ruphasqa"], official: "ruphasqa" },
+      { id: 136, type: "fill", section: "IV. Complemento", text: "Un ojo perforado, incisado o hincado se traduce en los accidentes como _______________.", accepted: ["t'uqsisqa", "tuqsisqa"], official: "t'uqsisqa" },
+      { id: 137, type: "fill", section: "IV. Complemento", text: "Un corte en el ojo (\"cortado\") se nombra en quechua como _______________.", accepted: ["khuchusqa"], official: "khuchusqa" },
+      { id: 138, type: "fill", section: "IV. Complemento", text: "El trauma o golpe ocular (\"golpeado\") se expresa como _______________.", accepted: ["waqtasqa", "p'anasqa", "panasqa", "waqtasqa / p'anasqa"], official: "waqtasqa / p'anasqa" },
+      { id: 139, type: "fill", section: "IV. Complemento", text: "El verbo derivado que significa ver más claro o mejorar la vista es _______________.", accepted: ["ñawichay"], official: "ñawichay" },
+      { id: 140, type: "fill", section: "IV. Complemento", text: "La despedida formal en quechua utilizada al finalizar la atención optométrica es _______________.", accepted: ["tinkunakama"], official: "Tinkunakama" }
+    ];
+
+    // =========================================================================
+    // 3. ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    let state = {
+      studentName: "",
+      quizQuestions: [],
+      userAnswers: {}, // { indexInSession: answerValue }
+      currentIndex: 0,
+      resultsCache: []
+    };
+
+    // =========================================================================
+    // 4. UTILIDADES DE NORMALIZACIÓN Y MEZCLA
+    // =========================================================================
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Normaliza texto para evaluación flexible en preguntas de complemento
+    function normalizeText(str) {
+      if (!str) return "";
+      return str
+        .toString()
+        .toLowerCase()
+        .trim()
+        // Unificar apóstrofes tipográficos y acentos agudos usados como glotal
+        .replace(/[’‘`´]/g, "'")
+        // Eliminar puntuación final innecesaria
+        .replace(/[.,;:!?¿¡()"]/g, "")
+        // Colapsar espacios múltiples
+        .replace(/\s+/g, " ");
+    }
+
+    // =========================================================================
+    // 5. CONTROLADORES DE PANTALLA DE INICIO
+    // =========================================================================
+    function setQuestionCount(num) {
+      const input = document.getElementById("question-count");
+      input.value = num;
+      // Actualizar estilos visuales de botones rápidos
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        const val = btn.textContent.includes("140") ? 140 : parseInt(btn.textContent, 10);
+        if (val === num) {
+          btn.className = "preset-btn px-3 py-1 text-xs font-semibold rounded-xl bg-teal-100 text-teal-800 border border-teal-300 transition";
+        } else {
+          btn.className = "preset-btn px-3 py-1 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-teal-100 text-slate-700 hover:text-teal-800 transition";
+        }
+      });
+    }
+
+    document.getElementById("start-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const nameInput = document.getElementById("student-name").value.trim();
+      const countInput = parseInt(document.getElementById("question-count").value, 10);
+      const shouldShuffle = document.getElementById("shuffle-toggle").checked;
+      const errorBox = document.getElementById("start-error");
+      const errorText = document.getElementById("start-error-text");
+
+      if (!nameInput) {
+        errorText.textContent = "Por favor, ingresa tu Nombre y Apellido para comenzar.";
+        errorBox.classList.remove("hidden");
+        document.getElementById("student-name").focus();
+        return;
+      }
+
+      if (isNaN(countInput) || countInput < 1 || countInput > QUESTION_BANK.length) {
+        errorText.textContent = `Ingresa una cantidad válida de preguntas entre 1 y ${QUESTION_BANK.length}.`;
+        errorBox.classList.remove("hidden");
+        document.getElementById("question-count").focus();
+        return;
+      }
+
+      errorBox.classList.add("hidden");
+
+      // Preparar banco de preguntas seleccionado
+      let pool = shouldShuffle ? shuffleArray(QUESTION_BANK) : [...QUESTION_BANK];
+      let selected = pool.slice(0, countInput).map(q => {
+        if (q.type === "mc" && shouldShuffle) {
+          return { ...q, shuffledOptions: shuffleArray(q.options) };
+        }
+        return { ...q, shuffledOptions: q.options ? [...q.options] : null };
+      });
+
+      state.studentName = nameInput;
+      state.quizQuestions = selected;
+      state.userAnswers = {};
+      state.currentIndex = 0;
+
+      // Cambiar vista
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("results-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      document.getElementById("display-student-name").textContent = state.studentName;
+
+      renderQuestion();
+    });
+
+    // =========================================================================
+    // 6. RENDERIZADO Y NAVEGACIÓN DEL CUESTIONARIO
+    // =========================================================================
+    function renderQuestion() {
+      const total = state.quizQuestions.length;
+      const idx = state.currentIndex;
+      const q = state.quizQuestions[idx];
+      const savedAnswer = state.userAnswers[idx];
+
+      // Actualizar barra de progreso
+      const progressPct = Math.round(((idx + 1) / total) * 100);
+      document.getElementById("question-counter").textContent = `Pregunta ${idx + 1} de ${total}`;
+      document.getElementById("progress-percent").textContent = `${progressPct}%`;
+      document.getElementById("progress-bar").style.width = `${progressPct}%`;
+
+      // Actualizar etiquetas de la pregunta
+      document.getElementById("question-type-badge").textContent = q.section;
+      document.getElementById("original-id-badge").textContent = `Ítem Oficial #${q.id}`;
+      document.getElementById("question-text").textContent = q.text;
+
+      // Instrucción contextual según el tipo
+      const instructionEl = document.getElementById("question-instruction");
+      if (q.type === "tf") {
+        instructionEl.textContent = "Selecciona (V) si la afirmación es Verdadera o (F) si es Falsa.";
+      } else if (q.type === "mc") {
+        instructionEl.textContent = "Selecciona la alternativa correcta entre las siguientes opciones:";
+      } else if (q.type === "match") {
+        instructionEl.textContent = `Relaciona el término en Quechua con su significado correspondiente del Conjunto ${q.set}:`;
+      } else if (q.type === "fill") {
+        instructionEl.textContent = "Escribe el término o expresión correcta en quechua para completar la oración:";
+      }
+
+      // Renderizar controles de respuesta según tipo
+      const container = document.getElementById("answer-container");
+      container.innerHTML = "";
+
+      if (q.type === "tf") {
+        const tfOptions = [
+          { val: "V", title: "Verdadero (V)", desc: "La afirmación es correcta según el contenido estudiado." },
+          { val: "F", title: "Falso (F)", desc: "La afirmación es incorrecta." }
+        ];
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-4";
+
+        tfOptions.forEach(opt => {
+          const isSelected = savedAnswer === opt.val;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = isSelected
+            ? "p-5 rounded-2xl border-2 border-teal-600 bg-teal-50/90 text-left transition shadow-sm cursor-pointer flex items-center gap-4"
+            : "p-5 rounded-2xl border-2 border-slate-200 hover:border-teal-400 bg-white hover:bg-slate-50 text-left transition cursor-pointer flex items-center gap-4";
+
+          btn.innerHTML = `
+            <span class="w-11 h-11 rounded-xl flex items-center justify-center font-extrabold text-lg shrink-0 ${
+              isSelected ? "bg-teal-600 text-white" : "bg-slate-100 text-slate-700"
+            }">${opt.val}</span>
+            <div>
+              <div class="font-bold text-slate-900 text-base">${opt.title}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${opt.desc}</div>
+            </div>
+          `;
+          btn.onclick = () => {
+            state.userAnswers[idx] = opt.val;
+            renderQuestion();
+          };
+          grid.appendChild(btn);
+        });
+        container.appendChild(grid);
+
+      } else if (q.type === "mc") {
+        const letters = ["a", "b", "c", "d"];
+        q.shuffledOptions.forEach((optText, optIdx) => {
+          const isSelected = savedAnswer === optText;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = isSelected
+            ? "w-full p-4 rounded-2xl border-2 border-teal-600 bg-teal-50/90 text-left transition flex items-center gap-3.5 shadow-sm cursor-pointer"
+            : "w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-teal-400 bg-white hover:bg-slate-50 text-left transition flex items-center gap-3.5 cursor-pointer";
+
+          btn.innerHTML = `
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm uppercase shrink-0 ${
+              isSelected ? "bg-teal-600 text-white" : "bg-slate-100 text-slate-700"
+            }">${letters[optIdx]}</span>
+            <span class="font-semibold text-slate-800 text-sm sm:text-base">${optText}</span>
+          `;
+          btn.onclick = () => {
+            state.userAnswers[idx] = optText;
+            renderQuestion();
+          };
+          container.appendChild(btn);
+        });
+
+      } else if (q.type === "match") {
+        const setOptions = MATCHING_SETS[q.set];
+        const wrapper = document.createElement("div");
+        wrapper.className = "bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4";
+
+        const label = document.createElement("label");
+        label.className = "block text-sm font-bold text-slate-700";
+        label.textContent = `Selecciona el significado correcto (Conjunto ${q.set}):`;
+
+        const select = document.createElement("select");
+        select.className = "w-full p-4 rounded-2xl border-2 border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/15 bg-white font-semibold text-slate-800 text-sm sm:text-base outline-none transition cursor-pointer";
+
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.textContent = "-- Elige una opción de la lista --";
+        select.appendChild(defaultOpt);
+
+        setOptions.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = item.code;
+          opt.textContent = item.label;
+          if (savedAnswer === item.code) opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        select.onchange = (e) => {
+          if (e.target.value) {
+            state.userAnswers[idx] = e.target.value;
+          } else {
+            delete state.userAnswers[idx];
+          }
+          updatePills();
+        };
+
+        wrapper.appendChild(label);
+        wrapper.appendChild(select);
+        container.appendChild(wrapper);
+
+      } else if (q.type === "fill") {
+        const wrapper = document.createElement("div");
+        wrapper.className = "space-y-3";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = savedAnswer || "";
+        input.placeholder = "Escribe tu respuesta en quechua aquí...";
+        input.autocomplete = "off";
+        input.className = "w-full px-4 py-4 rounded-2xl border-2 border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/15 font-bold text-slate-900 text-base sm:text-lg outline-none transition";
+
+        input.oninput = (e) => {
+          const val = e.target.value;
+          if (val.trim().length > 0) {
+            state.userAnswers[idx] = val;
+          } else {
+            delete state.userAnswers[idx];
+          }
+          updatePills();
+        };
+
+        // Barra de caracteres especiales útiles en Quechua (', ñ)
+        const helperBar = document.createElement("div");
+        helperBar.className = "flex flex-wrap items-center gap-2 text-xs text-slate-500";
+        helperBar.innerHTML = `<span>Insertar carácter rápido:</span>`;
+
+        ["'", "ñ", "Ñ", "q'", "ch'", "k'", "p'", "t'"].forEach(char => {
+          const charBtn = document.createElement("button");
+          charBtn.type = "button";
+          charBtn.textContent = char;
+          charBtn.className = "px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-100 text-slate-800 hover:text-teal-900 font-bold border border-slate-200 transition cursor-pointer";
+          charBtn.onclick = () => {
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const currentVal = input.value;
+            input.value = currentVal.substring(0, start) + char + currentVal.substring(end);
+            input.focus();
+            input.selectionStart = input.selectionEnd = start + char.length;
+            state.userAnswers[idx] = input.value;
+            updatePills();
+          };
+          helperBar.appendChild(charBtn);
+        });
+
+        wrapper.appendChild(input);
+        wrapper.appendChild(helperBar);
+        container.appendChild(wrapper);
+      }
+
+      // Actualizar estado de botones Anterior / Siguiente / Finalizar
+      document.getElementById("prev-btn").disabled = idx === 0;
+      const nextBtn = document.getElementById("next-btn");
+      if (idx === total - 1) {
+        nextBtn.classList.add("hidden");
+      } else {
+        nextBtn.classList.remove("hidden");
+      }
+
+      updatePills();
+    }
+
+    function updatePills() {
+      const pillsContainer = document.getElementById("question-pills");
+      pillsContainer.innerHTML = "";
+      const total = state.quizQuestions.length;
+      let answeredCount = 0;
+
+      for (let i = 0; i < total; i++) {
+        const hasAnswer = state.userAnswers[i] !== undefined && state.userAnswers[i].toString().trim() !== "";
+        if (hasAnswer) answeredCount++;
+
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.textContent = i + 1;
+
+        if (i === state.currentIndex) {
+          pill.className = "w-7 h-7 rounded-lg text-xs font-extrabold bg-teal-600 text-white ring-2 ring-teal-300 cursor-pointer";
+        } else if (hasAnswer) {
+          pill.className = "w-7 h-7 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 cursor-pointer";
+        } else {
+          pill.className = "w-7 h-7 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer";
+        }
+
+        pill.onclick = () => {
+          hideFinishConfirm();
+          state.currentIndex = i;
+          renderQuestion();
+        };
+        pillsContainer.appendChild(pill);
+      }
+
+      document.getElementById("answered-count-label").textContent = `${answeredCount} de ${total} respondidas`;
+    }
+
+    function navigateQuestion(delta) {
+      hideFinishConfirm();
+      const nextIdx = state.currentIndex + delta;
+      if (nextIdx >= 0 && nextIdx < state.quizQuestions.length) {
+        state.currentIndex = nextIdx;
+        renderQuestion();
+      }
+    }
+
+    function attemptFinishQuiz() {
+      const total = state.quizQuestions.length;
+      let answeredCount = 0;
+      for (let i = 0; i < total; i++) {
+        if (state.userAnswers[i] !== undefined && state.userAnswers[i].toString().trim() !== "") {
+          answeredCount++;
+        }
+      }
+
+      const unanswered = total - answeredCount;
+      if (unanswered > 0) {
+        document.getElementById("unanswered-warning-text").textContent =
+          `Te ${unanswered === 1 ? "queda 1 pregunta" : `quedan ${unanswered} preguntas`} sin responder. Si finalizas ahora, se calificarán como incorrectas. ¿Deseas entregar el cuestionario de todos modos?`;
+        document.getElementById("finish-confirm-box").classList.remove("hidden");
+      } else {
+        submitQuiz();
+      }
+    }
+
+    function hideFinishConfirm() {
+      document.getElementById("finish-confirm-box").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 7. EVALUACIÓN Y PANTALLA DE RESULTADOS E HISTORIAL
+    // =========================================================================
+    function evaluateQuestion(q, rawUserAns) {
+      const userAns = rawUserAns !== undefined ? rawUserAns.toString().trim() : "";
+      let isCorrect = false;
+      let userDisplay = userAns || "(Sin responder)";
+      let officialDisplay = "";
+
+      if (q.type === "tf") {
+        isCorrect = userAns === q.correct;
+        userDisplay = userAns === "V" ? "Verdadero (V)" : userAns === "F" ? "Falso (F)" : "(Sin responder)";
+        officialDisplay = q.correct === "V" ? "Verdadero (V)" : "Falso (F)";
+
+      } else if (q.type === "mc") {
+        isCorrect = userAns === q.correct;
+        officialDisplay = q.correct;
+
+      } else if (q.type === "match") {
+        isCorrect = userAns === q.correct;
+        const setList = MATCHING_SETS[q.set];
+        const foundUser = setList.find(item => item.code === userAns);
+        const foundOfficial = setList.find(item => item.code === q.correct);
+        userDisplay = foundUser ? foundUser.label : "(Sin responder)";
+        officialDisplay = foundOfficial ? foundOfficial.label : q.correct;
+
+      } else if (q.type === "fill") {
+        const normUser = normalizeText(userAns);
+        // También permitir que el estudiante escriba ambas variantes separadas por "/" o "o"
+        const userParts = normUser.split(/\s*(?:\/|\bo\b)\s*/).filter(Boolean);
+        const acceptedNorms = q.accepted.map(a => normalizeText(a));
+
+        isCorrect =
+          normUser.length > 0 &&
+          (acceptedNorms.includes(normUser) || userParts.some(part => acceptedNorms.includes(part)));
+
+        officialDisplay = q.official;
+      }
+
+      return { isCorrect, userDisplay, officialDisplay };
+    }
+
+    function submitQuiz() {
+      hideFinishConfirm();
+      const total = state.quizQuestions.length;
+      let correctCount = 0;
+
+      state.resultsCache = state.quizQuestions.map((q, idx) => {
+        const evaluation = evaluateQuestion(q, state.userAnswers[idx]);
+        if (evaluation.isCorrect) correctCount++;
+        return {
+          number: idx + 1,
+          question: q,
+          ...evaluation
+        };
+      });
+
+      const incorrectCount = total - correctCount;
+      const percentage = Math.round((correctCount / total) * 100);
+
+      // Poblar encabezado de resultados
+      document.getElementById("res-student-name").textContent = state.studentName;
+      const now = new Date();
+      document.getElementById("res-timestamp").textContent =
+        `Finalizado el ${now.toLocaleDateString("es-BO", { dateStyle: "long" })} a las ${now.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" })}`;
+
+      document.getElementById("res-percentage").textContent = `${percentage}%`;
+      document.getElementById("res-total").textContent = total;
+      document.getElementById("res-correct").textContent = correctCount;
+      document.getElementById("res-incorrect").textContent = incorrectCount;
+
+      // Animar anillo SVG de puntuación
+      const circumference = 326.73;
+      const offset = circumference - (percentage / 100) * circumference;
+      const ring = document.getElementById("score-ring");
+      ring.style.strokeDashoffset = offset;
+
+      // Retroalimentación personalizada según el porcentaje
+      const banner = document.getElementById("res-feedback-banner");
+      const title = document.getElementById("res-feedback-title");
+      const desc = document.getElementById("res-feedback-desc");
+
+      if (percentage >= 85) {
+        ring.style.stroke = "#059669"; // Emerald 600
+        banner.className = "p-4 rounded-2xl bg-emerald-50 border border-emerald-200";
+        title.className = "font-extrabold text-emerald-900 text-lg";
+        title.textContent = "¡Kusa! Excelente dominio del Quechua Optométrico";
+        desc.className = "text-sm text-emerald-800 mt-1";
+        desc.textContent = "Has demostrado un manejo sobresaliente del vocabulario clínico, anatomía ocular y atención al paciente.";
+      } else if (percentage >= 60) {
+        ring.style.stroke = "#0d9488"; // Teal 600
+        banner.className = "p-4 rounded-2xl bg-teal-50 border border-teal-200";
+        title.className = "font-extrabold text-teal-900 text-lg";
+        title.textContent = "¡Allillanmi! Buen desempeño académico";
+        desc.className = "text-sm text-teal-800 mt-1";
+        desc.textContent = "Aprobaste el cuestionario. Revisa los ítems marcados en rojo para perfeccionar tu vocabulario.";
+      } else {
+        ring.style.stroke = "#e11d48"; // Rose 600
+        banner.className = "p-4 rounded-2xl bg-rose-50 border border-rose-200";
+        title.className = "font-extrabold text-rose-900 text-lg";
+        title.textContent = "Sigue practicando (Kallpachakuy)";
+        desc.className = "text-sm text-rose-800 mt-1";
+        desc.textContent = "Te recomendamos repasar el historial de respuestas abajo y volver a intentarlo para afianzar los términos.";
+      }
+
+      // Mostrar pantalla de resultados
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("results-screen").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      filterHistory("all");
+    }
+
+    function filterHistory(filterType) {
+      // Actualizar estilos de botones de filtro
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        if (btn.dataset.filter === filterType) {
+          btn.className = "filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-600 text-white transition cursor-pointer";
+        } else {
+          btn.className = "filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+        }
+      });
+
+      const listContainer = document.getElementById("history-list");
+      listContainer.innerHTML = "";
+
+      const filtered = state.resultsCache.filter(item => {
+        if (filterType === "correct") return item.isCorrect;
+        if (filterType === "incorrect") return !item.isCorrect;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="text-center py-8 text-slate-500 text-sm bg-slate-50 rounded-2xl border border-slate-200">
+            No hay preguntas que coincidan con este filtro.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = item.isCorrect
+          ? "p-5 rounded-2xl border border-emerald-200 bg-emerald-50/35 space-y-3"
+          : "p-5 rounded-2xl border border-rose-200 bg-rose-50/35 space-y-3";
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+                item.isCorrect ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
+              }">
+                Pregunta #${item.number}
+              </span>
+              <span class="text-xs font-semibold text-slate-500">${item.question.section} • Ítem #${item.question.id}</span>
+            </div>
+            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${
+              item.isCorrect ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
+            }">
+              ${
+                item.isCorrect
+                  ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg> Correcto`
+                  : `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg> Incorrecto`
+              }
+            </span>
+          </div>
+
+          <p class="font-bold text-slate-900 text-sm sm:text-base">${item.question.text}</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm pt-1">
+            <div class="p-3 rounded-xl bg-white border ${item.isCorrect ? "border-emerald-200" : "border-rose-200"}">
+              <span class="block text-xs font-semibold text-slate-400 mb-0.5">Tu respuesta:</span>
+              <span class="font-bold ${item.isCorrect ? "text-emerald-700" : "text-rose-700"}">${escapeHtml(item.userDisplay)}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-slate-200">
+              <span class="block text-xs font-semibold text-slate-400 mb-0.5">Respuesta correcta oficial:</span>
+              <span class="font-bold text-slate-800">${escapeHtml(item.officialDisplay)}</span>
+            </div>
+          </div>
+        `;
+        listContainer.appendChild(card);
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function resetToStart() {
+      document.getElementById("results-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("start-screen").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
