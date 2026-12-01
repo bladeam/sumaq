@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Emparejamiento: Quechua-Español</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        .game-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+            display: none; /* Oculto al inicio */
+        }
+
+        .column {
+            flex: 1;
+            min-width: 300px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .scroll-container {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 15px;
+        }
+
+        .scroll-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scroll-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        .scroll-container::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .quechua-container, .spanish-container {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .quechua-item, .spanish-item {
+            background-color: #e0e0e0;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            cursor: grab;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .quechua-item:hover, .spanish-item:hover {
+            background-color: #d0d0d0;
+            transform: translateY(-2px);
+        }
+
+        .drop-zone {
+            background-color: #c8e6c9;
+            min-height: 50px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 2px dashed #4CAF50;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .drop-zone.hover {
+            background-color: #a5d6a7;
+        }
+
+        .matched {
+            background-color: #aed581 !important;
+            border: 2px solid #8bc34a !important;
+            cursor: default !important;
+        }
+
+        .correct {
+            background-color: #aed581 !important;
+            border: 2px solid #8bc34a !important;
+        }
+
+        .incorrect {
+            background-color: #ffcdd2 !important;
+            border: 2px solid #e57373 !important;
+        }
+
+        #check-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #check-button:hover {
+            background-color: #45a049;
+        }
+
+        #timer-display {
+            font-size: 1.5em;
+            color: #d32f2f;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        #intro-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        #intro-screen input {
+            padding: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        
+        #intro-screen button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #result-container {
+            margin-top: 30px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            display: none;
+        }
+        
+        #result-container h2 {
+            color: #4CAF50;
+        }
+
+        .score-display {
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <h2>Bienvenido al juego de emparejamiento</h2>
+        <p>Ingresa tu nombre para comenzar y pon a prueba tus conocimientos de quechua.</p>
+        <input type="text" id="player-name" placeholder="Tu nombre">
+        <button id="start-button">Comenzar Juego</button>
+    </div>
+
+    <div id="game-area">
+        <div id="timer-display"></div>
+        <h1>Empareja las Oraciones</h1>
+        <p>Arrastra cada oración en quechua a su traducción correcta en español(41)</p>
+
+        <div class="game-container">
+            <div class="column">
+                <h2>Quechua</h2>
+                <div class="scroll-container">
+                    <ul id="quechua-list" class="quechua-container"></ul>
+                </div>
+            </div>
+
+            <div class="column">
+                <h2>Español</h2>
+                <div class="scroll-container">
+                    <div id="spanish-list" class="spanish-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <button id="check-button">Verificar Respuestas</button>
+    </div>
+
+    <div id="result-container">
+        <h2 id="result-title">Resultados de la partida</h2>
+        <p class="score-display">Jugador: <span id="final-player-name"></span></p>
+        <p class="score-display">Respuestas Correctas: <span id="correct-count">0</span></p>
+        <p class="score-display">Respuestas Incorrectas: <span id="incorrect-count">0</span></p>
+        <p class="score-display">Puntaje Total: <span id="total-score">0</span></p>
+        <button onclick="window.location.reload()">Jugar de Nuevo</button>
+    </div>
+
+    <script>
+        const pairs = [
+            { quechua: 'Unqusqachu kachkanku?', spanish: '¿Están enfermos?' },
+            { quechua: 'Imaynalla kachkanki?', spanish: '¿Cómo estás?' },
+            { quechua: 'Imata qhawachkanki chayta willaway.', spanish: 'Dime qué estás viendo' },
+            { quechua: 'Machkhataq karqa?', spanish: '¿Qué cantidad era?' },
+            { quechua: 'Sapa kutichu astawan unqusqa kachkanki?', spanish: '¿Cada vez estás más enfermo? (¿está empeorando?)' },
+            { quechua: 'Kikillanchu kachkanki?', spanish: '¿Está igual nomás?' },
+            { quechua: 'Nanachkasunkichu?', spanish: '¿Te está doliendo?' },
+            { quechua: 'Kunan nanachkasunkichu?', spanish: 'Te está doliendo ahora?' },
+            { quechua: 'Mana samarispachu nanachkasunki?', spanish: '¿Sin parar te está doliendo?' },
+            { quechua: 'Anchatachu nanachkasunki?', spanish: '¿Mucho te está doliendo?(¿intenso?)' },
+            { quechua: 'T’uqsisqajinachu nanachkasunki?', spanish: '¿Cómo punzada te está doliendo?' },
+            { quechua: 'Ruphachkasunkichu?', spanish: '¿Te está quemando?' },
+            { quechua: 'Sapa kuti astawanchu nanachkasunki?', spanish: '¿El dolor cada vez está peor?' },
+            { quechua: 'Jayk’aqmantapacha ukhu k’ajayniyuq kachkanki?', spanish: '¿Desde cuándo tienes fiebre?' },
+            { quechua: 'Waliqllatachu mikhukuchkanki?', spanish: '¿Estás comiendo bien? (¿Te estás alimentando bien?)' },
+            { quechua: 'Waliqllatachu puñuchkanki?', spanish: '¿Estás durmiendo bien?' },
+            { quechua: 'Siqsichkasunkichu?', spanish: '¿Sientes escozor?' },
+            { quechua: 'Rikhuchiway maypi siqsichkasunki', spanish: 'Muéstrame donde te está escociendo' },
+            { quechua: 'Juk p’unchawñachu kachkan?', spanish: '¿Ya es un día?' },
+            { quechua: 'Juk watañachu kachkan?', spanish: '¿Ya es un año?' },
+            { quechua: 'Imata ruwachkarqanki?', spanish: '¿Qué estabas haciendo?' },
+            { quechua: 'Sayk’uykuchkarqankichu?', spanish: '¿Te estabas cansando?' },
+            { quechua: 'Phiñasqachu kachkarqanki?', spanish: '¿Estabas enojado?' },
+            { quechua: 'Kusisqachu kachkarqanki?', spanish: '¿Estabas muy feliz?' },
+            { quechua: 'Ch’ujuchkankichu?', spanish: '¿Estás Tosiendo?' },
+            { quechua: 'Jayk’aqmantapacha ch’ujuchkanki?', spanish: '¿Desde cuándo estas tosiendo?' },
+            { quechua: 'Ch’ujuspa llawsatachu thuqachkanki?', spanish: '¿Estás escupiendo flemas cuando toses?' },
+            { quechua: 'Llawsatachu thuqachkanki?', spanish: '¿Estás escupiendo flemas?' },
+            { quechua: 'Q’ichalirawanchu kachkanki?', spanish: '¿Tienes diarrea?' },
+            { quechua: 'Jayk’aqmantapacha q’ichachkanki?', spanish: '¿Desde cuándo tienes diarrea?' },
+            { quechua: 'Akachkaqtiyki nanasunkichu?', spanish: '¿Te duele al defecar?' },
+            { quechua: 'Jayk’aqmantapacha kutichichkanki?', spanish: '¿Desde cuándo estás vomitando?' },
+            { quechua: 'Jisp’achkaqtiyki nanasunkichu?', spanish: '¿Te duele cuando estás orinando?' },
+            { quechua: 'Pisisitutachu jisp’achkanki?', spanish: '¿Estás orinando muy poco?' },
+            { quechua: 'Sut’uy sut’uyllatachu jisp’achkanki?', spanish: '¿Estás orinando gotitas?' },
+            { quechua: 'Unquqchu kachkanki?', spanish: '¿Estás embarazada?' },
+            { quechua: 'Rinriyki nanachkasunkichu?', spanish: '¿Te está doliendo el oído?' },
+            { quechua: 'Neumoniawan unqusqa kachkanki', spanish: 'Estás enfermo de... Neumonía' },
+            { quechua: 'Surq’anmanta unqusqa kachkanki', spanish: 'Del pulmón estás enfermo' },
+            { quechua: 'Juk juch’uy operación kachkan', spanish: 'Es una operación (cirugía) pequeña (no es difícil)' },
+            { quechua: 'Sayk’usqapis kachkawaqjina samay.', spanish: 'Respira como si estuvieses cansado' }
+        ];
+
+        const introScreen = document.getElementById('intro-screen');
+        const gameArea = document.getElementById('game-area');
+        const playerNameInput = document.getElementById('player-name');
+        const startButton = document.getElementById('start-button');
+        const quechuaList = document.getElementById('quechua-list');
+        const spanishList = document.getElementById('spanish-list');
+        const checkButton = document.getElementById('check-button');
+        const resultContainer = document.getElementById('result-container');
+        const correctCountSpan = document.getElementById('correct-count');
+        const incorrectCountSpan = document.getElementById('incorrect-count');
+        const totalScoreSpan = document.getElementById('total-score');
+        const finalPlayerNameSpan = document.getElementById('final-player-name');
+        const timerDisplay = document.getElementById('timer-display');
+
+        let shuffledQuechua;
+        let timerInterval;
+        let timeRemaining = 30 * 60; // 30 minutos en segundos
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function createGame() {
+            shuffledQuechua = shuffleArray([...pairs]);
+            const shuffledSpanish = shuffleArray([...pairs]);
+
+            quechuaList.innerHTML = '';
+            spanishList.innerHTML = '';
+
+            shuffledQuechua.forEach(pair => {
+                const quechuaItem = document.createElement('li');
+                quechuaItem.className = 'quechua-item';
+                quechuaItem.textContent = pair.quechua;
+                quechuaItem.draggable = true;
+                quechuaItem.dataset.id = pairs.findIndex(p => p.quechua === pair.quechua);
+                quechuaList.appendChild(quechuaItem);
+            });
+
+            shuffledSpanish.forEach(pair => {
+                const dropZone = document.createElement('div');
+                dropZone.className = 'drop-zone';
+                dropZone.dataset.id = pairs.findIndex(p => p.spanish === pair.spanish);
+                
+                const textSpan = document.createElement('span');
+                textSpan.textContent = pair.spanish;
+                dropZone.appendChild(textSpan);
+                spanishList.appendChild(dropZone);
+            });
+        }
+
+        let dragItem = null;
+
+        function handleDragStart(e) {
+            if (!this.classList.contains('matched')) {
+                dragItem = this;
+                e.dataTransfer.setData('text/plain', this.dataset.id);
+                setTimeout(() => this.style.opacity = '0.5', 0);
+            }
+        }
+
+        function handleDragEnd(e) {
+            if (dragItem) {
+                this.style.opacity = '1';
+                dragItem = null;
+            }
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            this.classList.add('hover');
+        }
+
+        function handleDragLeave(e) {
+            this.classList.remove('hover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            this.classList.remove('hover');
+            
+            const existingItem = this.querySelector('.quechua-item');
+            if (existingItem) {
+                quechuaList.appendChild(existingItem);
+                existingItem.style.opacity = '1';
+            }
+
+            this.appendChild(dragItem);
+        }
+
+        function addEventListeners() {
+            document.querySelectorAll('.quechua-item').forEach(item => {
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragend', handleDragEnd);
+            });
+
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('dragleave', handleDragLeave);
+                zone.addEventListener('drop', handleDrop);
+            });
+        }
+        
+        function updateTimer() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            timerDisplay.textContent = `Tiempo restante: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            if (timeRemaining <= 0) {
+                endGame();
+            }
+            timeRemaining--;
+        }
+
+        function checkAnswers() {
+            let correct = 0;
+            let incorrect = 0;
+            
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                const dropId = zone.dataset.id;
+                const droppedItem = zone.querySelector('.quechua-item');
+
+                zone.classList.remove('correct', 'incorrect');
+                if (droppedItem) {
+                    const dragId = droppedItem.dataset.id;
+                    if (dropId === dragId) {
+                        correct++;
+                        zone.classList.add('correct');
+                        droppedItem.classList.add('matched');
+                        droppedItem.draggable = false;
+                    } else {
+                        incorrect++;
+                        zone.classList.add('incorrect');
+                        droppedItem.classList.add('incorrect');
+                    }
+                } else {
+                    incorrect++;
+                }
+            });
+            
+            showResults(correct, incorrect);
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            checkButton.style.display = 'none';
+            document.getElementById('result-title').textContent = "¡Tiempo terminado!";
+            checkAnswers();
+        }
+        
+        function showResults(correct, incorrect) {
+            finalPlayerNameSpan.textContent = playerNameInput.value || "Anónimo";
+            correctCountSpan.textContent = correct;
+            incorrectCountSpan.textContent = incorrect;
+            totalScoreSpan.textContent = correct;
+            resultContainer.style.display = 'block';
+            document.querySelector('.game-container').style.display = 'none';
+        }
+
+        function startGame() {
+            introScreen.style.display = 'none';
+            document.querySelector('.game-container').style.display = 'flex';
+            checkButton.style.display = 'block';
+            createGame();
+            addEventListeners();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        startButton.addEventListener('click', startGame);
+        checkButton.addEventListener('click', checkAnswers);
+    </script>
+</body>
+</html>
