@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memotest Quechua-Español: Verbos Derivados y Compuestos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 15px;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 12px;
+            text-align: center;
+            font-size: 1.7rem;
+        }
+
+        h2 {
+            color: #333;
+            margin-top: 18px;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        #setup-container {
+            background-color: #fff;
+            padding: 22px 26px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 400px;
+            box-sizing: border-box;
+        }
+
+        #setup-container h2 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        #setup-container label {
+            display: block;
+            margin-bottom: 5px;
+            text-align: left;
+            font-weight: bold;
+            color: #444;
+            font-size: 0.95rem;
+        }
+
+        #setup-container input, #setup-container select, #setup-container button {
+            display: block;
+            margin-bottom: 12px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+        }
+        
+        #start-game-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            margin-top: 6px;
+        }
+        
+        #start-game-btn:hover {
+            background-color: #218838;
+        }
+
+        #setup-warning {
+            color: #c0392b;
+            background-color: #fadbd8;
+            padding: 8px 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        #game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 780px;
+        }
+
+        #game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 680px;
+            margin-bottom: 10px;
+            font-size: 1.15em;
+            background-color: #fff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            box-sizing: border-box;
+            gap: 10px;
+        }
+
+        #game-info p {
+            margin: 0;
+        }
+
+        .player-badge {
+            padding: 4px 10px;
+            border-radius: 5px;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        .player-badge.active-player {
+            background-color: #fdebd0;
+            font-weight: bold;
+            color: #b9770e;
+        }
+
+        #turn-info {
+            font-weight: bold;
+            color: #d35400;
+            text-align: center;
+        }
+
+        #game-board {
+            display: grid;
+            gap: 5px;
+            padding: 10px;
+            background-color: #a0d468;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .card {
+            background-color: #2c3e50; /* Dorso inicial de la carta */
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.3s ease-in-out;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card .front, .card .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 4px;
+            box-sizing: border-box;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            line-height: 1.15;
+        }
+
+        .card .front {
+            background-color: #fff; /* Color de la cara cuando está volteada */
+            color: #333;
+            transform: rotateY(180deg);
+            box-shadow: inset 0 0 0 1px #dcdcdc;
+        }
+
+        .card .back {
+            background-color: #2c3e50; /* Color del dorso */
+            color: white;
+            line-height: 1;
+        }
+
+        /* Estilos para cartas emparejadas */
+        .card.matched {
+            background-color: #000; /* Fondo negro */
+            color: #fff;
+            cursor: default;
+            transform: none; /* Asegura que no gire si ya está emparejada */
+            pointer-events: none; /* Deshabilita clics en cartas emparejadas */
+        }
+
+        .card.matched .front {
+            background-color: #000; /* La parte frontal también se vuelve negra */
+            color: #fff;
+            box-shadow: none;
+        }
+        
+        /* Oculta el contenido del dorso (el '?') cuando la carta está emparejada */
+        .card.matched .back {
+            color: transparent; 
+            background-color: #000; /* Asegura que el dorso sea negro */
+        }
+
+        .game-controls {
+            margin-top: 14px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            background-color: #2c3e50;
+            color: #fff;
+            border: none;
+            padding: 9px 18px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.25s;
+        }
+
+        .control-btn:hover {
+            background-color: #1a252f;
+        }
+
+        /* Modal de fin de partida */
+        #end-modal {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.55);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 15px;
+        }
+
+        #end-modal.hidden {
+            display: none;
+        }
+
+        .modal-box {
+            background-color: #fff;
+            padding: 25px 30px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-box h3 {
+            margin-top: 0;
+            color: #28a745;
+            font-size: 1.5rem;
+        }
+
+        .modal-box p {
+            font-size: 1.1rem;
+            color: #333;
+            line-height: 1.45;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 18px;
+        }
+
+        .modal-actions button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+        }
+
+        .btn-replay {
+            background-color: #28a745;
+        }
+
+        .btn-replay:hover {
+            background-color: #218838;
+        }
+
+        .btn-config {
+            background-color: #2c3e50;
+        }
+
+        .btn-config:hover {
+            background-color: #1a252f;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Memotest Quechua-Español: Verbos Derivados y Compuestos</h1>
+
+    <div id="setup-container">
+        <h2>Configuración del Juego</h2>
+        <label for="player1-name">Nombre del Jugador 1:</label>
+        <input type="text" id="player1-name" placeholder="Jugador 1" value="Jugador 1">
+
+        <label for="player2-name">Nombre del Jugador 2:</label>
+        <input type="text" id="player2-name" placeholder="Jugador 2" value="Jugador 2">
+
+        <label for="category-select">Categoría de Estudio:</label>
+        <select id="category-select">
+            <option value="all">Todas las categorías (75 pares)</option>
+            <option value="derivados">Verbos Derivados (25 pares)</option>
+            <option value="compuestos">Sufijos Verbales Compuestos (45 pares)</option>
+            <option value="oraciones">Oraciones y Frases Clave (9 pares)</option>
+        </select>
+
+        <label for="board-size">Tamaño del Tablero:</label>
+        <select id="board-size">
+            <option value="4">4x4 (8 pares)</option>
+            <option value="6">6x6 (18 pares)</option>
+            <option value="8">8x8 (32 pares)</option>
+            <option value="10">10x10 (50 pares)</option>
+            <option value="12">12x12 (72 pares)</option>
+        </select>
+
+        <div id="setup-warning"></div>
+        <button id="start-game-btn">Comenzar Juego</button>
+    </div>
+
+    <div id="game-container" class="hidden">
+        <div id="game-info">
+            <p id="p1-badge" class="player-badge"><span id="player1-score-name"></span>: <span id="score1">0</span></p>
+            <p id="turn-info"></p>
+            <p id="p2-badge" class="player-badge"><span id="player2-score-name"></span>: <span id="score2">0</span></p>
+        </div>
+        <div id="game-board"></div>
+        <div class="game-controls">
+            <button id="reset-current-btn" class="control-btn">Barajar de Nuevo</button>
+            <button id="back-setup-btn" class="control-btn">Cambiar Configuración</button>
+        </div>
+    </div>
+
+    <!-- Modal de Fin de Partida -->
+    <div id="end-modal" class="hidden">
+        <div class="modal-box">
+            <h3 id="end-modal-title">¡Partida Completada!</h3>
+            <p id="end-modal-summary"></p>
+            <div class="modal-actions">
+                <button id="modal-replay-btn" class="btn-replay">Jugar de Nuevo</button>
+                <button id="modal-setup-btn" class="btn-config">Cambiar Tamaño / Categoría</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const setupContainer = document.getElementById('setup-container');
+        const gameContainer = document.getElementById('game-container');
+        const gameBoard = document.getElementById('game-board');
+        const score1Span = document.getElementById('score1');
+        const score2Span = document.getElementById('score2');
+        const player1ScoreName = document.getElementById('player1-score-name');
+        const player2ScoreName = document.getElementById('player2-score-name');
+        const p1Badge = document.getElementById('p1-badge');
+        const p2Badge = document.getElementById('p2-badge');
+        const turnInfo = document.getElementById('turn-info');
+        const player1NameInput = document.getElementById('player1-name');
+        const player2NameInput = document.getElementById('player2-name');
+        const categorySelect = document.getElementById('category-select');
+        const boardSizeSelect = document.getElementById('board-size');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const setupWarning = document.getElementById('setup-warning');
+        const resetCurrentBtn = document.getElementById('reset-current-btn');
+        const backSetupBtn = document.getElementById('back-setup-btn');
+        const endModal = document.getElementById('end-modal');
+        const endModalTitle = document.getElementById('end-modal-title');
+        const endModalSummary = document.getElementById('end-modal-summary');
+        const modalReplayBtn = document.getElementById('modal-replay-btn');
+        const modalSetupBtn = document.getElementById('modal-setup-btn');
+        
+        let cards = [];
+        let flippedCards = [];
+        let lockBoard = false;
+        let currentPlayer = 1;
+        let score1 = 0;
+        let score2 = 0;
+        let playerName1 = '';
+        let playerName2 = '';
+        let boardSize = 0;
+        let selectedCategory = 'all';
+        let totalPairs = 0;
+        let matchedPairs = 0;
+
+        // Base de datos de 75 pares únicos extraída íntegramente del PDF
+        const wordPairs = [
+            // 1. Verbos derivados denominativos (-y, -cha, -ncha) [11 pares]
+            { q: "t'ikay", e: "Florecer", cat: "derivados" },
+            { q: "wasichay", e: "Construir una casa", cat: "derivados" },
+            { q: "rumichay", e: "Construir una piedra", cat: "derivados" },
+            { q: "qullqichay", e: "Juntar o sumar dinero", cat: "derivados" },
+            { q: "ñawichay", e: "Ver más claro / mejorar la vista", cat: "derivados" },
+            { q: "chawpinchay", e: "Colocar en medio", cat: "derivados" },
+            { q: "ñawpanchay", e: "Adelantar", cat: "derivados" },
+            { q: "uranchay", e: "Colocar debajo", cat: "derivados" },
+            { q: "patanchay", e: "Colocar arriba", cat: "derivados" },
+            { q: "pañanchay", e: "Colocar a la derecha", cat: "derivados" },
+            { q: "lluq'inchay", e: "Colocar a la izquierda", cat: "derivados" },
+
+            // 2. Verbos derivados adjetivales (-ya, -cha, -ncha) [10 pares]
+            { q: "pukayay", e: "Enrojecer", cat: "derivados" },
+            { q: "yuraqyay", e: "Emblanquecer", cat: "derivados" },
+            { q: "q'umiryay", e: "Volverse de color verde", cat: "derivados" },
+            { q: "ch'ichichay", e: "Ensuciar", cat: "derivados" },
+            { q: "k'uchuchay", e: "Arrinconar", cat: "derivados" },
+            { q: "llimphuchay", e: "Limpiar", cat: "derivados" },
+            { q: "pukachay", e: "Colorear con rojo", cat: "derivados" },
+            { q: "misk'inchay", e: "Proceso de endulzar", cat: "derivados" },
+            { q: "k'uchunchay", e: "Proceso de arrinconar", cat: "derivados" },
+            { q: "pukanchay", e: "Proceso de colorear de rojo", cat: "derivados" },
+
+            // 3. Verbos derivados adverbiales (-y, -ya) [4 pares]
+            { q: "chimpay", e: "Acercarse (al frente)", cat: "derivados" },
+            { q: "qayllay", e: "Acercarse (cerca)", cat: "derivados" },
+            { q: "karuyay", e: "Alejarse", cat: "derivados" },
+            { q: "ukhuyay", e: "Ir adentro", cat: "derivados" },
+
+            // 4. Verbos compuestos y sufijos verbales (-chi, -ri, -pu, -mu, -ra, -rqu, -ysi, -yku, -chka, -na) [33 pares]
+            { q: "mikhuchiy", e: "Hacer comer", cat: "compuestos" },
+            { q: "asiriy", e: "Empezar a reír", cat: "compuestos" },
+            { q: "mikhuriy", e: "Comer lentamente", cat: "compuestos" },
+            { q: "qhawariy", e: "Mirar con cariño / por favor", cat: "compuestos" },
+            { q: "t'aqsapuy", e: "Lavar para otro", cat: "compuestos" },
+            { q: "mikhupuy", e: "Comer para otro", cat: "compuestos" },
+            { q: "llamk'apuy", e: "Trabajar para otro", cat: "compuestos" },
+            { q: "ripuy", e: "Retornar / irse", cat: "compuestos" },
+            { q: "apamuy", e: "Traer aquí", cat: "compuestos" },
+            { q: "churamuy", e: "Poner aquí", cat: "compuestos" },
+            { q: "kachamuy", e: "Enviar aquí", cat: "compuestos" },
+            { q: "lluqsimuy", e: "Salir aquí afuera", cat: "compuestos" },
+            { q: "mañamuy", e: "Hacer prestar", cat: "compuestos" },
+            { q: "mikhumuy", e: "Ir a comer", cat: "compuestos" },
+            { q: "munamuy", e: "Ir a querer", cat: "compuestos" },
+            { q: "ñaqch'amuy", e: "Ir a peinar", cat: "compuestos" },
+            { q: "pukllamuy", e: "Ir a jugar", cat: "compuestos" },
+            { q: "puñumuy", e: "Ir a dormir", cat: "compuestos" },
+            { q: "qhawamuy", e: "Ir a ver", cat: "compuestos" },
+            { q: "purimuy", e: "Ir a caminar", cat: "compuestos" },
+            { q: "qhawaray", e: "Ir mirando", cat: "compuestos" },
+            { q: "aparquy", e: "Llevar rápidamente", cat: "compuestos" },
+            { q: "llamk'aysiy", e: "Ayudar a trabajar", cat: "compuestos" },
+            { q: "mikhuykuy", e: "Comer rápidamente", cat: "compuestos" },
+            { q: "purichkay", e: "Estar caminando", cat: "compuestos" },
+            { q: "pichana", e: "Escoba", cat: "compuestos" },
+            { q: "wisina", e: "Recipiente para trasvasar", cat: "compuestos" },
+            { q: "purina", e: "Caminemos", cat: "compuestos" },
+            { q: "rantina", e: "Compremos", cat: "compuestos" },
+            { q: "tusuna", e: "Bailemos", cat: "compuestos" },
+            { q: "puñuna", e: "Dormiremos / cama", cat: "compuestos" },
+
+            // 5. Sufijos verbales compuestos (-kamu, -ykacha, -rpari, -raya, -naya, -kipa, -kampu, -kapu, -paya, -tata, -mpu) [12 pares]
+            { q: "takikamuy", e: "Ir a cantarse", cat: "compuestos" },
+            { q: "qhawaykachay", e: "Mirar de un lado al otro", cat: "compuestos" },
+            { q: "kuyuykachay", e: "Moverse constantemente", cat: "compuestos" },
+            { q: "takirpariy", e: "Cantar de una vez", cat: "compuestos" },
+            { q: "puñurayay", e: "Dormir más de lo normal", cat: "compuestos" },
+            { q: "tusunayay", e: "Ganas o deseo de bailar", cat: "compuestos" },
+            { q: "mayllakipay", e: "Lavar de nuevo", cat: "compuestos" },
+            { q: "puñukampuy", e: "Ir a dormirse", cat: "compuestos" },
+            { q: "churakapuy", e: "Colocarse o ponerse algo", cat: "compuestos" },
+            { q: "pukllapayay", e: "Jugar con frecuencia", cat: "compuestos" },
+            { q: "mikhutatay", e: "Comer bruscamente", cat: "compuestos" },
+            { q: "llamk'ampuy", e: "Ir a trabajárselo", cat: "compuestos" },
+
+            // 6. Oraciones y expresiones de obligación clave del PDF [9 pares]
+            { q: "rantinay tiyan", e: "Tengo que comprar", cat: "oraciones" },
+            { q: "rantinay karqa", e: "Tenía que comprar", cat: "oraciones" },
+            { q: "rantinay kasqa", e: "Había tenido que comprar", cat: "oraciones" },
+            { q: "rantinay kanqa", e: "Tendré que comprar", cat: "oraciones" },
+            { q: "kaypi tiyarikuy", e: "Siéntate aquí por favor", cat: "oraciones" },
+            { q: "ñuqata qhawariway", e: "Mírame a mí por favor", cat: "oraciones" },
+            { q: "kunanqa ch'uwata rikhuni", e: "Ahora veo claro", cat: "oraciones" },
+            { q: "warmiyta wayk'uysiy", e: "Ayúdale a cocinar a mi esposa", cat: "oraciones" },
+            { q: "chunkituykita much'amuy", e: "Anda a besar a tu amorcito", cat: "oraciones" }
+        ];
+
+        // Algoritmo Fisher-Yates para barajar aleatoriamente cualquier arreglo
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function getFilteredPairs(category) {
+            if (category === 'all') {
+                return wordPairs;
+            }
+            return wordPairs.filter(pair => pair.cat === category);
+        }
+
+        // Ajustar dinámicamente las opciones de tamaño del tablero según la categoría elegida
+        function updateBoardSizeOptions() {
+            const availableCount = getFilteredPairs(categorySelect.value).length;
+            const options = boardSizeSelect.options;
+            let firstValidValue = null;
+
+            for (let i = 0; i < options.length; i++) {
+                const size = parseInt(options[i].value, 10);
+                const neededPairs = (size * size) / 2;
+                if (neededPairs > availableCount) {
+                    options[i].disabled = true;
+                } else {
+                    options[i].disabled = false;
+                    if (!firstValidValue) {
+                        firstValidValue = options[i].value;
+                    }
+                }
+            }
+
+            if (boardSizeSelect.selectedOptions[0].disabled && firstValidValue) {
+                boardSizeSelect.value = firstValidValue;
+            }
+            setupWarning.style.display = 'none';
+        }
+
+        categorySelect.addEventListener('change', updateBoardSizeOptions);
+        startGameBtn.addEventListener('click', startGame);
+        resetCurrentBtn.addEventListener('click', initializeGame);
+        backSetupBtn.addEventListener('click', returnToSetup);
+        modalReplayBtn.addEventListener('click', () => {
+            endModal.classList.add('hidden');
+            initializeGame();
+        });
+        modalSetupBtn.addEventListener('click', () => {
+            endModal.classList.add('hidden');
+            returnToSetup();
+        });
+
+        function returnToSetup() {
+            gameContainer.classList.add('hidden');
+            setupContainer.classList.remove('hidden');
+            setupWarning.style.display = 'none';
+        }
+
+        function startGame() {
+            playerName1 = player1NameInput.value.trim() || 'Jugador 1';
+            playerName2 = player2NameInput.value.trim() || 'Jugador 2';
+            selectedCategory = categorySelect.value;
+            boardSize = parseInt(boardSizeSelect.value, 10);
+
+            totalPairs = (boardSize * boardSize) / 2;
+            const availablePairs = getFilteredPairs(selectedCategory);
+
+            if (totalPairs > availablePairs.length) {
+                setupWarning.textContent = `Esta categoría tiene ${availablePairs.length} pares y el tablero ${boardSize}x${boardSize} requiere ${totalPairs} pares. Selecciona un tablero más pequeño o "Todas las categorías".`;
+                setupWarning.style.display = 'block';
+                return;
+            }
+
+            setupWarning.style.display = 'none';
+            setupContainer.classList.add('hidden');
+            gameContainer.classList.remove('hidden');
+
+            player1ScoreName.innerText = playerName1;
+            player2ScoreName.innerText = playerName2;
+
+            initializeGame();
+        }
+
+        function getFontSizesForBoard(size) {
+            // Ajuste dinámico del tamaño de fuente para legibilidad desde 4x4 hasta 12x12
+            switch (size) {
+                case 4:  return { front: '1.05rem', back: '1.8rem', boardPx: 540 };
+                case 6:  return { front: '0.88rem', back: '1.4rem', boardPx: 600 };
+                case 8:  return { front: '0.75rem', back: '1.15rem', boardPx: 640 };
+                case 10: return { front: '0.66rem', back: '0.95rem', boardPx: 680 };
+                case 12: return { front: '0.58rem', back: '0.82rem', boardPx: 720 };
+                default: return { front: '0.85rem', back: '1.2rem', boardPx: 600 };
+            }
+        }
+
+        function initializeGame() {
+            const availablePairs = getFilteredPairs(selectedCategory);
+            // Barajar toda la base de datos antes de seleccionar totalPairs para que cada partida sea distinta
+            const selectedPairs = shuffleArray(availablePairs).slice(0, totalPairs);
+
+            let content = [];
+            selectedPairs.forEach((pair, pairIndex) => {
+                content.push({ text: pair.q, type: 'quechua', pairId: pairIndex });
+                content.push({ text: pair.e, type: 'espanol', pairId: pairIndex });
+            });
+
+            // Barajar las cartas en el tablero
+            content = shuffleArray(content);
+
+            const sizing = getFontSizesForBoard(boardSize);
+            const maxResponsiveWidth = Math.min(sizing.boardPx, window.innerWidth - 40);
+            const cardSize = Math.max(46, Math.floor(maxResponsiveWidth / boardSize) - 5);
+
+            gameBoard.style.gridTemplateColumns = `repeat(${boardSize}, ${cardSize}px)`;
+            gameBoard.style.gridTemplateRows = `repeat(${boardSize}, ${cardSize}px)`;
+
+            gameBoard.innerHTML = '';
+            cards = [];
+            flippedCards = [];
+            lockBoard = false;
+            score1 = 0;
+            score2 = 0;
+            matchedPairs = 0;
+            score1Span.innerText = score1;
+            score2Span.innerText = score2;
+            currentPlayer = 1;
+
+            content.forEach((item) => {
+                const cardElement = document.createElement('div');
+                cardElement.classList.add('card');
+                cardElement.style.width = `${cardSize}px`;
+                cardElement.style.height = `${cardSize}px`;
+                cardElement.dataset.pairId = item.pairId;
+                cardElement.dataset.type = item.type;
+
+                const frontFace = document.createElement('div');
+                frontFace.classList.add('front');
+                frontFace.style.fontSize = sizing.front;
+                frontFace.innerText = item.text;
+
+                const backFace = document.createElement('div');
+                backFace.classList.add('back');
+                backFace.style.fontSize = sizing.back;
+                backFace.innerText = '?';
+
+                cardElement.appendChild(frontFace);
+                cardElement.appendChild(backFace);
+                
+                cardElement.addEventListener('click', () => flipCard(cardElement));
+                gameBoard.appendChild(cardElement);
+                cards.push(cardElement);
+            });
+            updateTurnInfo();
+        }
+
+        function flipCard(card) {
+            if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) {
+                return;
+            }
+
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                lockBoard = true;
+                checkForMatch();
+            }
+        }
+
+        function checkForMatch() {
+            const [card1, card2] = flippedCards;
+            
+            const isMatch = (
+                card1.dataset.pairId === card2.dataset.pairId &&
+                card1.dataset.type !== card2.dataset.type
+            );
+
+            if (isMatch) {
+                setTimeout(() => {
+                    disableCards();
+                    updateScore();
+                    checkGameEnd();
+                }, 450);
+            } else {
+                setTimeout(() => unflipCards(), 1000);
+            }
+        }
+
+        function disableCards() {
+            flippedCards.forEach(card => {
+                card.classList.add('matched');
+                card.classList.remove('flipped'); // Quitamos flipped para que no rote de nuevo si se le hace click
+            });
+            matchedPairs++;
+            resetFlippedCards();
+        }
+
+        function unflipCards() {
+            flippedCards.forEach(card => card.classList.remove('flipped'));
+            resetFlippedCards();
+            endTurn();
+        }
+
+        function resetFlippedCards() {
+            flippedCards = [];
+            lockBoard = false;
+        }
+
+        function updateScore() {
+            if (currentPlayer === 1) {
+                score1++;
+                score1Span.innerText = score1;
+            } else {
+                score2++;
+                score2Span.innerText = score2;
+            }
+        }
+
+        function checkGameEnd() {
+            if (matchedPairs === totalPairs) {
+                let winnerText = '';
+                if (score1 > score2) {
+                    winnerText = `¡Ganador: <strong>${playerName1}</strong>!`;
+                } else if (score2 > score1) {
+                    winnerText = `¡Ganador: <strong>${playerName2}</strong>!`;
+                } else {
+                    winnerText = '¡Es un <strong>Empate</strong>!';
+                }
+
+                endModalTitle.textContent = '¡Todos los pares encontrados!';
+                endModalSummary.innerHTML = `${winnerText}<br><br>`
+                    + `${playerName1}: <strong>${score1}</strong> pares<br>`
+                    + `${playerName2}: <strong>${score2}</strong> pares`;
+                endModal.classList.remove('hidden');
+            }
+        }
+
+        function endTurn() {
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            updateTurnInfo();
+        }
+
+        function updateTurnInfo() {
+            const currentPlayerName = currentPlayer === 1 ? playerName1 : playerName2;
+            turnInfo.innerText = `Turno: ${currentPlayerName}`;
+            if (currentPlayer === 1) {
+                p1Badge.classList.add('active-player');
+                p2Badge.classList.remove('active-player');
+            } else {
+                p2Badge.classList.add('active-player');
+                p1Badge.classList.remove('active-player');
+            }
+        }
+
+        // Inicializar opciones válidas al cargar
+        updateBoardSizeOptions();
+    </script>
+    <h2>Yachachiq: Bladimir Arias Mejia</h2>
+</body>
+</html>

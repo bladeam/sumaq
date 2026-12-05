@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pukllarinachik - Verbos Derivados y Compuestos</title>
+    <style>
+        /* Estilos del cuerpo y la página */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            text-align: center;
+            color: #333;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background-color: white;
+            padding: 1.5rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            max-width: 1250px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #4CAF50;
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            font-size: 1.9rem;
+        }
+
+        h2 {
+            font-size: 1.15rem;
+            color: #555;
+            margin-top: 0.8rem;
+            margin-bottom: 0;
+        }
+
+        .subtitle-info {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 1.2rem;
+        }
+
+        /* Contenedor principal de los jugadores y el tablero */
+        .game-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            width: 100%;
+        }
+
+        /* Contenedores de jugadores a los lados */
+        .player-side-group {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            flex-shrink: 0;
+            width: 165px;
+        }
+
+        .player-side {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #fafafa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 8px;
+            transition: all 0.3s ease;
+        }
+
+        .player-side.active-turn {
+            border-color: #4CAF50;
+            background-color: #f1f8e9;
+            box-shadow: 0 0 12px rgba(76, 175, 80, 0.25);
+        }
+
+        .player-label {
+            font-size: 1.25em;
+            font-weight: bold;
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .player-score-badge {
+            font-size: 0.95em;
+            color: #2e7d32;
+            font-weight: bold;
+            background-color: #e8f5e9;
+            padding: 3px 10px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        /* Estilos del dado interactivo */
+        .die-container {
+            min-height: 64px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .die {
+            width: 52px;
+            height: 52px;
+            background-color: #f44336;
+            border: 2px solid #333;
+            border-radius: 10px;
+            color: white;
+            display: flex;
+            flex-wrap: wrap;
+            padding: 6px;
+            justify-content: space-around;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease-in-out, background-color 0.2s;
+            box-sizing: border-box;
+        }
+
+        .die:hover {
+            transform: scale(1.12);
+            background-color: #e53935;
+        }
+
+        .die .dot {
+            width: 9px;
+            height: 9px;
+            background-color: white;
+            border-radius: 50%;
+        }
+
+        .dot-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+        
+        /* Estilos del tablero de juego de circuito */
+        .board-wrapper {
+            flex-grow: 1;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(56px, 78px));
+            grid-gap: 5px;
+            border: 3px solid #333;
+            background-color: red;
+            padding: 6px;
+            border-radius: 6px;
+        }
+        
+        .board-cell {
+            aspect-ratio: 1 / 1;
+            min-height: 56px;
+            position: relative;
+            border: 1px solid #777;
+            background-color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            user-select: none;
+        }
+        
+        .board-cell span.number {
+            position: absolute;
+            top: 3px;
+            left: 5px;
+            font-size: 0.85em;
+            color: #777;
+        }
+
+        .board-cell.special { background-color: #d0ea43; }
+        .board-cell.trap { background-color: red; color: white; }
+        .board-cell.trap span.number { color: #ffebee; }
+        .board-cell.start { background-color: yellow; font-size: 0.95rem; }
+        .board-cell.end { background-color: yellow; font-size: 1rem; }
+
+        .board-cell .player {
+            position: absolute;
+            font-size: 1.7em;
+            transition: transform 0.3s ease-in-out;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+            z-index: 5;
+        }
+        
+        /* Estilos de los controles y mensajes */
+        .legend-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-box {
+            width: 16px;
+            height: 16px;
+            border: 1px solid #555;
+            border-radius: 3px;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 0.8rem;
+        }
+        
+        .controls button {
+            padding: 12px 24px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            background-color: #2196F3;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 0.5rem;
+        }
+
+        .controls button:hover {
+            background-color: #1976D2;
+        }
+        
+        #status-message {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            min-height: 28px;
+            margin: 14px 0 6px 0;
+        }
+        
+        /* Modal para las preguntas y el resumen final */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 540px;
+            width: 100%;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            box-sizing: border-box;
+        }
+
+        .modal-content h3 {
+            font-size: 1.5rem;
+            color: #4a90e2;
+            margin-top: 0;
+            margin-bottom: 0.8rem;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background-color: #e3f2fd;
+            color: #1565c0;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+        }
+
+        .modal-content p {
+            font-size: 1.2rem;
+            margin: 0.8rem 0 1.2rem 0;
+            line-height: 1.4;
+            color: #222;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 12px 15px;
+            font-size: 1.08rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background-color: #f9f9f9;
+            cursor: pointer;
+            transition: background-color 0.25s, transform 0.1s;
+            color: #333;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #e0e0e0;
+        }
+
+        .option-btn.correct {
+            background-color: #c8e6c9;
+            border-color: #4caf50;
+            font-weight: bold;
+            color: #1b5e20;
+        }
+
+        .option-btn.wrong {
+            background-color: #ffcdd2;
+            border-color: #f44336;
+            color: #b71c1c;
+        }
+
+        /* Estilos para el modal de inicio (ingreso de nombres) */
+        #start-modal {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #start-modal label {
+            font-weight: bold;
+            color: #444;
+        }
+
+        #start-modal input, #start-modal select {
+            padding: 10px;
+            font-size: 1em;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        #start-modal button {
+            padding: 12px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background-color 0.3s;
+        }
+
+        #start-modal button:hover {
+            background-color: #43a047;
+        }
+
+        .player-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .final-scores-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+            text-align: left;
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 12px 18px;
+        }
+
+        .final-scores-list li {
+            padding: 6px 0;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .final-scores-list li:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 960px) {
+            .game-main {
+                flex-direction: column;
+            }
+            .player-side-group {
+                flex-direction: row;
+                width: 100%;
+                justify-content: center;
+            }
+            .player-side {
+                flex: 1;
+                max-width: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Pukllarinachik - Verbos Derivados y Compuestos</h1>
+        <div class="subtitle-info">Juego interactivo de sufijos verbales, derivación y oraciones en Quechua</div>
+
+        <div class="game-main">
+            <!-- Panel Izquierdo: Jugadores 1 y 2 -->
+            <div class="player-side-group">
+                <div id="player-column-0" class="player-side">
+                    <div id="player-label-0" class="player-label"></div>
+                    <div id="player-score-0" class="player-score-badge">Puntos: 0</div>
+                    <div id="die-0-container" class="die-container"></div>
+                </div>
+                <div id="player-column-1" class="player-side">
+                    <div id="player-label-1" class="player-label"></div>
+                    <div id="player-score-1" class="player-score-badge">Puntos: 0</div>
+                    <div id="die-1-container" class="die-container"></div>
+                </div>
+            </div>
+
+            <!-- Tablero Central -->
+            <div class="board-wrapper">
+                <div id="game-board"></div>
+            </div>
+            
+            <!-- Panel Derecho: Jugadores 3 y 4 -->
+            <div class="player-side-group">
+                <div id="player-column-2" class="player-side" style="display: none;">
+                    <div id="player-label-2" class="player-label"></div>
+                    <div id="player-score-2" class="player-score-badge">Puntos: 0</div>
+                    <div id="die-2-container" class="die-container"></div>
+                </div>
+                <div id="player-column-3" class="player-side" style="display: none;">
+                    <div id="player-label-3" class="player-label"></div>
+                    <div id="player-score-3" class="player-score-badge">Puntos: 0</div>
+                    <div id="die-3-container" class="die-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend-bar">
+            <div class="legend-item"><span class="legend-box" style="background-color: yellow;"></span> Inicio / Fin</div>
+            <div class="legend-item"><span class="legend-box" style="background-color: #d0ea43;"></span> Pregunta (+1 punto)</div>
+            <div class="legend-item"><span class="legend-box" style="background-color: red;"></span> Trampa (-3 casillas)</div>
+        </div>
+
+        <p id="status-message"></p>
+        
+        <div class="controls">
+            <button id="restart-btn" style="display: none;">Reiniciar Juego</button>
+        </div>
+    </div>
+
+    <!-- Modal de Inicio -->
+    <div id="start-game-modal" class="modal" style="display: flex;">
+        <div class="modal-content" id="start-modal">
+            <h3>¡Bienvenidos a Pukllarinachik!</h3>
+            <p style="margin: 0; font-size: 1rem; color: #555;">Verbos Derivados y Compuestos en Quechua.<br>Selecciona el número de jugadores y sus nombres.</p>
+            <label for="num-players">Número de jugadores:</label>
+            <select id="num-players">
+                <option value="2">2 Jugadores</option>
+                <option value="3">3 Jugadores</option>
+                <option value="4">4 Jugadores</option>
+            </select>
+            <div id="player-inputs" class="player-inputs">
+                <input type="text" id="player-name-0" placeholder="Nombre del Jugador 1" value="Jugador 1">
+                <input type="text" id="player-name-1" placeholder="Nombre del Jugador 2" value="Jugador 2">
+            </div>
+            <button id="start-game-btn">Empezar</button>
+        </div>
+    </div>
+
+    <!-- Modal de Preguntas y Resumen Final -->
+    <div id="main-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title"></h3>
+            <div id="modal-category" class="category-badge" style="display: none;"></div>
+            <p id="modal-text"></p>
+            <div id="options-container" class="options-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const boardSize = 81; // Casillas del 0 al 80
+        let players = [];
+        let currentPlayerIndex = 0;
+        let isQuestionActive = false;
+        let startTime;
+        let isMoving = false;
+        let questionPool = [];
+
+        const boardEl = document.getElementById('game-board');
+        const statusEl = document.getElementById('status-message');
+        const restartBtn = document.getElementById('restart-btn');
+        const mainModal = document.getElementById('main-modal');
+        const modalTitleEl = document.getElementById('modal-title');
+        const modalCategoryEl = document.getElementById('modal-category');
+        const modalTextEl = document.getElementById('modal-text');
+        const optionsContainer = document.getElementById('options-container');
+        const startGameModal = document.getElementById('start-game-modal');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const numPlayersSelect = document.getElementById('num-players');
+        const playerInputsContainer = document.getElementById('player-inputs');
+        
+        const playerColumns = [
+            document.getElementById('player-column-0'),
+            document.getElementById('player-column-1'),
+            document.getElementById('player-column-2'),
+            document.getElementById('player-column-3')
+        ];
+        const playerLabels = [
+            document.getElementById('player-label-0'),
+            document.getElementById('player-label-1'),
+            document.getElementById('player-label-2'),
+            document.getElementById('player-label-3')
+        ];
+        const playerScores = [
+            document.getElementById('player-score-0'),
+            document.getElementById('player-score-1'),
+            document.getElementById('player-score-2'),
+            document.getElementById('player-score-3')
+        ];
+        const dieContainers = [
+            document.getElementById('die-0-container'),
+            document.getElementById('die-1-container'),
+            document.getElementById('die-2-container'),
+            document.getElementById('die-3-container')
+        ];
+
+        // Base de datos de 80 preguntas únicas extraídas fielmente del PDF sobre Verbos Derivados y Compuestos
+        const baseQuestions = [
+            // 1. Verbos derivados denominativos (de sustantivos)
+            {
+                category: 'Verbos Derivados Denominativos',
+                question: 'A partir del sustantivo "t\'ika" (flor) con el sufijo "-y", ¿qué significa el verbo "t\'ikay"?',
+                options: ['Florecer', 'Arrancar flores', 'Regar la flor', 'Secarse la flor'],
+                correct: 'Florecer'
+            },
+            {
+                category: 'Verbos Derivados Denominativos',
+                question: '¿Qué significa el verbo derivado "wasichay" (de wasi = casa + -cha)?',
+                options: ['Construir una casa', 'Limpiar una casa', 'Vender una casa', 'Pintar una casa'],
+                correct: 'Construir una casa'
+            },
+            {
+                category: 'Verbos Derivados Denominativos',
+                question: '¿Qué significa el verbo derivado "rumichay" (de rumi = piedra + -cha)?',
+                options: ['Construir una piedra', 'Romper una piedra', 'Tirar una piedra', 'Pulir una piedra'],
+                correct: 'Construir una piedra'
+            },
+            {
+                category: 'Verbos Derivados Denominativos',
+                question: '¿Cuál es el significado de "qullqichay" (de qullqi = dinero + -cha)?',
+                options: ['Juntar dinero / sumar dinero', 'Gastar todo el dinero', 'Perder el dinero', 'Pedir dinero prestado'],
+                correct: 'Juntar dinero / sumar dinero'
+            },
+            {
+                category: 'Verbos Derivados Denominativos',
+                question: '¿Qué significa el verbo derivado "ñawichay" (de ñawi = ojo + -cha)?',
+                options: ['Ver más claro / mejorar la vista', 'Cerrar los ojos', 'Llorar mucho', 'Mirar hacia atrás'],
+                correct: 'Ver más claro / mejorar la vista'
+            },
+            {
+                category: 'Verbos Derivados Denominativos',
+                question: 'A partir de "chawpi" (medio) + "-ncha", ¿qué significa "chawpinchay"?',
+                options: ['Colocar en medio', 'Colocar arriba', 'Colocar debajo', 'Colocar a la derecha'],
+                correct: 'Colocar en medio'
+            },
+            {
+                category: 'Verbos Derivados Denominativos',
+                question: '¿Qué significa el verbo derivado "ñawpanchay"?',
+                options: ['Adelantar', 'Atrasar', 'Detener', 'Regresar'],
+                correct: 'Adelantar'
+            },
+            {
+                category: 'Verbos Derivados Denominativos',
+                question: '¿Qué significa "uranchay" (de ura + -ncha)?',
+                options: ['Colocar debajo', 'Colocar arriba', 'Colocar en medio', 'Colocar a la izquierda'],
+                correct: 'Colocar debajo'
+            },
+            {
+                category: 'Verbos Derivados Denominativos',
+                question: '¿Qué significa "patanchay" (de pata + -ncha)?',
+                options: ['Colocar arriba', 'Colocar debajo', 'Colocar a la derecha', 'Adelantar'],
+                correct: 'Colocar arriba'
+            },
+            {
+                category: 'Verbos Derivados Denominativos',
+                question: '¿Cuál es el significado de "pañanchay"?',
+                options: ['Colocar a la derecha', 'Colocar a la izquierda', 'Colocar en medio', 'Colocar debajo'],
+                correct: 'Colocar a la derecha'
+            },
+            {
+                category: 'Verbos Derivados Denominativos',
+                question: '¿Cuál es el significado de "lluq\'inchay"?',
+                options: ['Colocar a la izquierda', 'Colocar a la derecha', 'Colocar arriba', 'Adelantar'],
+                correct: 'Colocar a la izquierda'
+            },
+
+            // 2. Verbos derivados adjetivales (de adjetivos)
+            {
+                category: 'Verbos Derivados Adjetivales',
+                question: '¿Qué idea expresa el sufijo "-ya" añadido a un adjetivo calificativo?',
+                options: ['Volverse o convertirse en algo', 'Impregnar o sazonar con algo', 'Hacer la acción con rapidez', 'Realizar la acción en grupo'],
+                correct: 'Volverse o convertirse en algo'
+            },
+            {
+                category: 'Verbos Derivados Adjetivales',
+                question: '¿Qué significa "pukayay" (de puka = rojo + -ya)?',
+                options: ['Enrojecer', 'Colorear con color rojo', 'Proceso de colorear de rojo', 'Emblanquecer'],
+                correct: 'Enrojecer'
+            },
+            {
+                category: 'Verbos Derivados Adjetivales',
+                question: '¿Qué significa el verbo derivado "yuraqyay"?',
+                options: ['Emblanquecer', 'Enrojecer', 'Volverse de color verde', 'Ensuciar'],
+                correct: 'Emblanquecer'
+            },
+            {
+                category: 'Verbos Derivados Adjetivales',
+                question: '¿Qué significa "q\'umiryay"?',
+                options: ['Volverse de color verde', 'Enrojecer', 'Limpiar', 'Endulzar'],
+                correct: 'Volverse de color verde'
+            },
+            {
+                category: 'Verbos Derivados Adjetivales',
+                question: 'A partir de "ch\'ichi" (sucio) + "-cha", ¿qué significa "ch\'ichichay"?',
+                options: ['Ensuciar', 'Limpiar', 'Arrinconar', 'Emblanquecer'],
+                correct: 'Ensuciar'
+            },
+            {
+                category: 'Verbos Derivados Adjetivales',
+                question: '¿Qué significa el verbo "k\'uchuchay"?',
+                options: ['Arrinconar', 'Proceso de arrinconar', 'Colocar en medio', 'Limpiar'],
+                correct: 'Arrinconar'
+            },
+            {
+                category: 'Verbos Derivados Adjetivales',
+                question: '¿Qué significa el verbo derivado "llimphuchay"?',
+                options: ['Limpiar', 'Ensuciar', 'Endulzar', 'Colorear'],
+                correct: 'Limpiar'
+            },
+            {
+                category: 'Verbos Derivados Adjetivales',
+                question: '¿Qué diferencia a "pukachay" de "pukayay"?',
+                options: ['"Pukachay" es colorear con color rojo; "pukayay" es enrojecer', '"Pukachay" es enrojecer; "pukayay" es limpiar', 'Ambos significan emblanquecer', '"Pukachay" es volverse verde'],
+                correct: '"Pukachay" es colorear con color rojo; "pukayay" es enrojecer'
+            },
+            {
+                category: 'Verbos Derivados Adjetivales',
+                question: '¿Qué significa el sufijo "-ncha" en adjetivos como "misk\'inchay"?',
+                options: ['Impregnar, procesar o sazonar con algo', 'Volverse o convertirse en algo', 'Hacer la acción con cólera', 'Dirigir la acción en varias direcciones'],
+                correct: 'Impregnar, procesar o sazonar con algo'
+            },
+            {
+                category: 'Verbos Derivados Adjetivales',
+                question: '¿Qué significa "misk\'inchay" (de misk\'i = dulce + -ncha)?',
+                options: ['Proceso de endulzar', 'Volverse amargo', 'Comer algo dulce rápidamente', 'Preparar comida salada'],
+                correct: 'Proceso de endulzar'
+            },
+            {
+                category: 'Verbos Derivados Adjetivales',
+                question: '¿Cuál es el significado de "k\'uchunchay"?',
+                options: ['Proceso de arrinconar', 'Arrinconar de golpe', 'Colocar arriba', 'Colocar en medio'],
+                correct: 'Proceso de arrinconar'
+            },
+            {
+                category: 'Verbos Derivados Adjetivales',
+                question: '¿Cuál es el significado de "pukanchay"?',
+                options: ['Proceso de colorear con color rojo', 'Enrojecer naturalmente', 'Colorear con color rojo', 'Emblanquecer'],
+                correct: 'Proceso de colorear con color rojo'
+            },
+
+            // 3. Verbos derivados adverbiales (de adverbios)
+            {
+                category: 'Verbos Derivados Adverbiales',
+                question: 'De "chimpa" (al frente), ¿qué significa el verbo derivado "chimpay"?',
+                options: ['Acercarse', 'Alejarse', 'Ir adentro', 'Retornar'],
+                correct: 'Acercarse'
+            },
+            {
+                category: 'Verbos Derivados Adverbiales',
+                question: 'De "qaylla" (cerca), ¿qué significa el verbo derivado "qayllay"?',
+                options: ['Acercarse', 'Alejarse', 'Salir afuera', 'Mirar de un lado al otro'],
+                correct: 'Acercarse'
+            },
+            {
+                category: 'Verbos Derivados Adverbiales',
+                question: 'A partir del adverbio "karu" (lejos), ¿qué significa "karuyay"?',
+                options: ['Alejarse', 'Acercarse', 'Ir adentro', 'Adelantar'],
+                correct: 'Alejarse'
+            },
+            {
+                category: 'Verbos Derivados Adverbiales',
+                question: 'A partir del adverbio "ukhu" (dentro), ¿qué significa "ukhuyay"?',
+                options: ['Ir adentro', 'Salir afuera', 'Alejarse', 'Colocar debajo'],
+                correct: 'Ir adentro'
+            },
+
+            // 4. Sufijos verbales y verbos compuestos
+            {
+                category: 'Sufijos Verbales (-chi, -ri, -pu)',
+                question: '¿Qué significación aporta el sufijo verbal "-chi" (ej. mikhuchiy)?',
+                options: ['Mandato (hacer realizar la acción)', 'Cortesía y respeto', 'Beneficio de otra persona', 'Larga duración'],
+                correct: 'Mandato (hacer realizar la acción)'
+            },
+            {
+                category: 'Sufijos Verbales (-chi, -ri, -pu)',
+                question: '¿Qué significa el verbo compuesto "mikhuchiy"?',
+                options: ['Hacer comer', 'Comer lentamente', 'Comer para otro', 'Comer bruscamente'],
+                correct: 'Hacer comer'
+            },
+            {
+                category: 'Sufijos Verbales (-chi, -ri, -pu)',
+                question: '¿Qué significa el verbo "asiriy" con el sufijo "-ri"?',
+                options: ['Empezar a reír', 'Reírse con cólera', 'Hacer reír a otro', 'Reír de nuevo'],
+                correct: 'Empezar a reír'
+            },
+            {
+                category: 'Sufijos Verbales (-chi, -ri, -pu)',
+                question: '¿Qué significa "mikhuriy" (mikhuy + -ri)?',
+                options: ['Comer lentamente', 'Comer rápidamente', 'Hacer comer', 'Comer bruscamente'],
+                correct: 'Comer lentamente'
+            },
+            {
+                category: 'Sufijos Verbales (-chi, -ri, -pu)',
+                question: '¿Qué significa "qhawariy" (qhaway + -ri)?',
+                options: ['Mirar (dicho con cariño) / Mira por favor', 'Mirar de un lado al otro', 'Ir mirando', 'Ir a ver'],
+                correct: 'Mirar (dicho con cariño) / Mira por favor'
+            },
+            {
+                category: 'Sufijos Verbales (-chi, -ri, -pu)',
+                question: '¿Qué indica el sufijo "-pu" en verbos como "t\'aqsapuy" o "llamk\'apuy"?',
+                options: ['Que la acción se realice en beneficio de otra persona', 'Que la acción se haga lentamente', 'Que se tenga deseo de hacer algo', 'Que la acción ocurra con violencia'],
+                correct: 'Que la acción se realice en beneficio de otra persona'
+            },
+            {
+                category: 'Sufijos Verbales (-chi, -ri, -pu)',
+                question: '¿Cuál es la traducción de "t\'aqsapuy"?',
+                options: ['Lavar para otro', 'Lavar de nuevo', 'Ir a lavarse', 'Ayudar a lavar'],
+                correct: 'Lavar para otro'
+            },
+            {
+                category: 'Sufijos Verbales (-chi, -ri, -pu)',
+                question: '¿Qué significa "mikhupuy"?',
+                options: ['Comer para otro', 'Ir a comer', 'Comer rápidamente', 'Hacer comer'],
+                correct: 'Comer para otro'
+            },
+            {
+                category: 'Sufijos Verbales (-chi, -ri, -pu)',
+                question: '¿Qué significa "llamk\'apuy"?',
+                options: ['Trabajar para otro', 'Ayudar a trabajar', 'Ir a trabajárselo', 'Trabajar lentamente'],
+                correct: 'Trabajar para otro'
+            },
+            {
+                category: 'Sufijos Verbales (-chi, -ri, -pu)',
+                question: 'Con el verbo "riy" (ir) + "-pu" (restitución al lugar de partida), ¿qué significa "ripuy"?',
+                options: ['Retornar', 'Acercarse', 'Alejarse', 'Salir afuera'],
+                correct: 'Retornar'
+            },
+
+            // Sufijo -mu
+            {
+                category: 'Sufijo Verbal -mu',
+                question: '¿Qué significa "apamuy" (apay + -mu)?',
+                options: ['Traer aquí', 'Llevar rápidamente', 'Enviar allá', 'Colocar aquí'],
+                correct: 'Traer aquí'
+            },
+            {
+                category: 'Sufijo Verbal -mu',
+                question: '¿Cuál es el significado de "churamuy"?',
+                options: ['Poner aquí', 'Colocarse algo', 'Traer aquí', 'Salir aquí afuera'],
+                correct: 'Poner aquí'
+            },
+            {
+                category: 'Sufijo Verbal -mu',
+                question: '¿Qué significa "kachamuy"?',
+                options: ['Envíalo aquí', 'Traer aquí', 'Hacer prestar', 'Ir a ver'],
+                correct: 'Envíalo aquí'
+            },
+            {
+                category: 'Sufijo Verbal -mu',
+                question: '¿Cuál es la traducción de "lluqsimuy"?',
+                options: ['Salir aquí afuera', 'Ir adentro', 'Retornar', 'Ir a caminar'],
+                correct: 'Salir aquí afuera'
+            },
+            {
+                category: 'Sufijo Verbal -mu',
+                question: '¿Qué significa "mañamuy"?',
+                options: ['Hacer prestar', 'Ir a querer', 'Poner aquí', 'Envíalo aquí'],
+                correct: 'Hacer prestar'
+            },
+            {
+                category: 'Sufijo Verbal -mu',
+                question: '¿Qué significa "mikhumuy"?',
+                options: ['Ir a comer', 'Comer lentamente', 'Comer para otro', 'Hacer comer'],
+                correct: 'Ir a comer'
+            },
+            {
+                category: 'Sufijo Verbal -mu',
+                question: '¿Cuál es el significado de "munamuy"?',
+                options: ['Ir a querer', 'Hacer prestar', 'Ir a peinar', 'Ganas de querer'],
+                correct: 'Ir a querer'
+            },
+            {
+                category: 'Sufijo Verbal -mu',
+                question: '¿Qué significa "ñaqch\'amuy"?',
+                options: ['Ir a peinar', 'Ir a jugar', 'Ir a dormir', 'Ir a caminar'],
+                correct: 'Ir a peinar'
+            },
+            {
+                category: 'Sufijo Verbal -mu',
+                question: '¿Cuál es el significado de "pukllamuy"?',
+                options: ['Ir a jugar', 'Jugar con frecuencia', 'Ir a dormir', 'Ir a caminar'],
+                correct: 'Ir a jugar'
+            },
+            {
+                category: 'Sufijo Verbal -mu',
+                question: '¿Qué significa "puñumuy"?',
+                options: ['Ir a dormir', 'Dormir más de lo normal', 'Ir a dormirse', 'Dormiremos'],
+                correct: 'Ir a dormir'
+            },
+            {
+                category: 'Sufijo Verbal -mu',
+                question: '¿Qué significa "qhawamuy"?',
+                options: ['Ir a ver', 'Ir mirando', 'Mirar con cariño', 'Mirar de un lado al otro'],
+                correct: 'Ir a ver'
+            },
+            {
+                category: 'Sufijo Verbal -mu',
+                question: '¿Qué significa "purimuy"?',
+                options: ['Ir a caminar', 'Está caminando', 'Caminemos', 'Retornar'],
+                correct: 'Ir a caminar'
+            },
+
+            // Sufijos -ra, -rqu, -ysi, -yku, -chka, -na
+            {
+                category: 'Sufijos Verbales (-ra, -rqu, -ysi, -yku, -chka)',
+                question: '¿Qué sentido tiene el sufijo "-ra" en el verbo "qhawaray"?',
+                options: ['Sentido continuativo: ir mirando', 'Rapidez y cortesía: mirar rápido', 'Deseo: ganas de mirar', 'Reiteración: mirar de nuevo'],
+                correct: 'Sentido continuativo: ir mirando'
+            },
+            {
+                category: 'Sufijos Verbales (-ra, -rqu, -ysi, -yku, -chka)',
+                question: '¿Qué expresa el sufijo "-rqu" en "aparquy"?',
+                options: ['Cortesía, respeto y rapidez: llevar rápidamente', 'Traer aquí', 'Llevar con cólera', 'Ir a llevar'],
+                correct: 'Cortesía, respeto y rapidez: llevar rápidamente'
+            },
+            {
+                category: 'Sufijos Verbales (-ra, -rqu, -ysi, -yku, -chka)',
+                question: '¿Qué indica el sufijo "-ysi" en "llamk\'aysiy" y "wayk\'uysiy"?',
+                options: ['Cooperación y ayuda (ayudar a trabajar / ayudar a cocinar)', 'Mandato (hacer trabajar)', 'Beneficio exclusivo para otro', 'Persistencia'],
+                correct: 'Cooperación y ayuda (ayudar a trabajar / ayudar a cocinar)'
+            },
+            {
+                category: 'Sufijos Verbales (-ra, -rqu, -ysi, -yku, -chka)',
+                question: '¿Qué significa "mikhuykuy" con el sufijo "-yku"?',
+                options: ['Comer rápidamente (con prontitud y casi de una sola vez)', 'Comer lentamente', 'Comer bruscamente con cólera', 'Ir a comer'],
+                correct: 'Comer rápidamente (con prontitud y casi de una sola vez)'
+            },
+            {
+                category: 'Sufijos Verbales (-ra, -rqu, -ysi, -yku, -chka)',
+                question: '¿Qué indica el sufijo "-chka" en "purichkay"?',
+                options: ['Ir ejecutando la acción: está caminando', 'Ir a caminar', 'Caminemos', 'Caminar de nuevo'],
+                correct: 'Ir ejecutando la acción: está caminando'
+            },
+            {
+                category: 'Sufijo Nominalizador y de Obligación -na',
+                question: 'Como nominalizador, ¿qué sustantivos derivan de "pichay" y "wisiy" con "-na"?',
+                options: ['pichana (escoba) y wisina (recipiente para transvasar)', 'pichana (limpiemos) y wisina (agua)', 'pichana (basura) y wisina (olla)', 'pichana (casa) y wisina (puerta)'],
+                correct: 'pichana (escoba) y wisina (recipiente para transvasar)'
+            },
+            {
+                category: 'Sufijo Nominalizador y de Obligación -na',
+                question: '¿Qué expresan los verbos "puñuna", "purina", "rantina" y "tusuna" como orden/exhortación?',
+                options: ['Dormiremos, caminemos, compremos, bailemos', 'Ir a dormir, ir a caminar, ir a comprar, ir a bailar', 'Tengo que dormir, caminar, comprar y bailar', 'Dormir, caminar, comprar y bailar rápido'],
+                correct: 'Dormiremos, caminemos, compremos, bailemos'
+            },
+            {
+                category: 'Sufijo Nominalizador y de Obligación -na',
+                question: '¿Qué significa la expresión de obligación "Rantinay tiyan"?',
+                options: ['Tengo que comprar', 'Tenía que comprar', 'Había tenido que comprar', 'Tendré que comprar'],
+                correct: 'Tengo que comprar'
+            },
+            {
+                category: 'Sufijo Nominalizador y de Obligación -na',
+                question: '¿Cuál es la traducción de "Rantinay karqa"?',
+                options: ['Tenía que comprar', 'Tengo que comprar', 'Había tenido que comprar', 'Tendré que comprar'],
+                correct: 'Tenía que comprar'
+            },
+            {
+                category: 'Sufijo Nominalizador y de Obligación -na',
+                question: '¿Qué significa "Rantinay kasqa"?',
+                options: ['Había tenido que comprar', 'Tendré que comprar', 'Tengo que comprar', 'Tenía que comprar'],
+                correct: 'Había tenido que comprar'
+            },
+            {
+                category: 'Sufijo Nominalizador y de Obligación -na',
+                question: '¿Cuál es la traducción de "Rantinay kanqa"?',
+                options: ['Tendré que comprar', 'Tengo que comprar', 'Tenía que comprar', 'Había tenido que comprar'],
+                correct: 'Tendré que comprar'
+            },
+
+            // 5. Sufijos verbales compuestos
+            {
+                category: 'Sufijos Verbales Compuestos',
+                question: '¿Qué significa "takikamuy" con el sufijo compuesto "-kamu"?',
+                options: ['Ir a cantarse', 'Cantar de una vez', 'Cantar de nuevo', 'Ganas de cantar'],
+                correct: 'Ir a cantarse'
+            },
+            {
+                category: 'Sufijos Verbales Compuestos',
+                question: '¿Qué significa "qhawaykachay" con el sufijo "-ykacha"?',
+                options: ['Mirar de un lado al otro', 'Ir mirando continuamente', 'Mirar con cariño', 'Mirar rápidamente'],
+                correct: 'Mirar de un lado al otro'
+            },
+            {
+                category: 'Sufijos Verbales Compuestos',
+                question: '¿Cuál es el significado de "kuyuykachay"?',
+                options: ['Moverse constantemente', 'Moverse lentamente', 'Ir a moverse', 'Moverse de una vez'],
+                correct: 'Moverse constantemente'
+            },
+            {
+                category: 'Sufijos Verbales Compuestos',
+                question: '¿Qué indica el sufijo "-rpari" en "takirpariy"?',
+                options: ['Acción llevada a cabo hasta el final: cantar de una vez', 'Ir a cantarse', 'Cantar con deseo', 'Cantar con cólera'],
+                correct: 'Acción llevada a cabo hasta el final: cantar de una vez'
+            },
+            {
+                category: 'Sufijos Verbales Compuestos',
+                question: '¿Qué significa "puñurayay" con el sufijo "-raya" (larga duración)?',
+                options: ['Dormir más de lo normal', 'Ir a dormirse', 'Ganas o deseo de dormir', 'Dormir de nuevo'],
+                correct: 'Dormir más de lo normal'
+            },
+            {
+                category: 'Sufijos Verbales Compuestos',
+                question: '¿Qué expresa el sufijo "-naya" en el verbo "tusunayay"?',
+                options: ['Ganas o deseo de bailar', 'Bailar con frecuencia', 'Bailemos', 'Ir a bailar'],
+                correct: 'Ganas o deseo de bailar'
+            },
+            {
+                category: 'Sufijos Verbales Compuestos',
+                question: '¿Qué significa "mayllakipay" con el sufijo "-kipa" (reiteración)?',
+                options: ['Lavar de nuevo', 'Lavar para otro', 'Ir a lavarse', 'Lavar rápidamente'],
+                correct: 'Lavar de nuevo'
+            },
+            {
+                category: 'Sufijos Verbales Compuestos',
+                question: '¿Cuál es el significado de "puñukampuy" (sufijo -kampu)?',
+                options: ['Ir a dormirse', 'Dormir más de lo normal', 'Ir a dormir', 'Dormiremos'],
+                correct: 'Ir a dormirse'
+            },
+            {
+                category: 'Sufijos Verbales Compuestos',
+                question: '¿Qué significa "churakapuy" con el sufijo "-kapu"?',
+                options: ['Colocarse, ponerse algo (por uno mismo y casi de inmediato)', 'Poner aquí', 'Colocar en medio', 'Colocar arriba'],
+                correct: 'Colocarse, ponerse algo (por uno mismo y casi de inmediato)'
+            },
+            {
+                category: 'Sufijos Verbales Compuestos',
+                question: '¿Qué expresa el sufijo "-paya" en "pukllapayay"?',
+                options: ['Significación frecuentativa / persistencia: jugar con frecuencia', 'Ir a jugar', 'Jugar de una vez', 'Ayudar a jugar'],
+                correct: 'Significación frecuentativa / persistencia: jugar con frecuencia'
+            },
+            {
+                category: 'Sufijos Verbales Compuestos',
+                question: '¿Qué expresa el sufijo "-tata" en "mikhutatay"?',
+                options: ['Fuerza, violencia, cólera: comer bruscamente', 'Comer lentamente', 'Comer para otro', 'Comer rápidamente'],
+                correct: 'Fuerza, violencia, cólera: comer bruscamente'
+            },
+            {
+                category: 'Sufijos Verbales Compuestos',
+                question: '¿Qué significa "llamk\'ampuy" con el sufijo "-mpu"?',
+                options: ['Ir a trabajárselo (realizar en provecho o beneficio de otro)', 'Ayudar a trabajar', 'Trabajar de nuevo', 'Trabajar con cólera'],
+                correct: 'Ir a trabajárselo (realizar en provecho o beneficio de otro)'
+            },
+
+            // 6. Oraciones del PDF
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Cómo se traduce la oración "Tatayta mikhuchiy"?',
+                options: ['Hacerle comer a mi papá', 'Hacerle comer a mi mamá', 'Ve a comer con tu padre', 'Tienes que hacer comer a tu papá'],
+                correct: 'Hacerle comer a mi papá'
+            },
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Qué significa la oración "Kayta qhawariy"?',
+                options: ['Por favor mira aquí / Mira esto por favor', 'Por favor mírame', 'Ve a cuidar a mi bebé', 'Ahora veo claro'],
+                correct: 'Por favor mira aquí / Mira esto por favor'
+            },
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Qué significa "Ñuqata qhawariway"?',
+                options: ['Por favor mírame / Mírame a mí por favor', 'Mira esto por favor', 'Siéntate aquí por favor', 'Aquí tienes que volver por favor'],
+                correct: 'Por favor mírame / Mírame a mí por favor'
+            },
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Cómo se traduce "Puñunapi puñuriy"?',
+                options: ['Por favor dormí en la cama', 'Ve a dormir con él/ella', 'Ir a dormirse', 'Dormir más de lo normal'],
+                correct: 'Por favor dormí en la cama'
+            },
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Qué significa la oración "Tataykipaq llamk\'apuy"?',
+                options: ['Trabájaselo para tu padre', 'Lávaselo para mi madre', 'Ve a caminar con tu padre', 'Ayúdale a cocinar a mi esposa'],
+                correct: 'Trabájaselo para tu padre'
+            },
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Qué significa "Mamaypaq t\'aqsapuy"?',
+                options: ['Lávaselo para mi madre', 'Anda a peinarle a mi mamá', 'Hacerle comer a mi mamá', 'Ve a comer con tu madre'],
+                correct: 'Lávaselo para mi madre'
+            },
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Cuál es la traducción de "Wasiykipi mikhumuy"?',
+                options: ['Ve / Anda a comer en tu casa', 'Ve a comer en Santa Cruz', 'Ve a comer con tu madre', 'Hacerle comer a mi bebé'],
+                correct: 'Ve / Anda a comer en tu casa'
+            },
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Qué significa "Jatun mamitaykita ñaqch\'amuy"?',
+                options: ['Ve a peinar a tu abuela', 'Anda a peinarle a tu mamá', 'Ve a querer a tu amiguito/a', 'Ve a jugar con tu bebé'],
+                correct: 'Ve a peinar a tu abuela'
+            },
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Cómo se traduce "Warmiyta wayk\'uysiy"?',
+                options: ['Ayúdale a cocinar a mi esposa', 'Trabájaselo para él/ella', 'Ve a cuidar a mi bebé', 'Anda a besar a tu amorcito'],
+                correct: 'Ayúdale a cocinar a mi esposa'
+            },
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Qué significa "Tataykiman mikhuchinayki tiyan"?',
+                options: ['Tienes que hacer comer a tu papá', 'Tienes que hacer comer a tu mamá', 'Tienes que colocarle a tu mamá', 'Aquí tienes que volver por favor'],
+                correct: 'Tienes que hacer comer a tu papá'
+            },
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Cuál es la traducción de "Kaypi tiyarikuy"?',
+                options: ['Siéntate aquí por favor', 'Por favor mira aquí', 'Sí, por favor', 'Ahora veo claro'],
+                correct: 'Siéntate aquí por favor'
+            },
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Qué significa la expresión de cortesía "Arí, ama jina kaychu"?',
+                options: ['Sí, por favor', 'Ahora veo claro', 'Aquí tienes que volver por favor', 'Anda a querer a tu amada/amado'],
+                correct: 'Sí, por favor'
+            },
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Qué significa "Kunanqa ch\'uwata rikhuni"?',
+                options: ['Ahora veo claro', 'Mira esto por favor', 'Sí, por favor', 'Ve a ver'],
+                correct: 'Ahora veo claro'
+            },
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Cómo se traduce "Kayman kutirimunayki tiyan"?',
+                options: ['Aquí tienes que volver por favor', 'Tienes que hacer comer a tu papá', 'Siéntate aquí por favor', 'Ve a caminar con tu padre'],
+                correct: 'Aquí tienes que volver por favor'
+            },
+            {
+                category: 'Oraciones en Quechua',
+                question: '¿Qué significa la oración "Chunkituykita much\'amuy"?',
+                options: ['Anda a besar a tu amorcito', 'Anda a querer a tu amada/amado', 'Ve a querer a tu amiguito/a', 'Ve a dormir con él/ella'],
+                correct: 'Anda a besar a tu amorcito'
+            }
+        ];
+
+        let questionCells = [];
+        let trapCells = [];
+
+        const diceDots = {
+            1: '<div class="dot" style="margin: auto;"></div>',
+            2: '<div class="dot-row"><div class="dot"></div></div><div class="dot-row" style="justify-content:flex-end;"><div class="dot"></div></div>',
+            3: '<div class="dot-row" style="justify-content:flex-start;"><div class="dot"></div></div><div class="dot-row" style="justify-content:center;"><div class="dot"></div></div><div class="dot-row" style="justify-content:flex-end;"><div class="dot"></div></div>',
+            4: '<div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div>',
+            5: '<div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row" style="justify-content:center;"><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div>',
+            6: '<div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div>',
+        };
+
+        // Función auxiliar para mezclar arrays (Algoritmo Fisher-Yates)
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function getNextQuestion() {
+            if (questionPool.length === 0) {
+                questionPool = shuffleArray(baseQuestions);
+            }
+            return questionPool.pop();
+        }
+
+        numPlayersSelect.addEventListener('change', (event) => {
+            const numPlayers = parseInt(event.target.value, 10);
+            playerInputsContainer.innerHTML = '';
+            for (let i = 0; i < numPlayers; i++) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = `player-name-${i}`;
+                input.placeholder = `Nombre del Jugador ${i + 1}`;
+                input.value = `Jugador ${i + 1}`;
+                playerInputsContainer.appendChild(input);
+            }
+        });
+
+        startGameBtn.addEventListener('click', () => {
+            const numPlayers = parseInt(numPlayersSelect.value, 10);
+            players = [];
+            for (let i = 0; i < numPlayers; i++) {
+                const nameInput = document.getElementById(`player-name-${i}`);
+                const name = nameInput && nameInput.value.trim() ? nameInput.value.trim() : `Jugador ${i + 1}`;
+                players.push({
+                    id: i,
+                    name: name,
+                    emoji: getPlayerEmoji(i),
+                    position: 0,
+                    score: 0,
+                    dieContainer: `die-${i}-container`
+                });
+            }
+            startGameModal.style.display = 'none';
+            initGame();
+        });
+
+        function getPlayerEmoji(id) {
+            const emojis = ['🐘', '🐪', '🐢', '🐇'];
+            return emojis[id % emojis.length];
+        }
+
+        function updateScoreDisplays() {
+            players.forEach((player, index) => {
+                if (playerScores[index]) {
+                    playerScores[index].textContent = `Puntos: ${player.score}`;
+                }
+            });
+        }
+
+        function highlightActivePlayer() {
+            playerColumns.forEach((col, index) => {
+                if (index === currentPlayerIndex) {
+                    col.classList.add('active-turn');
+                } else {
+                    col.classList.remove('active-turn');
+                }
+            });
+        }
+
+        function initGame() {
+            playerColumns.forEach((col, index) => {
+                col.style.display = index < players.length ? 'flex' : 'none';
+            });
+            playerLabels.forEach((label, index) => {
+                if (index < players.length) {
+                    label.textContent = `${players[index].emoji} ${players[index].name}`;
+                }
+            });
+            
+            updateScoreDisplays();
+            currentPlayerIndex = 0;
+            isQuestionActive = false;
+            isMoving = false;
+            questionPool = shuffleArray(baseQuestions);
+            generateRandomSpecialCells();
+            createBoard();
+            showDie();
+            highlightActivePlayer();
+            statusEl.textContent = `Turno de ${players[currentPlayerIndex].name}: Haz clic en tu dado.`;
+            startTime = Date.now();
+        }
+
+        function generateRandomSpecialCells() {
+            const numQuestionCells = 48;
+            const numTrapCells = 8;
+            
+            const availableCells = [];
+            for (let i = 1; i < boardSize - 1; i++) {
+                availableCells.push(i);
+            }
+
+            const shuffled = shuffleArray(availableCells);
+            questionCells = shuffled.slice(0, numQuestionCells);
+            trapCells = shuffled.slice(numQuestionCells, numQuestionCells + numTrapCells);
+        }
+
+        function createBoard() {
+            boardEl.innerHTML = '';
+            for (let i = 0; i < boardSize; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('board-cell');
+                cell.dataset.index = i;
+                
+                const numberSpan = document.createElement('span');
+                numberSpan.classList.add('number');
+                numberSpan.textContent = i;
+
+                if (i === 0) {
+                    cell.classList.add('start');
+                    cell.textContent = 'INICIO';
+                } else if (i === boardSize - 1) {
+                    cell.classList.add('end');
+                    cell.textContent = 'FIN';
+                } else {
+                    cell.appendChild(numberSpan);
+                    if (questionCells.includes(i)) {
+                        cell.classList.add('special');
+                    } else if (trapCells.includes(i)) {
+                        cell.classList.add('trap');
+                    }
+                }
+                
+                boardEl.appendChild(cell);
+            }
+            updatePlayerPosition();
+        }
+        
+        function updatePlayerPosition() {
+            document.querySelectorAll('.player').forEach(p => p.remove());
+            players.forEach(player => {
+                const playerEl = document.createElement('span');
+                playerEl.classList.add('player');
+                playerEl.textContent = player.emoji;
+                playerEl.style.left = `${8 + (player.id * 18)}%`;
+                playerEl.style.bottom = `${4 + (player.id % 2) * 14}px`;
+                const targetCell = boardEl.children[player.position];
+                if (targetCell) {
+                    targetCell.appendChild(playerEl);
+                }
+            });
+        }
+
+        function setupDieEvents() {
+            players.forEach(player => {
+                const dieContainer = document.getElementById(player.dieContainer);
+                if (dieContainer && dieContainer.innerHTML) {
+                    const dieEl = dieContainer.querySelector('.die');
+                    if (dieEl) {
+                        dieEl.onclick = () => {
+                            if (currentPlayerIndex === player.id && !isQuestionActive && !isMoving) {
+                                rollDice(dieEl);
+                            }
+                        };
+                    }
+                }
+            });
+        }
+        
+        function showDie() {
+            dieContainers.forEach(container => container.innerHTML = '');
+
+            const currentPlayer = players[currentPlayerIndex];
+            const dieEl = document.createElement('div');
+            dieEl.classList.add('die');
+            dieEl.title = 'Haz clic para lanzar el dado';
+            dieEl.innerHTML = diceDots[1];
+            document.getElementById(currentPlayer.dieContainer).appendChild(dieEl);
+            setupDieEvents();
+        }
+        
+        function rollDice(dieEl) {
+            isMoving = true;
+            statusEl.textContent = `${players[currentPlayerIndex].name} está lanzando el dado...`;
+            
+            let rollCount = 0;
+            const rollInterval = setInterval(() => {
+                const randomRoll = Math.floor(Math.random() * 6) + 1;
+                dieEl.innerHTML = diceDots[randomRoll];
+                rollCount++;
+                if (rollCount > 10) {
+                    clearInterval(rollInterval);
+                    const finalRoll = Math.floor(Math.random() * 6) + 1;
+                    dieEl.innerHTML = diceDots[finalRoll];
+                    statusEl.textContent = `${players[currentPlayerIndex].name} sacó ${finalRoll}. Avanzando...`;
+                    movePlayer(finalRoll);
+                }
+            }, 90);
+        }
+        
+        function movePlayer(steps) {
+            const currentPlayer = players[currentPlayerIndex];
+            let currentPosition = currentPlayer.position;
+            
+            const stepInterval = setInterval(() => {
+                if (steps === 0 || currentPosition >= boardSize - 1) {
+                    clearInterval(stepInterval);
+                    isMoving = false;
+                    
+                    if (currentPosition >= boardSize - 1) {
+                        currentPlayer.position = boardSize - 1;
+                        updatePlayerPosition();
+                        endGame();
+                        return;
+                    }
+
+                    checkSpecialCell(currentPlayer.position);
+                    return;
+                }
+                
+                currentPosition++;
+                currentPlayer.position = currentPosition;
+                updatePlayerPosition();
+                steps--;
+            }, 260);
+        }
+
+        function checkSpecialCell(position) {
+            const cell = boardEl.children[position];
+            if (cell.classList.contains('special')) {
+                askQuestion();
+            } else if (cell.classList.contains('trap')) {
+                handleTrap();
+            } else {
+                nextTurn();
+            }
+        }
+        
+        function handleTrap() {
+            const currentPlayer = players[currentPlayerIndex];
+            const newPosition = currentPlayer.position - 3;
+            currentPlayer.position = newPosition < 0 ? 0 : newPosition;
+            updatePlayerPosition();
+            statusEl.textContent = `¡Trampa! ${currentPlayer.name} (${currentPlayer.emoji}) retrocede 3 casillas.`;
+            setTimeout(() => {
+                nextTurn();
+            }, 1800);
+        }
+        
+        function askQuestion() {
+            isQuestionActive = true;
+            const randomQuestion = getNextQuestion();
+            
+            modalTitleEl.textContent = `¡Pregunta para ${players[currentPlayerIndex].name}!`;
+            modalCategoryEl.textContent = randomQuestion.category;
+            modalCategoryEl.style.display = 'inline-block';
+            modalTextEl.textContent = randomQuestion.question;
+            optionsContainer.innerHTML = '';
+            
+            // Barajar las 4 opciones aleatoriamente en cada pregunta
+            const shuffledOptions = shuffleArray(randomQuestion.options);
+            
+            shuffledOptions.forEach(option => {
+                const optionBtn = document.createElement('button');
+                optionBtn.classList.add('option-btn');
+                optionBtn.textContent = option;
+                optionBtn.addEventListener('click', () => checkAnswer(option, randomQuestion.correct));
+                optionsContainer.appendChild(optionBtn);
+            });
+            
+            mainModal.style.display = 'flex';
+        }
+        
+        function checkAnswer(selectedOption, correctAnswer) {
+            const options = optionsContainer.children;
+            const isCorrect = selectedOption === correctAnswer;
+            
+            for (let i = 0; i < options.length; i++) {
+                const optionBtn = options[i];
+                optionBtn.disabled = true;
+                if (optionBtn.textContent === correctAnswer) {
+                    optionBtn.classList.add('correct');
+                } else if (optionBtn.textContent === selectedOption) {
+                    optionBtn.classList.add('wrong');
+                }
+            }
+            
+            if (isCorrect) {
+                players[currentPlayerIndex].score += 1;
+                updateScoreDisplays();
+                statusEl.textContent = `¡Correcto! +1 punto para ${players[currentPlayerIndex].name} (Total: ${players[currentPlayerIndex].score}).`;
+            } else {
+                statusEl.textContent = `¡Incorrecto! La respuesta correcta era "${correctAnswer}".`;
+            }
+            
+            setTimeout(() => {
+                mainModal.style.display = 'none';
+                modalCategoryEl.style.display = 'none';
+                isQuestionActive = false;
+                nextTurn();
+            }, 2200);
+        }
+        
+        function nextTurn() {
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+            highlightActivePlayer();
+            statusEl.textContent = `Turno de ${players[currentPlayerIndex].name}: Haz clic en tu dado.`;
+            showDie();
+        }
+
+        function endGame() {
+            const totalTime = ((Date.now() - startTime) / 1000).toFixed(2);
+            const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
+            
+            modalTitleEl.textContent = '¡Juego Terminado!';
+            modalCategoryEl.style.display = 'none';
+            
+            const scoresHtml = sortedPlayers
+                .map(p => `<li><span>${p.emoji} <strong>${p.name}</strong></span><span>${p.score} puntos</span></li>`)
+                .join('');
+
+            modalTextEl.innerHTML = `¡<strong>${players[currentPlayerIndex].name}</strong> (${players[currentPlayerIndex].emoji}) llegó a la meta!<br>`
+                                  + `<span style="font-size: 0.95rem; color: #555;">Tiempo total de juego: <strong>${totalTime}</strong> segundos.</span>`
+                                  + `<ul class="final-scores-list">${scoresHtml}</ul>`;
+            
+            optionsContainer.innerHTML = '';
+            const modalRestartBtn = document.createElement('button');
+            modalRestartBtn.classList.add('option-btn');
+            modalRestartBtn.style.backgroundColor = '#4CAF50';
+            modalRestartBtn.style.color = 'white';
+            modalRestartBtn.style.fontWeight = 'bold';
+            modalRestartBtn.style.border = 'none';
+            modalRestartBtn.textContent = 'Reiniciar Juego';
+            modalRestartBtn.addEventListener('click', restartGame);
+            optionsContainer.appendChild(modalRestartBtn);
+
+            mainModal.style.display = 'flex';
+            restartBtn.style.display = 'block';
+            dieContainers.forEach(container => container.innerHTML = '');
+            statusEl.textContent = `¡${players[currentPlayerIndex].name} ha completado el recorrido!`;
+        }
+
+        function restartGame() {
+            players = [];
+            currentPlayerIndex = 0;
+            isQuestionActive = false;
+            isMoving = false;
+            restartBtn.style.display = 'none';
+            mainModal.style.display = 'none';
+            playerColumns.forEach(col => col.classList.remove('active-turn'));
+            startGameModal.style.display = 'flex';
+        }
+
+        restartBtn.addEventListener('click', restartGame);
+    </script>
+    <h2>Autor: M.Sc. Bladimir Arias Mejia</h2>
+</body>
+</html>
