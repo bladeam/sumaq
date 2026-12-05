@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usqhaylla Tikray — Carrera de Traducción con Dado y Cronómetro</title>
+    <style>
+        :root {
+            --bg-page: #f0f2f5;
+            --bg-card: #ffffff;
+            --primary: #1b5e20;
+            --primary-light: #e8f5e9;
+            --accent: #d84315;
+            --accent-light: #fbe9e7;
+            --blue: #1565c0;
+            --blue-hover: #0d47a1;
+            --warn: #e65100;
+            --danger: #c62828;
+            --text: #222222;
+            --muted: #555555;
+            --border: #d0d7de;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        /* Pista de carrera */
+        .track-section {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            background-color: #fafafa;
+            margin-bottom: 18px;
+        }
+
+        .track-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: bold;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .lane {
+            margin-bottom: 12px;
+        }
+
+        .lane:last-child {
+            margin-bottom: 0;
+        }
+
+        .lane-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .lane-label.active-player {
+            color: var(--accent);
+        }
+
+        .lane-bar {
+            position: relative;
+            height: 30px;
+            background-color: #e4e8ee;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid #cbd2d9;
+        }
+
+        .lane-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #2e7d32, #66bb6a);
+            transition: width 0.35s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: bold;
+            min-width: 36px;
+        }
+
+        .status-banner {
+            text-align: center;
+            padding: 12px 16px;
+            border-radius: 8px;
+            background-color: var(--primary-light);
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 18px;
+        }
+
+        /* Dado y cronómetro */
+        .top-stage {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin-bottom: 16px;
+        }
+
+        .panel-box {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            background-color: #fcfcfd;
+        }
+
+        .box-title {
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: var(--muted);
+            letter-spacing: 0.6px;
+            margin-bottom: 10px;
+        }
+
+        .dice-cube {
+            width: 82px;
+            height: 82px;
+            margin: 0 auto 10px;
+            border-radius: 14px;
+            border: 3px solid var(--blue);
+            background-color: #f3f8ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            font-weight: bold;
+            color: var(--blue);
+            transition: transform 0.15s ease;
+        }
+
+        .dice-cube.rolling {
+            transform: rotate(12deg) scale(1.06);
+            background-color: #fffde7;
+        }
+
+        .level-tag {
+            font-weight: bold;
+            font-size: 1rem;
+            color: #111;
+        }
+
+        .timer-display {
+            font-size: 2.4rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 8px 0;
+        }
+
+        .timer-display.urgent {
+            color: var(--danger);
+        }
+
+        .timer-bar-wrap {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background-color: var(--primary);
+            transition: width 0.25s linear, background-color 0.25s ease;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        button {
+            padding: 11px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-roll {
+            background-color: var(--blue);
+            color: #fff;
+        }
+
+        .btn-roll:hover:not(:disabled) {
+            background-color: var(--blue-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--primary);
+            color: #fff;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #144718;
+        }
+
+        /* Tarjeta de reto */
+        .challenge-box {
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 20px;
+            background-color: #f9fdf9;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .challenge-meta {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            background-color: var(--primary);
+            color: #fff;
+        }
+
+        .prompt-text {
+            font-size: 1.35rem;
+            font-weight: bold;
+            color: #111;
+            margin: 12px 0 14px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 10px;
+        }
+
+        .option-btn {
+            background-color: #ffffff;
+            color: var(--text);
+            border: 2px solid var(--border);
+            text-align: left;
+            padding: 12px 14px;
+            font-weight: 600;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--blue);
+            background-color: #f0f7ff;
+        }
+
+        .option-btn.correct {
+            background-color: #c8e6c9;
+            border-color: #2e7d32;
+            color: #1b5e20;
+        }
+
+        .option-btn.wrong {
+            background-color: #ffcdd2;
+            border-color: #c62828;
+            color: #b71c1c;
+        }
+
+        .feedback-box {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            display: none;
+            line-height: 1.45;
+        }
+
+        .feedback-box.ok {
+            background-color: #e8f5e9;
+            border-left: 5px solid #2e7d32;
+            color: #1b5e20;
+        }
+
+        .feedback-box.err {
+            background-color: #ffebee;
+            border-left: 5px solid #c62828;
+            color: #b71c1c;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        footer {
+            margin-top: 24px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Usqhaylla Tikray</h1>
+        <p class="subtitle">Carrera de Traducción con Dado y Cronómetro — Verbos Derivados, Compuestos y Oraciones (Quechua)</p>
+    </header>
+
+    <div class="track-section">
+        <div class="track-header">
+            <span>Meta de la carrera: <span id="goal-steps-label">20</span> casillas</span>
+            <span>Avance = valor del dado (1–6) · Puntos = dado × 5 + bono tiempo</span>
+        </div>
+        <div id="lanes-container"></div>
+    </div>
+
+    <div id="status-banner" class="status-banner">Configura la partida para comenzar la carrera.</div>
+
+    <div class="top-stage">
+        <div class="panel-box">
+            <div class="box-title">Dado de dificultad (1–6)</div>
+            <div id="dice-cube" class="dice-cube">?</div>
+            <div id="level-tag" class="level-tag">Esperando lanzamiento</div>
+        </div>
+
+        <div class="panel-box">
+            <div class="box-title">Cronómetro del turno</div>
+            <div id="timer-display" class="timer-display">--s</div>
+            <div class="timer-bar-wrap">
+                <div id="timer-bar" class="timer-bar" style="width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="roll-btn" class="btn-roll">Lanzar dado y activar cronómetro</button>
+        <button id="new-game-btn" class="btn-secondary">Nueva partida</button>
+    </div>
+
+    <div id="challenge-box" class="challenge-box">
+        <div class="challenge-meta">
+            <span id="challenge-tier" class="badge">Nivel</span>
+            <span id="challenge-reward" style="font-weight: bold; color: var(--primary);">Recompensa</span>
+        </div>
+        <div id="prompt-text" class="prompt-text"></div>
+        <div id="options-grid" class="options-grid"></div>
+        <div id="feedback-box" class="feedback-box"></div>
+        <div style="margin-top: 14px; text-align: right;">
+            <button id="next-turn-btn" class="btn-secondary" style="display: none;">Siguiente turno</button>
+        </div>
+    </div>
+
+    <footer>
+        <strong>Yachachiq:</strong> M.Sc. Bladimir Arias Mejia
+    </footer>
+</div>
+
+<!-- Modal de configuración -->
+<div id="setup-modal" class="modal active">
+    <div class="modal-card">
+        <h2 style="margin-top: 0; color: var(--primary);">Configurar Usqhaylla Tikray</h2>
+        <div class="form-group">
+            <label for="num-players">Número de jugadores:</label>
+            <select id="num-players">
+                <option value="1">1 jugador (Contrarreloj)</option>
+                <option value="2" selected>2 jugadores</option>
+                <option value="3">3 jugadores</option>
+                <option value="4">4 jugadores</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="goal-steps">Meta de carrera (casillas):</label>
+            <select id="goal-steps">
+                <option value="15">15 casillas</option>
+                <option value="20" selected>20 casillas</option>
+                <option value="30">30 casillas</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="time-limit">Tiempo por reto:</label>
+            <select id="time-limit">
+                <option value="10">10 segundos (Rápido)</option>
+                <option value="15" selected>15 segundos (Estándar)</option>
+                <option value="20">20 segundos (Tranquilo)</option>
+            </select>
+        </div>
+        <div id="player-names-container"></div>
+        <button id="start-btn" class="btn-secondary" style="width: 100%; margin-top: 8px;">Iniciar carrera</button>
+    </div>
+</div>
+
+<!-- Modal de victoria -->
+<div id="winner-modal" class="modal">
+    <div class="modal-card" style="text-align: center;">
+        <h2 style="color: var(--primary); margin-top: 0;">¡Carrera finalizada!</h2>
+        <p id="winner-summary" style="font-size: 1.1rem; line-height: 1.5;"></p>
+        <button id="play-again-btn" class="btn-secondary" style="width: 100%;">Correr de nuevo</button>
+    </div>
+</div>
+
+<script>
+    // Banco organizado por dificultad según el dado (1-2 básico, 3-4 intermedio, 5-6 avanzado) con base en el PDF
+    const ITEMS_BASIC = [
+        { q: "t'ikay", a: "Florecer (de 't'ika' = flor + '-y')", d: ["Sembrar flores", "Cortar una flor", "Secarse la flor"] },
+        { q: "wasichay", a: "Construir una casa (de 'wasi' + '-cha')", d: ["Limpiar la casa", "Ir a casa", "Vender una casa"] },
+        { q: "pukayay", a: "Enrojecer / volverse rojo ('puka' + '-ya')", d: ["Colorear con rojo", "Blanquearse", "Volverse verde"] },
+        { q: "mikhuchiy", a: "Hacer comer (mandato con '-chi')", d: ["Comer lentamente", "Ir a comer", "Comer para otro"] },
+        { q: "mikhuriy", a: "Comer lentamente (con '-ri')", d: ["Comer bruscamente", "Hacer comer", "Comer de nuevo"] },
+        { q: "qhawariy", a: "Mirar con cariño / mira por favor ('qhaway' + '-ri')", d: ["Mirar de un lado a otro", "Ir mirando", "Dejar de mirar"] },
+        { q: "mikhupuy", a: "Comer para otro (beneficio con '-pu')", d: ["Comer rápidamente", "Ir a comer", "Tener ganas de comer"] },
+        { q: "mikhumuy", a: "Ir a comer (con '-mu')", d: ["Comer para otro", "Empezar a comer", "Comer lentamente"] },
+        { q: "purimuy", a: "Ir a caminar ('puriy' + '-mu')", d: ["Estar caminando", "Caminemos", "Caminar rápido"] },
+        { q: "purichkay", a: "Está caminando (acción en ejecución con '-chka')", d: ["Caminemos", "Ir a caminar", "Caminar para otro"] },
+        { q: "pichana", a: "Escoba (normalizador '-na' de 'pichay')", d: ["Dormiremos", "Comiremos", "Bailemos"] },
+        { q: "Sufijo -ysi", a: "Cooperación o ayuda ('llamk'aysiy' = ayudar a trabajar)", d: ["Mandato o fuerza", "Larga duración", "Reiteración"] },
+        { q: "Sufijo -yku", a: "Prontitud / casi de una sola vez ('mikhuykuy' = comer rápidamente)", d: ["Dormir más de lo normal", "Cortesía y respeto", "Ir a cantar"] },
+        { q: "Sufijo -ra", a: "Sentido continuativo ('qhawaray' = ir mirando)", d: ["Deseo de bailar", "Lavar de nuevo", "Ponerse algo"] }
+    ];
+
+    const ITEMS_INTERMEDIATE = [
+        { q: "ñawichay", a: "Ver más claro / mejorar la vista / devolver la visión", d: ["Cerrar los ojos", "Mirar de lado", "Mirar con cólera"] },
+        { q: "chawpinchay", a: "Colocar en medio ('chawpi' + '-ncha')", d: ["Colocar debajo", "Colocar arriba", "Adelantar"] },
+        { q: "ñawpanchay / uranchay", a: "Adelantar / colocar debajo", d: ["Colocar arriba / colocar a la izquierda", "Enrojecer / emblanquecer", "Acercarse / alejarse"] },
+        { q: "patanchay / pañanchay", a: "Colocar arriba / colocar a la derecha", d: ["Colocar en medio / colocar adentro", "Limpiar / ensuciar", "Lavar / secar"] },
+        { q: "lluq'inchay", a: "Colocar a la izquierda ('lluq'i' + '-ncha')", d: ["Colocar a la derecha", "Colocar en medio", "Ir adentro"] },
+        { q: "misk'inchay", a: "Proceso de endulzar ('misk'i' + '-ncha')", d: ["Proceso de ensuciar", "Volver de color verde", "Acercarse"] },
+        { q: "chimpay / qayllay", a: "Acercarse (derivados adverbiales con '-y')", d: ["Alejarse / ir adentro", "Mirar / escuchar", "Reír / cantar"] },
+        { q: "karuyay / ukhuyay", a: "Alejarse / ir adentro", d: ["Acercarse / salir", "Subir / bajar", "Dormir / despertar"] },
+        { q: "aparquy", a: "Llevar rápidamente (cortesía/respeto + rapidez con '-rqu')", d: ["Llevar lentamente", "Traer aquí", "Dejar de llevar"] },
+        { q: "takikamuy", a: "Ir a cantarse ('takiy' + '-kamu')", d: ["Cantar de una vez", "Tener ganas de cantar", "Cantar de nuevo"] },
+        { q: "qhawaykachay / kuyuykachay", a: "Mirar de un lado al otro / moverse constantemente ('-ykacha')", d: ["Mirar con cariño / dormir mucho", "Ir a cantar / lavar de nuevo", "Comer rápido / ponerse algo"] },
+        { q: "takirpariy", a: "Cantar de una vez / hasta el final ('-rpari')", d: ["Ir a cantarse", "Cantar lentamente", "Tener ganas de cantar"] },
+        { q: "puñurayay", a: "Dormir más de lo normal / larga duración ('-raya')", d: ["Ir a dormirse", "Tener ganas de dormir", "Dormir en la cama"] },
+        { q: "tusunayay", a: "Ganas o deseo de bailar ('-naya')", d: ["Bailemos", "Bailar de nuevo", "Ir a bailar"] },
+        { q: "mayllakipay", a: "Lavar de nuevo / reiteración ('-kipa')", d: ["Lavar para otro", "Ir a lavar", "Lavar bruscamente"] },
+        { q: "puñukampuy / churakapuy", a: "Ir a dormirse ('-kampu') / colocarse algo por uno mismo ('-kapu')", d: ["Jugar con frecuencia / comer bruscamente", "Trabajar para otro / cantar", "Mirar / caminar"] },
+        { q: "pukllapayay", a: "Jugar con frecuencia / persistencia ('-paya')", d: ["Jugar lentamente", "Ir a jugar", "Jugar con el bebé"] },
+        { q: "mikhutatay / llamk'ampuy", a: "Comer bruscamente con fuerza/cólera ('-tata') / ir a trabajárselo en provecho de otro ('-mpu')", d: ["Comer despacio / descansar", "Dormir poco / reír", "Comprar hoy / comprar ayer"] }
+    ];
+
+    const ITEMS_ADVANCED = [
+        { q: "Tatayta mikhuchiy", a: "Hacerle comer a mi papá", d: ["Mi papá está comiendo", "Tengo que darle de comer a mi papá", "Voy a comer con mi papá"] },
+        { q: "Kayta qhawariy / Ñuqata qhawariway", a: "Por favor mira aquí / por favor mírame", d: ["Por favor siéntate aquí / por favor duerme", "Por favor ven aquí / por favor vete", "Por favor ayúdame / por favor cántame"] },
+        { q: "Kaypi tiyariy / Kaypi tiyarikuy", a: "Por favor siéntate aquí / siéntate aquí por favor", d: ["Por favor duerme en la cama", "Por favor camina aquí", "Por favor vuelve aquí"] },
+        { q: "Tataykipaq llamk'apuy / Mamaypaq t'aqsapuy", a: "Trabájaselo para tu padre / láváselo para mi madre", d: ["Trabaja con tu padre / lava con mi madre", "Ve a trabajar / ve a lavar", "Tengo que trabajar / tengo que lavar"] },
+        { q: "Wasiykipi mikhumuy / Mamaykiwan mikhumuy", a: "Ve a comer en tu casa / ve a comer con tu madre", d: ["Come en mi casa / come con mi madre", "Tengo que comer en tu casa", "Estoy comiendo con tu madre"] },
+        { q: "Jatun mamitaykita ñaqch'amuy", a: "Ve a peinar a tu abuela", d: ["Peina a tu abuela con cariño", "Mi abuela está peinándose", "Tengo que peinar a mi abuela"] },
+        { q: "Warmiyta wayk'uysiy", a: "Ayúdale a cocinar a mi esposa", d: ["Cocina para mi esposa", "Mi esposa está cocinando", "Voy a cocinar con mi esposa"] },
+        { q: "tataykiman mikhuchinayki tiyan", a: "Tienes que hacer comer a tu papá", d: ["Hazle comer a tu papá", "Le hice comer a tu papá", "Mi papá quiere comer"] },
+        { q: "Kunanqa ch'uwata rikhuni", a: "Ahora veo claro", d: ["Ahora estoy cansado", "Mañana volveré temprano", "Hoy no quiero comer"] },
+        { q: "q'aya paqarin ochota kayman kutirimunayki tiyan", a: "Mañana por la mañana a las 08:00 aquí tienes que volver por favor", d: ["Ayer por la mañana a las 08:00 volví aquí", "Hoy a las 08:00 nos vemos en la plaza", "Mañana iré a comprar a las 08:00"] },
+        { q: "Rantinay tiyan / Rantinay karqa", a: "Tengo que comprar / tenía que comprar", d: ["Había tenido que comprar / tendré que comprar", "Compremos / durmamos", "Estoy comprando / fui a comprar"] },
+        { q: "Rantinay kasqa / Rantinay kanqa", a: "Había tenido que comprar / tendré que comprar", d: ["Tengo que comprar / tenía que comprar", "Compré rápido / compré para otro", "No quiero comprar / no compré"] }
+    ];
+
+    let players = [];
+    let currentPlayerIdx = 0;
+    let goalSteps = 20;
+    let timeLimit = 15;
+    let timeLeft = 15;
+    let timerInterval = null;
+    let currentDiceValue = 1;
+    let isRolling = false;
+    let isChallengeActive = false;
+    let isAnswered = false;
+
+    const setupModal = document.getElementById("setup-modal");
+    const winnerModal = document.getElementById("winner-modal");
+    const numPlayersSelect = document.getElementById("num-players");
+    const playerNamesContainer = document.getElementById("player-names-container");
+    const startBtn = document.getElementById("start-btn");
+    const playAgainBtn = document.getElementById("play-again-btn");
+
+    const goalStepsLabel = document.getElementById("goal-steps-label");
+    const lanesContainer = document.getElementById("lanes-container");
+    const statusBanner = document.getElementById("status-banner");
+    const diceCube = document.getElementById("dice-cube");
+    const levelTag = document.getElementById("level-tag");
+    const timerDisplay = document.getElementById("timer-display");
+    const timerBar = document.getElementById("timer-bar");
+
+    const rollBtn = document.getElementById("roll-btn");
+    const newGameBtn = document.getElementById("new-game-btn");
+    const challengeBox = document.getElementById("challenge-box");
+    const challengeTier = document.getElementById("challenge-tier");
+    const challengeReward = document.getElementById("challenge-reward");
+    const promptText = document.getElementById("prompt-text");
+    const optionsGrid = document.getElementById("options-grid");
+    const feedbackBox = document.getElementById("feedback-box");
+    const nextTurnBtn = document.getElementById("next-turn-btn");
+
+    function renderNameInputs() {
+        const count = parseInt(numPlayersSelect.value, 10);
+        playerNamesContainer.innerHTML = "";
+        for (let i = 0; i < count; i++) {
+            const div = document.createElement("div");
+            div.className = "form-group";
+            div.innerHTML = `
+                <label for="ut-name-${i}">Nombre del corredor ${i + 1}:</label>
+                <input type="text" id="ut-name-${i}" value="Corredor ${i + 1}">
+            `;
+            playerNamesContainer.appendChild(div);
+        }
+    }
+
+    numPlayersSelect.addEventListener("change", renderNameInputs);
+    renderNameInputs();
+
+    function startGame() {
+        clearInterval(timerInterval);
+        const count = parseInt(numPlayersSelect.value, 10);
+        goalSteps = parseInt(document.getElementById("goal-steps").value, 10);
+        timeLimit = parseInt(document.getElementById("time-limit").value, 10);
+        goalStepsLabel.textContent = goalSteps;
+
+        players = [];
+        for (let i = 0; i < count; i++) {
+            const el = document.getElementById(`ut-name-${i}`);
+            const name = (el && el.value.trim()) ? el.value.trim() : `Corredor ${i + 1}`;
+            players.push({ name, pos: 0, score: 0 });
+        }
+
+        currentPlayerIdx = 0;
+        setupModal.classList.remove("active");
+        winnerModal.classList.remove("active");
+        prepareTurn();
+    }
+
+    startBtn.addEventListener("click", startGame);
+    playAgainBtn.addEventListener("click", () => {
+        winnerModal.classList.remove("active");
+        setupModal.classList.add("active");
+    });
+    newGameBtn.addEventListener("click", () => {
+        clearInterval(timerInterval);
+        setupModal.classList.add("active");
+    });
+
+    function prepareTurn() {
+        clearInterval(timerInterval);
+        isRolling = false;
+        isChallengeActive = false;
+        isAnswered = false;
+        timeLeft = timeLimit;
+
+        diceCube.textContent = "?";
+        levelTag.textContent = "Esperando lanzamiento";
+        timerDisplay.textContent = `${timeLimit}s`;
+        timerDisplay.classList.remove("urgent");
+        timerBar.style.width = "100%";
+        timerBar.style.backgroundColor = "var(--primary)";
+
+        rollBtn.disabled = false;
+        challengeBox.style.display = "none";
+        feedbackBox.style.display = "none";
+        nextTurnBtn.style.display = "none";
+
+        renderLanes();
+        statusBanner.textContent = `Turno de ${players[currentPlayerIdx].name} — Lanza el dado para iniciar el cronómetro.`;
+    }
+
+    function renderLanes() {
+        lanesContainer.innerHTML = "";
+        players.forEach((p, idx) => {
+            const pct = Math.min(100, Math.round((p.pos / goalSteps) * 100));
+            const isCurrent = idx === currentPlayerIdx;
+            const lane = document.createElement("div");
+            lane.className = "lane";
+            lane.innerHTML = `
+                <div class="lane-label ${isCurrent ? "active-player" : ""}">
+                    <span>${isCurrent ? "▶ " : ""}${p.name}</span>
+                    <span>Casilla ${p.pos}/${goalSteps} · ${p.score} pts</span>
+                </div>
+                <div class="lane-bar">
+                    <div class="lane-progress" style="width: ${pct}%;">${pct}%</div>
+                </div>
+            `;
+            lanesContainer.appendChild(lane);
+        });
+    }
+
+    function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function rollDiceAndStartTimer() {
+        if (isRolling || isChallengeActive) return;
+        isRolling = true;
+        rollBtn.disabled = true;
+        diceCube.classList.add("rolling");
+
+        let ticks = 0;
+        const rollTimer = setInterval(() => {
+            diceCube.textContent = Math.floor(Math.random() * 6) + 1;
+            ticks++;
+            if (ticks >= 8) {
+                clearInterval(rollTimer);
+                diceCube.classList.remove("rolling");
+                currentDiceValue = Math.floor(Math.random() * 6) + 1;
+                diceCube.textContent = currentDiceValue;
+                isRolling = false;
+                openChallengeForDice(currentDiceValue);
+            }
+        }, 80);
+    }
+
+    function openChallengeForDice(val) {
+        isChallengeActive = true;
+        isAnswered = false;
+
+        let pool = ITEMS_BASIC;
+        let tierLabel = "Nivel Básico (Dado 1–2)";
+        if (val >= 3 && val <= 4) {
+            pool = ITEMS_INTERMEDIATE;
+            tierLabel = "Nivel Intermedio (Dado 3–4)";
+        } else if (val >= 5) {
+            pool = ITEMS_ADVANCED;
+            tierLabel = "Nivel Avanzado (Dado 5–6)";
+        }
+
+        levelTag.textContent = `${tierLabel} · Avanza ${val}`;
+        challengeTier.textContent = tierLabel;
+        challengeReward.textContent = `Avance: +${val} casillas · Base: ${val * 5} pts`;
+
+        const item = pool[Math.floor(Math.random() * pool.length)];
+        promptText.textContent = `Traduce o identifica: "${item.q}"`;
+
+        const choices = shuffle([item.a, ...item.d]);
+        optionsGrid.innerHTML = "";
+        choices.forEach(choice => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.textContent = choice;
+            btn.addEventListener("click", () => evaluateChoice(btn, choice, item.a));
+            optionsGrid.appendChild(btn);
+        });
+
+        challengeBox.style.display = "block";
+        feedbackBox.style.display = "none";
+        nextTurnBtn.style.display = "none";
+
+        startCountdown();
+    }
+
+    function startCountdown() {
+        clearInterval(timerInterval);
+        timeLeft = timeLimit;
+        updateTimerUI();
+
+        timerInterval = setInterval(() => {
+            timeLeft -= 1;
+            updateTimerUI();
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                handleTimeOut();
+            }
+        }, 1000);
+    }
+
+    function updateTimerUI() {
+        timerDisplay.textContent = `${Math.max(0, timeLeft)}s`;
+        const pct = Math.max(0, (timeLeft / timeLimit) * 100);
+        timerBar.style.width = `${pct}%`;
+
+        if (timeLeft <= 4) {
+            timerDisplay.classList.add("urgent");
+            timerBar.style.backgroundColor = "var(--danger)";
+        } else {
+            timerDisplay.classList.remove("urgent");
+            timerBar.style.backgroundColor = "var(--primary)";
+        }
+    }
+
+    function handleTimeOut() {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        optionsGrid.querySelectorAll(".option-btn").forEach(b => {
+            b.disabled = true;
+        });
+
+        feedbackBox.style.display = "block";
+        feedbackBox.className = "feedback-box err";
+        feedbackBox.innerHTML = `<strong>¡Tiempo agotado!</strong> ${players[currentPlayerIdx].name} no avanza en este turno.`;
+        statusBanner.textContent = `Tiempo agotado para ${players[currentPlayerIdx].name}.`;
+        nextTurnBtn.style.display = "inline-block";
+    }
+
+    function evaluateChoice(btn, choice, correct) {
+        if (isAnswered) return;
+        isAnswered = true;
+        clearInterval(timerInterval);
+
+        optionsGrid.querySelectorAll(".option-btn").forEach(b => {
+            b.disabled = true;
+            if (b.textContent === correct) b.classList.add("correct");
+        });
+
+        const player = players[currentPlayerIdx];
+        feedbackBox.style.display = "block";
+
+        if (choice === correct) {
+            btn.classList.add("correct");
+            const basePts = currentDiceValue * 5;
+            const speedBonus = timeLeft * 2;
+            const totalPts = basePts + speedBonus;
+
+            player.pos = Math.min(goalSteps, player.pos + currentDiceValue);
+            player.score += totalPts;
+
+            feedbackBox.className = "feedback-box ok";
+            feedbackBox.innerHTML = `
+                <strong>¡Allinmi!</strong> Avanzas <strong>+${currentDiceValue} casillas</strong> y ganas <strong>+${totalPts} pts</strong> (${basePts} base + ${speedBonus} por tiempo restante).
+            `;
+            statusBanner.textContent = `¡${player.name} avanzó a la casilla ${player.pos}/${goalSteps}!`;
+        } else {
+            btn.classList.add("wrong");
+            feedbackBox.className = "feedback-box err";
+            feedbackBox.innerHTML = `
+                <strong>Respuesta incorrecta.</strong> La respuesta correcta era: <strong>${correct}</strong>. No avanzas en este turno.
+            `;
+            statusBanner.textContent = `${player.name} no avanzó en este turno.`;
+        }
+
+        renderLanes();
+
+        if (player.pos >= goalSteps) {
+            setTimeout(() => showWinner(player), 750);
+        } else {
+            nextTurnBtn.style.display = "inline-block";
+        }
+    }
+
+    function showWinner(winner) {
+        clearInterval(timerInterval);
+        const ranked = [...players].sort((a, b) => b.pos - a.pos || b.score - a.score);
+        const summary = ranked
+            .map((p, idx) => `${idx + 1}. <strong>${p.name}</strong> — Casilla ${p.pos}/${goalSteps} · ${p.score} pts`)
+            .join("<br>");
+
+        document.getElementById("winner-summary").innerHTML = `
+            Ganador de la carrera: <strong style="color: var(--primary);">${winner.name}</strong><br><br>
+            ${summary}
+        `;
+        winnerModal.classList.add("active");
+    }
+
+    rollBtn.addEventListener("click", rollDiceAndStartTimer);
+    nextTurnBtn.addEventListener("click", () => {
+        currentPlayerIdx = (currentPlayerIdx + 1) % players.length;
+        prepareTurn();
+    });
+</script>
+</body>
+</html>
