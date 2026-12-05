@@ -1,0 +1,849 @@
+<!--
+===================================================================
+ CONFIGURACIÓN INICIAL DEL JUEGO
+===================================================================
+PARTICIPANTES:
+- Juan Pérez
+- María Quispe
+- Carlos Condori
+
+CANTIDAD_PREGUNTAS = 10
+===================================================================
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ahorcado en Quechua: Kurkuq Partesnin (Partes del Cuerpo)</title>
+    <style>
+        :root {
+            --primary-color: #E74C3C;
+            --secondary-color: #2C3E50;
+            --accent-color: #3498DB;
+            --success-color: #27AE60;
+            --bg-color: #F4F6F7;
+            --card-bg: #FFFFFF;
+            --text-color: #2C3E50;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: manipulation;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 880px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 25px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Formulario Configuración */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        textarea, input[type="number"], select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #BDC3C7;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            background-color: #fff;
+        }
+
+        textarea:focus, input[type="number"]:focus, select:focus {
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #C0392B;
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            margin-top: 12px;
+            padding: 10px;
+            font-size: 0.95rem;
+        }
+
+        .btn-secondary:hover {
+            background: #1A252F;
+        }
+
+        /* Panel Superior HUD */
+        .hud {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background: #FDEDEC;
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            gap: 10px;
+            font-size: 0.95rem;
+        }
+
+        .turn-banner {
+            text-align: center;
+            background: var(--secondary-color);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .scores-bar {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+        }
+
+        .player-chip {
+            background: #ECF0F1;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            border: 2px solid transparent;
+        }
+
+        .player-chip.active {
+            border-color: var(--primary-color);
+            background: #FADBD8;
+            font-weight: bold;
+        }
+
+        /* Área del Ahorcado */
+        .game-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        @media (min-width: 650px) {
+            .game-layout {
+                flex-direction: row;
+                justify-content: space-around;
+            }
+        }
+
+        canvas {
+            background: #F9EBEA;
+            border-radius: 12px;
+            border: 2px solid #E6B0AA;
+            max-width: 100%;
+            flex-shrink: 0;
+        }
+
+        .word-area {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hint-box {
+            width: 100%;
+            font-size: 1.15rem;
+            color: #2C3E50;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: 600;
+            background: #EBF5FB;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .word-display {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin: 15px 0;
+            min-height: 50px;
+            width: 100%;
+        }
+
+        .word-group {
+            display: inline-flex;
+            gap: 5px;
+            flex-wrap: nowrap;
+            background: #F8F9F9;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px dashed #D5D8DC;
+        }
+
+        .letter-slot {
+            display: inline-block;
+            min-width: 22px;
+            border-bottom: 3px solid var(--secondary-color);
+            text-align: center;
+            font-size: 1.45rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+            padding-bottom: 2px;
+        }
+
+        .letter-slot.revealed {
+            color: var(--success-color);
+            border-bottom-color: var(--success-color);
+        }
+
+        .letter-slot.missed {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .feedback-banner {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.05rem;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .feedback-banner.win {
+            display: block;
+            background: #D4EFDF;
+            color: #1E8449;
+            border: 1px solid #27AE60;
+        }
+
+        .feedback-banner.lose {
+            display: block;
+            background: #FADBD8;
+            color: #922B21;
+            border: 1px solid #E74C3C;
+        }
+
+        /* Teclado Virtual */
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
+            gap: 6px;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .key-btn {
+            background: #EAECEE;
+            border: 1px solid #BDC3C7;
+            border-radius: 6px;
+            padding: 11px 0;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            color: var(--text-color);
+            transition: all 0.15s;
+        }
+
+        .key-btn:hover:not(:disabled) {
+            background: #D5D8DC;
+        }
+
+        .key-btn.correct {
+            background: #27AE60 !important;
+            color: white !important;
+            border-color: #1E8449 !important;
+            opacity: 1 !important;
+        }
+
+        .key-btn.wrong {
+            background: #E74C3C !important;
+            color: white !important;
+            border-color: #C0392B !important;
+            opacity: 0.75 !important;
+        }
+
+        .key-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        /* Tabla Resultados */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            margin-bottom: 25px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #E0E0E0;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #F8F9FA;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- PANTALLA 1: CONFIGURACIÓN -->
+    <div id="screen-config" class="screen active">
+        <h1>🪢 Ahorcado en Quechua: Partes del Cuerpo</h1>
+        <p style="text-align: center; color: #666; margin-bottom: 22px;">Adivina y escribe las partes del cuerpo en Quechua según su traducción al español</p>
+
+        <div class="form-group">
+            <label for="input-participants">Participantes (un nombre por fila):</label>
+            <textarea id="input-participants" rows="4">Juan Pérez
+María Quispe
+Carlos Condori</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="input-mode">Zona del Cuerpo:</label>
+            <select id="input-mode">
+                <option value="all" selected>Todo el cuerpo (45 ítems del PDF)</option>
+                <option value="head_face">Cabeza, rostro y cuello</option>
+                <option value="torso_limbs">Tronco y extremidades</option>
+                <option value="skin_secretions">Piel, vello y secreciones</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="input-questions">Número de palabras / preguntas (Máximo 30):</label>
+            <input type="number" id="input-questions" min="1" max="30" value="10">
+        </div>
+
+        <button type="button" class="btn" id="btn-start">¡Comenzar Juego!</button>
+        <div style="text-align: center; margin-top: 15px;"><h5>Yachachiq: M.Sc. Bladimir Arias Mejia</h5></div>
+    </div>
+
+    <!-- PANTALLA 2: JUEGO -->
+    <div id="screen-game" class="screen">
+        <div class="hud">
+            <div>Palabra: <span id="hud-progress">0/0</span></div>
+            <div>Errores: <span id="hud-errors">0/6</span></div>
+            <div>Fecha: <span id="hud-date"></span></div>
+            <div>Inicio: <span id="hud-starttime"></span></div>
+        </div>
+
+        <div id="turn-banner" class="turn-banner">
+            Turno de: <span id="current-player-name">--</span>
+        </div>
+
+        <div id="scores-bar" class="scores-bar"></div>
+
+        <div class="game-layout">
+            <canvas id="hangmanCanvas" width="200" height="200"></canvas>
+            
+            <div class="word-area">
+                <div class="hint-box" id="hint-text">Traducción: --</div>
+                <div class="word-display" id="word-display"></div>
+                <div class="feedback-banner" id="feedback-banner"></div>
+                <button type="button" class="btn" id="btn-next" style="display: none; margin-top: 12px;">Siguiente Palabra ➔</button>
+            </div>
+        </div>
+
+        <!-- Teclado Virtual -->
+        <div class="keyboard" id="keyboard"></div>
+        <button type="button" class="btn btn-secondary" id="btn-abort">Terminar y Volver al Inicio</button>
+    </div>
+
+    <!-- PANTALLA 3: RESULTADOS -->
+    <div id="screen-results" class="screen">
+        <h1>📊 Historial y Resultados Finales</h1>
+
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Participante</th>
+                        <th>Aciertos</th>
+                        <th>Letras Probadas</th>
+                        <th>Efectividad (%)</th>
+                        <th>Fecha</th>
+                        <th>Hora Inicio</th>
+                        <th>Hora Fin</th>
+                        <th>Tiempo Total</th>
+                    </tr>
+                </thead>
+                <tbody id="results-table-body"></tbody>
+            </table>
+        </div>
+
+        <button type="button" class="btn" id="btn-reset">Volver a Jugar</button>
+    </div>
+</div>
+
+<script>
+    // Base de Datos de Partes del Cuerpo en Quechua (extraída de partes_cuerpo.pdf)
+    // word = término en Quechua a adivinar
+    // hint = traducción al Español
+    const partesCuerpoDatabase = [
+        // Cabeza, rostro y cuello
+        { word: "UMA", hint: "Cabeza", zone: "head_face" },
+        { word: "CHUKCHA", hint: "Cabello", zone: "head_face" },
+        { word: "NUQTUN", hint: "Seso", zone: "head_face" },
+        { word: "MAT'I", hint: "Frente", zone: "head_face" },
+        { word: "Q'ISIPRA", hint: "Ceja", zone: "head_face" },
+        { word: "TIKLLA", hint: "Pestaña", zone: "head_face" },
+        { word: "ÑAWI QARA", hint: "Párpado", zone: "head_face" },
+        { word: "NAWI", hint: "Ojo", zone: "head_face" },
+        { word: "NINRI", hint: "Oreja", zone: "head_face" },
+        { word: "SINQA", hint: "Nariz", zone: "head_face" },
+        { word: "UYA", hint: "Cara", zone: "head_face" },
+        { word: "CH'APA", hint: "Mejilla", zone: "head_face" },
+        { word: "SIMI", hint: "Boca", zone: "head_face" },
+        { word: "KIRU", hint: "Diente", zone: "head_face" },
+        { word: "QALLU", hint: "Lengua", zone: "head_face" },
+        { word: "K'AKI", hint: "Quijada", zone: "head_face" },
+        { word: "MUCH'U", hint: "Nuca", zone: "head_face" },
+        { word: "KUNKA", hint: "Cuello", zone: "head_face" },
+        { word: "TUNQURI", hint: "Garganta", zone: "head_face" },
+
+        // Tronco y extremidades
+        { word: "RIKRA", hint: "Hombro", zone: "torso_limbs" },
+        { word: "WALLAK'U", hint: "Axila", zone: "torso_limbs" },
+        { word: "MAKI MUQU", hint: "Codo", zone: "torso_limbs" },
+        { word: "MAKI", hint: "Mano", zone: "torso_limbs" },
+        { word: "RUK'ANA", hint: "Dedo", zone: "torso_limbs" },
+        { word: "QHASQU", hint: "Pecho", zone: "torso_limbs" },
+        { word: "ÑUÑU", hint: "Seno", zone: "torso_limbs" },
+        { word: "CHUCHU", hint: "Seno", zone: "torso_limbs" },
+        { word: "SUNQU", hint: "Corazón", zone: "torso_limbs" },
+        { word: "WASA", hint: "Espalda", zone: "torso_limbs" },
+        { word: "WIKSA", hint: "Estómago", zone: "torso_limbs" },
+        { word: "PUPU", hint: "Ombligo", zone: "torso_limbs" },
+        { word: "CHAKA", hint: "Cadera", zone: "torso_limbs" },
+        { word: "KHAPA", hint: "Entrepierna", zone: "torso_limbs" },
+        { word: "SIKI", hint: "Nalga", zone: "torso_limbs" },
+        { word: "UQUTI", hint: "Ano", zone: "torso_limbs" },
+        { word: "CHAKI", hint: "Pierna", zone: "torso_limbs" },
+        { word: "MUQU", hint: "Rodilla", zone: "torso_limbs" },
+        { word: "T'USU", hint: "Pantorrilla", zone: "torso_limbs" },
+        { word: "TAKILLPA", hint: "Talón", zone: "torso_limbs" },
+        { word: "CHAKI", hint: "Pie", zone: "torso_limbs" },
+        { word: "SILLU", hint: "Uña", zone: "torso_limbs" },
+
+        // Piel, vello y secreciones
+        { word: "QARA", hint: "Piel", zone: "skin_secretions" },
+        { word: "PHILLI", hint: "Vello", zone: "skin_secretions" },
+        { word: "THUQAY", hint: "Saliva", zone: "skin_secretions" },
+        { word: "JUMP'I", hint: "Sudor", zone: "skin_secretions" }
+    ];
+
+    // Variables Globales
+    let players = [];
+    let currentPlayerIndex = 0;
+    let totalQuestions = 10;
+    let currentQuestionIndex = 0;
+    let gameQuestions = [];
+    let gameStartTime = null;
+
+    let currentWord = '';
+    let currentHint = '';
+    let guessedLetters = [];
+    let wrongAttempts = 0;
+    let roundFinished = false;
+    const maxWrongAttempts = 6;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('btn-start').addEventListener('click', startGame);
+        document.getElementById('btn-next').addEventListener('click', nextRound);
+        document.getElementById('btn-reset').addEventListener('click', resetToConfig);
+        document.getElementById('btn-abort').addEventListener('click', resetToConfig);
+
+        buildVirtualKeyboard();
+        document.addEventListener('keydown', handlePhysicalKeyPress);
+    });
+
+    function shuffle(array) {
+        let currentIndex = array.length, randomIndex;
+        while (currentIndex !== 0) {
+            randomIndex = Math.floor(Math.random() * currentIndex);
+            currentIndex--;
+            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+        return array;
+    }
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function startGame() {
+        const rawParticipants = document.getElementById('input-participants').value.trim();
+        const rawQuestions = parseInt(document.getElementById('input-questions').value, 10);
+        const mode = document.getElementById('input-mode').value;
+
+        const parsedNames = rawParticipants.split(/\r?\n/)
+            .map(p => p.trim())
+            .filter(p => p.length > 0);
+
+        if (parsedNames.length === 0) {
+            alert('Por favor, ingresa al menos un participante.');
+            return;
+        }
+
+        totalQuestions = Math.min(Math.max(1, rawQuestions || 10), 30);
+        
+        players = parsedNames.map(name => ({
+            name: name,
+            score: 0,
+            attempts: 0
+        }));
+
+        let filteredPool = partesCuerpoDatabase;
+        if (mode !== 'all') {
+            filteredPool = partesCuerpoDatabase.filter(item => item.zone === mode);
+        }
+
+        gameQuestions = [];
+        while (gameQuestions.length < totalQuestions) {
+            let pool = shuffle([...filteredPool]);
+            for (let item of pool) {
+                if (gameQuestions.length < totalQuestions) {
+                    gameQuestions.push(item);
+                }
+            }
+        }
+
+        currentPlayerIndex = 0;
+        currentQuestionIndex = 0;
+        gameStartTime = new Date();
+
+        document.getElementById('hud-date').textContent = gameStartTime.toLocaleDateString();
+        document.getElementById('hud-starttime').textContent = gameStartTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        showScreen('screen-game');
+        updateTurnUI();
+        loadWord();
+    }
+
+    function updateTurnUI() {
+        const currentPlayer = players[currentPlayerIndex];
+        document.getElementById('current-player-name').textContent = currentPlayer.name;
+
+        const scoresBar = document.getElementById('scores-bar');
+        scoresBar.innerHTML = '';
+        players.forEach((p, idx) => {
+            const chip = document.createElement('div');
+            chip.classList.add('player-chip');
+            if (idx === currentPlayerIndex) chip.classList.add('active');
+            chip.textContent = `${p.name}: ${p.score} pts`;
+            scoresBar.appendChild(chip);
+        });
+
+        document.getElementById('hud-progress').textContent = `${currentQuestionIndex + 1}/${totalQuestions}`;
+        document.getElementById('hud-errors').textContent = `${wrongAttempts}/${maxWrongAttempts}`;
+    }
+
+    function buildVirtualKeyboard() {
+        const keyboard = document.getElementById('keyboard');
+        keyboard.innerHTML = '';
+        
+        const keyLayout = ["A", "B", "C", "D", "E", "G", "H", "I", "J", "K", "L", "M", "N", "Ñ", "O", "P", "Q", "R", "S", "T", "U", "W", "Y", "Z", "'"];
+
+        keyLayout.forEach(char => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.classList.add('key-btn');
+            btn.textContent = char;
+            btn.id = `key-${char === "'" ? 'apostrophe' : char}`;
+            btn.addEventListener('click', () => processLetter(char));
+            keyboard.appendChild(btn);
+        });
+    }
+
+    function loadWord() {
+        const item = gameQuestions[currentQuestionIndex];
+        currentWord = item.word.toUpperCase();
+        currentHint = item.hint;
+        guessedLetters = [];
+        wrongAttempts = 0;
+        roundFinished = false;
+
+        document.getElementById('hint-text').textContent = `Traducción (Español): ${currentHint}`;
+        
+        const feedbackBanner = document.getElementById('feedback-banner');
+        feedbackBanner.className = 'feedback-banner';
+        feedbackBanner.textContent = '';
+
+        const btnNext = document.getElementById('btn-next');
+        btnNext.style.display = 'none';
+        btnNext.textContent = (currentQuestionIndex + 1 < totalQuestions) ? 'Siguiente Palabra ➔' : 'Ver Resultados Finales 🏆';
+        
+        document.querySelectorAll('.key-btn').forEach(btn => {
+            btn.disabled = false;
+            btn.classList.remove('correct', 'wrong');
+        });
+
+        updateTurnUI();
+        drawHangman(0);
+        renderWordDisplay(false);
+    }
+
+    function renderWordDisplay(revealAll) {
+        const wordDisplay = document.getElementById('word-display');
+        wordDisplay.innerHTML = '';
+
+        const words = currentWord.split(' ');
+        words.forEach(word => {
+            const group = document.createElement('div');
+            group.classList.add('word-group');
+
+            for (let char of word) {
+                const slot = document.createElement('span');
+                slot.classList.add('letter-slot');
+
+                if (guessedLetters.includes(char)) {
+                    slot.textContent = char;
+                    slot.classList.add('revealed');
+                } else if (revealAll) {
+                    slot.textContent = char;
+                    slot.classList.add('missed');
+                } else {
+                    slot.textContent = '\u00A0';
+                }
+                group.appendChild(slot);
+            }
+            wordDisplay.appendChild(group);
+        });
+    }
+
+    function handlePhysicalKeyPress(e) {
+        if (!document.getElementById('screen-game').classList.contains('active')) return;
+
+        if (roundFinished) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                nextRound();
+            }
+            return;
+        }
+
+        let letter = e.key.toUpperCase();
+        if (letter === '’' || letter === '´' || letter === '`') {
+            letter = "'";
+        }
+
+        if (letter === "'" || letter === 'Ñ' || (letter >= 'A' && letter <= 'Z' && letter.length === 1)) {
+            processLetter(letter);
+        }
+    }
+
+    function processLetter(letter) {
+        if (roundFinished || guessedLetters.includes(letter)) return;
+
+        const keyId = letter === "'" ? 'key-apostrophe' : `key-${letter}`;
+        const btn = document.getElementById(keyId);
+        if (!btn) return;
+
+        guessedLetters.push(letter);
+        btn.disabled = true;
+        players[currentPlayerIndex].attempts++;
+
+        if (currentWord.includes(letter)) {
+            btn.classList.add('correct');
+            renderWordDisplay(false);
+            checkWin();
+        } else {
+            btn.classList.add('wrong');
+            wrongAttempts++;
+            drawHangman(wrongAttempts);
+            if (wrongAttempts >= maxWrongAttempts) {
+                handleRoundEnd(false);
+            }
+        }
+        updateTurnUI();
+    }
+
+    function checkWin() {
+        let won = true;
+        for (let char of currentWord) {
+            if (char !== ' ' && !guessedLetters.includes(char)) {
+                won = false;
+                break;
+            }
+        }
+        if (won) {
+            players[currentPlayerIndex].score++;
+            handleRoundEnd(true);
+        }
+    }
+
+    function handleRoundEnd(isWin) {
+        roundFinished = true;
+        document.querySelectorAll('.key-btn').forEach(btn => btn.disabled = true);
+
+        const feedbackBanner = document.getElementById('feedback-banner');
+        if (isWin) {
+            feedbackBanner.className = 'feedback-banner win';
+            feedbackBanner.textContent = `¡Allin! (¡Muy bien!) Respuesta correcta: ${currentWord}`;
+        } else {
+            renderWordDisplay(true);
+            feedbackBanner.className = 'feedback-banner lose';
+            feedbackBanner.textContent = `¡Ahorcado! La respuesta en Quechua era: ${currentWord}`;
+        }
+
+        document.getElementById('btn-next').style.display = 'block';
+    }
+
+    function nextRound() {
+        currentQuestionIndex++;
+        currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+
+        if (currentQuestionIndex < totalQuestions) {
+            updateTurnUI();
+            loadWord();
+        } else {
+            endGame();
+        }
+    }
+
+    function drawHangman(step) {
+        const canvas = document.getElementById('hangmanCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.strokeStyle = '#2C3E50';
+        ctx.lineWidth = 3;
+
+        if (step === 0) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
+            ctx.moveTo(20, 180); ctx.lineTo(100, 180);
+            ctx.moveTo(60, 180); ctx.lineTo(60, 20);
+            ctx.lineTo(140, 20);
+            ctx.lineTo(140, 40);
+            ctx.stroke();
+            return;
+        }
+
+        ctx.beginPath();
+        switch(step) {
+            case 1:
+                ctx.arc(140, 55, 15, 0, Math.PI * 2);
+                break;
+            case 2:
+                ctx.moveTo(140, 70); ctx.lineTo(140, 120);
+                break;
+            case 3:
+                ctx.moveTo(140, 80); ctx.lineTo(115, 100);
+                break;
+            case 4:
+                ctx.moveTo(140, 80); ctx.lineTo(165, 100);
+                break;
+            case 5:
+                ctx.moveTo(140, 120); ctx.lineTo(120, 155);
+                break;
+            case 6:
+                ctx.moveTo(140, 120); ctx.lineTo(160, 155);
+                break;
+        }
+        ctx.stroke();
+    }
+
+    function endGame() {
+        const gameEndTime = new Date();
+        const durationSec = Math.round((gameEndTime - gameStartTime) / 1000);
+
+        const tbody = document.getElementById('results-table-body');
+        tbody.innerHTML = '';
+
+        const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
+
+        sortedPlayers.forEach(p => {
+            const percentage = totalQuestions > 0 
+                ? Math.round((p.score / totalQuestions) * 100) 
+                : 0;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${p.name}</strong></td>
+                <td>${p.score}</td>
+                <td>${p.attempts}</td>
+                <td><strong>${percentage}%</strong></td>
+                <td>${gameStartTime.toLocaleDateString()}</td>
+                <td>${gameStartTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</td>
+                <td>${gameEndTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</td>
+                <td>${durationSec} seg</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        showScreen('screen-results');
+    }
+
+    function resetToConfig() {
+        showScreen('screen-config');
+    }
+</script>
+</body>
+</html>
