@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memotest Quechua-Español: Sufijos Verbales</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f0f0;
+            margin: 0;
+            user-select: none;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        #setup-container {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 350px;
+        }
+
+        #setup-container label, #setup-container input, #setup-container select, #setup-container button {
+            display: block;
+            margin-bottom: 10px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px;
+        }
+        
+        #start-game-btn, #restart-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            margin-top: 15px;
+        }
+        
+        #start-game-btn:hover, #restart-btn:hover {
+            background-color: #218838;
+        }
+
+        #game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        #game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 750px;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+            background: #fff;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        #turn-info {
+            font-weight: bold;
+            color: #d35400;
+        }
+
+        #game-board {
+            display: grid;
+            gap: 6px;
+            padding: 12px;
+            background-color: #a0d468;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .card {
+            background-color: #2c3e50;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.3s ease-in-out;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card .front, .card .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 4px;
+            box-sizing: border-box;
+            word-wrap: break-word;
+            overflow: hidden;
+            line-height: 1.15;
+        }
+
+        .card .front {
+            background-color: #fff;
+            color: #333;
+            transform: rotateY(180deg);
+            border: 1px solid #ccc;
+        }
+
+        .card .back {
+            background-color: #2c3e50;
+            color: white;
+            font-size: 1.2em;
+        }
+
+        .card.matched {
+            background-color: #000;
+            color: #fff;
+            cursor: default;
+            transform: none;
+            pointer-events: none;
+        }
+
+        .card.matched .front {
+            background-color: #000;
+            color: #fff;
+            border: none;
+        }
+        
+        .card.matched .back {
+            color: transparent; 
+            background-color: #000;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Memotest Quechua-Español: Sufijos Verbales</h1>
+
+    <div id="setup-container">
+        <h2>Configuración del Juego</h2>
+        <label for="player1-name">Nombre del Jugador 1:</label>
+        <input type="text" id="player1-name" placeholder="Jugador 1">
+        <label for="player2-name">Nombre del Jugador 2:</label>
+        <input type="text" id="player2-name" placeholder="Jugador 2">
+        <label for="board-size">Tamaño del Tablero:</label>
+        <select id="board-size">
+            <option value="4">4x4 (8 pares)</option>
+            <option value="6">6x6 (18 pares)</option>
+            <option value="8">8x8 (32 pares)</option>
+            <option value="10">10x10 (50 pares)</option>
+            <option value="12">12x12 (72 pares)</option>
+            <option value="14">14x14 (98 pares)</option>
+        </select>
+        <button id="start-game-btn">Comenzar Juego</button>
+    </div>
+
+    <div id="game-container" class="hidden">
+        <div id="game-info">
+            <p><span id="player1-score-name"></span>: <span id="score1">0</span></p>
+            <p id="turn-info"></p>
+            <p><span id="player2-score-name"></span>: <span id="score2">0</span></p>
+        </div>
+        <div id="game-board"></div>
+        <button id="restart-btn" onclick="location.reload()">Volver al Inicio</button>
+    </div>
+
+    <script>
+        const setupContainer = document.getElementById('setup-container');
+        const gameContainer = document.getElementById('game-container');
+        const gameBoard = document.getElementById('game-board');
+        const score1Span = document.getElementById('score1');
+        const score2Span = document.getElementById('score2');
+        const player1ScoreName = document.getElementById('player1-score-name');
+        const player2ScoreName = document.getElementById('player2-score-name');
+        const turnInfo = document.getElementById('turn-info');
+        const player1NameInput = document.getElementById('player1-name');
+        const player2NameInput = document.getElementById('player2-name');
+        const boardSizeSelect = document.getElementById('board-size');
+        const startGameBtn = document.getElementById('start-game-btn');
+        
+        let cards = [];
+        let flippedCards = [];
+        let lockBoard = false;
+        let currentPlayer = 1;
+        let score1 = 0;
+        let score2 = 0;
+        let playerName1 = '';
+        let playerName2 = '';
+        let boardSize = 0;
+        let totalPairs = 0;
+        let matchedPairs = 0;
+
+        // Base de datos extraída del PDF de sufijos verbales
+        const wordPairs = [
+            { q: "Chimpay", e: "Acercarse" },
+            { q: "Qayllay", e: "Acercarse (estar cerca)" },
+            { q: "Karuyay", e: "Alejarse" },
+            { q: "Ukhuyay", e: "Ir adentro" },
+            { q: "T'ikay", e: "Florecer" },
+            { q: "Wasichay", e: "Construir una casa" },
+            { q: "Rumichay", e: "Construir una piedra" },
+            { q: "Qullqichay", e: "Juntar / sumar dinero" },
+            { q: "Ñawichay", e: "Ver más claro / mejorar la vista" },
+            { q: "Chawpinchay", e: "Colocar en medio" },
+            { q: "Ñawpanchay", e: "Adelantar" },
+            { q: "Uranchay", e: "Colocar debajo" },
+            { q: "Patanchay", e: "Colocar arriba" },
+            { q: "Pañanchay", e: "Colocar a la derecha" },
+            { q: "Lluq'inchay", e: "Colocar a la izquierda" },
+            { q: "Pukayay", e: "Enrojecer" },
+            { q: "Yuraqyay", e: "Emblanquecer" },
+            { q: "Q'umiryay", e: "Volverse de color verde" },
+            { q: "Ch'ichichay", e: "Ensuciar" },
+            { q: "K'uchuchay", e: "Arrinconar" },
+            { q: "Llimphuchay", e: "Limpiar" },
+            { q: "Pukachay", e: "Colorear con color rojo" },
+            { q: "Misk'inchay", e: "Proceso de endulzar" },
+            { q: "K'uchunchay", e: "Proceso de arrinconar" },
+            { q: "Pukanchay", e: "Proceso de colorear de rojo" },
+            { q: "Mikhuchiy", e: "Hacer comer" },
+            { q: "Asiriy", e: "Empezar a reír" },
+            { q: "Mikhuriy", e: "Comer lentamente (con cariño)" },
+            { q: "Qhawariy", e: "Mira por favor" },
+            { q: "T'aqsapuy", e: "Lavar para otro" },
+            { q: "Mikhupuy", e: "Comer para otro" },
+            { q: "Llamk'apuy", e: "Trabajar para otro" },
+            { q: "Ripuy", e: "Retornar" },
+            { q: "Apamuy", e: "Traer aquí" },
+            { q: "Churamuy", e: "Poner aquí" },
+            { q: "Kachamuy", e: "Envíalo aquí" },
+            { q: "Lluqsimuy", e: "Salí aquí afuera" },
+            { q: "Mañamuy", e: "Hacer prestar" },
+            { q: "Mikhumuy", e: "Ir a comer" },
+            { q: "Munamuy", e: "Ir a querer" },
+            { q: "Ñaqch'amuy", e: "Ir a peinar" },
+            { q: "Pukllamuy", e: "Ir a jugar" },
+            { q: "Puñumuy", e: "Ir a dormir" },
+            { q: "Qhawamuy", e: "Ir a ver" },
+            { q: "Purimuy", e: "Ir a caminar" },
+            { q: "Tatayta mikhuchiy", e: "Hacerle comer a mi papá" },
+            { q: "Mamayta mikhuchiy", e: "Hacerle comer a mi mamá" },
+            { q: "Wawayta mikhuchiy", e: "Hacerle comer a mi bebé" },
+            { q: "Misiyta mikhuchiy", e: "Hacerle comer a mi gato" },
+            { q: "Kayta qhawariy", e: "Por favor mira aquí" },
+            { q: "Ñuqata qhawariway", e: "Por favor mírame" },
+            { q: "Tiyariy", e: "Por favor sentarse" },
+            { q: "Kaypi tiyariy", e: "Por favor siéntate aquí" },
+            { q: "Puñuriy", e: "Por favor dormir" },
+            { q: "Puñunapi puñuriy", e: "Por favor dormí en la cama" },
+            { q: "Tataykipaq llamk'apuy", e: "Trabájaselo para tu padre" },
+            { q: "Paypaq llamk'apuy", e: "Trabájaselo para él/ella" },
+            { q: "Mamaypaq t'aqsapuy", e: "Lávaselo para mi madre" },
+            { q: "Santa Cruzpi mikhumuy", e: "Ve a comer en Santa Cruz" },
+            { q: "Wasiykipi mikhumuy", e: "Ve a comer en tu casa" },
+            { q: "Mamaykiwan mikhumuy", e: "Ve a comer con tu madre" },
+            { q: "Masiykita munamuy", e: "Ve a querer a tu amiguito/a" },
+            { q: "Jatun mamitaykita ñaqch'amuy", e: "Ve a peinar a tu abuela" },
+            { q: "Wawaykiwan pukllamuy", e: "Ve a jugar con tu bebé/hijo/a" },
+            { q: "Paywan puñumuy", e: "Ve a dormir con él/ella" },
+            { q: "Wawayta qhawamuy", e: "Ve a cuidar a mi bebé" },
+            { q: "Tataykiwan purimuy", e: "Ve a caminar con tu padre" },
+            { q: "Warmiyta wayk'uysiy", e: "Ayúdale a cocinar a mi esposa" },
+            { q: "Tataykiman mikhuchinayki tiyan", e: "Tienes que hacer comer a tu papá" },
+            { q: "Mamaykiman mikhuchinayki tiyan", e: "Tienes que hacer comer a tu mamá" },
+            { q: "Mamaykiman churachinayki tiyan", e: "Tienes que colocarle a tu mamá" },
+            { q: "Kaypi tiyarikuy", e: "Siéntate aquí por favor" },
+            { q: "Arí, ama jina kaychu", e: "Sí, por favor" },
+            { q: "Kunanqa ch'uwata rikhuni", e: "Ahora veo claro" },
+            { q: "Kayman kutirimunayki tiyan", e: "Aquí tienes que volver por favor" },
+            { q: "Chunkituykita munamuy", e: "Anda a querer a tu amada/amado" },
+            { q: "Chunkituykita much'amuy", e: "Anda a besar a tu amorcito" },
+            { q: "Mamaykita ñaqch'amuy", e: "Anda a peinarle a tu mamá" },
+            { q: "Mamayta ñaqch'amuy", e: "Anda a peinarle a mi mamá" },
+            { q: "Qhawaray", e: "Ir mirando" },
+            { q: "Aparquy", e: "Llevar rápidamente" },
+            { q: "Llamk'aysiy", e: "Ayudar a trabajar" },
+            { q: "Mikhuykuy", e: "Comer rápidamente" },
+            { q: "Purichkay", e: "Está caminando" },
+            { q: "Pichana", e: "Escoba" },
+            { q: "Wisina", e: "Recipiente para trasvasar" },
+            { q: "Puñuna", e: "Dormiremos" },
+            { q: "Purina", e: "Caminemos" },
+            { q: "Rantina", e: "Compremos" },
+            { q: "Tusuna", e: "Bailemos" },
+            { q: "Rantinay tiyan", e: "Tengo que comprar" },
+            { q: "Rantinay karqa", e: "Tenía que comprar" },
+            { q: "Rantinay kasqa", e: "Había tenido que comprar" },
+            { q: "Rantinay kanqa", e: "Tendré que comprar" },
+            { q: "Takikamuy", e: "Ir a cantarse" },
+            { q: "Qhawaykachay", e: "Mirar de un lado al otro" },
+            { q: "Kuyuykachay", e: "Moverse constantemente" },
+            { q: "Takirpariy", e: "Cantar de una vez" },
+            { q: "Puñurayay", e: "Dormir más de lo normal" },
+            { q: "Tusunayay", e: "Ganas o deseo de bailar" },
+            { q: "Mayllakipay", e: "Lavar de nuevo" },
+            { q: "Puñukampuy", e: "Ir a dormirse" },
+            { q: "Churakapuy", e: "Colocarse, ponerse algo" },
+            { q: "Pukllapayay", e: "Jugar con frecuencia" },
+            { q: "Mikhutatay", e: "Comer bruscamente" },
+            { q: "Llamk'ampuy", e: "Ir a trabajárselo" }
+        ];
+
+        startGameBtn.addEventListener('click', startGame);
+
+        function startGame() {
+            playerName1 = player1NameInput.value || 'Jugador 1';
+            playerName2 = player2NameInput.value || 'Jugador 2';
+            boardSize = parseInt(boardSizeSelect.value);
+
+            totalPairs = (boardSize * boardSize) / 2;
+
+            if (totalPairs > wordPairs.length) {
+                alert('No hay suficientes pares disponibles (' + wordPairs.length + ') para este tamaño de tablero.');
+                return;
+            }
+
+            setupContainer.classList.add('hidden');
+            gameContainer.classList.remove('hidden');
+
+            player1ScoreName.innerText = playerName1;
+            player2ScoreName.innerText = playerName2;
+
+            initializeGame();
+        }
+
+        function initializeGame() {
+            gameBoard.style.gridTemplateColumns = `repeat(${boardSize}, 1fr)`;
+            gameBoard.style.gridTemplateRows = `repeat(${boardSize}, 1fr)`;
+
+            // Mezclar toda la base de datos antes de seleccionar para que cada partida tenga palabras distintas
+            const shuffledDatabase = [...wordPairs].sort(() => Math.random() - 0.5);
+            const selectedPairs = shuffledDatabase.slice(0, totalPairs);
+            
+            let content = [];
+            selectedPairs.forEach((pair, idx) => {
+                content.push({ text: pair.q, pairId: idx });
+                content.push({ text: pair.e, pairId: idx });
+            });
+
+            content.sort(() => Math.random() - 0.5);
+
+            gameBoard.innerHTML = '';
+            cards = [];
+            flippedCards = [];
+            score1 = 0;
+            score2 = 0;
+            matchedPairs = 0;
+            score1Span.innerText = score1;
+            score2Span.innerText = score2;
+            currentPlayer = 1;
+
+            // Ajustar el tamaño del tablero y fuente según la cantidad de cartas
+            const boardPixelSize = boardSize <= 8 ? 640 : 760;
+            const cardSize = Math.floor(boardPixelSize / boardSize) - 6;
+            const fontSize = boardSize <= 4 ? '0.95em' : (boardSize <= 6 ? '0.8em' : (boardSize <= 10 ? '0.68em' : '0.58em'));
+
+            content.forEach((item) => {
+                const cardElement = document.createElement('div');
+                cardElement.classList.add('card');
+                cardElement.style.width = `${cardSize}px`;
+                cardElement.style.height = `${cardSize}px`;
+                cardElement.dataset.pairId = item.pairId;
+
+                const frontFace = document.createElement('div');
+                frontFace.classList.add('front');
+                frontFace.style.fontSize = fontSize;
+                frontFace.innerText = item.text;
+
+                const backFace = document.createElement('div');
+                backFace.classList.add('back');
+                backFace.innerText = '?';
+
+                cardElement.appendChild(frontFace);
+                cardElement.appendChild(backFace);
+                
+                cardElement.addEventListener('click', () => flipCard(cardElement));
+                gameBoard.appendChild(cardElement);
+                cards.push(cardElement);
+            });
+            updateTurnInfo();
+        }
+
+        function flipCard(card) {
+            if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) {
+                return;
+            }
+
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                lockBoard = true;
+                checkForMatch();
+            }
+        }
+
+        function checkForMatch() {
+            const [card1, card2] = flippedCards;
+            const isMatch = card1.dataset.pairId === card2.dataset.pairId;
+
+            if (isMatch) {
+                disableCards();
+                updateScore();
+            } else {
+                setTimeout(() => unflipCards(), 1100);
+            }
+        }
+
+        function disableCards() {
+            flippedCards.forEach(card => {
+                card.classList.add('matched');
+                card.classList.remove('flipped');
+            });
+            matchedPairs++;
+            resetFlippedCards();
+
+            if (matchedPairs === totalPairs) {
+                setTimeout(() => {
+                    let winnerMsg = score1 > score2 ? `¡Ganó ${playerName1}!` : (score2 > score1 ? `¡Ganó ${playerName2}!` : '¡Empate!');
+                    alert(`¡Juego terminado! ${winnerMsg}
+${playerName1}: ${score1} | ${playerName2}: ${score2}`);
+                }, 400);
+            }
+        }
+
+        function unflipCards() {
+            flippedCards.forEach(card => card.classList.remove('flipped'));
+            resetFlippedCards();
+            endTurn();
+        }
+
+        function resetFlippedCards() {
+            flippedCards = [];
+            lockBoard = false;
+        }
+
+        function updateScore() {
+            if (currentPlayer === 1) {
+                score1++;
+                score1Span.innerText = score1;
+            } else {
+                score2++;
+                score2Span.innerText = score2;
+            }
+            resetFlippedCards();
+        }
+
+        function endTurn() {
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            updateTurnInfo();
+        }
+
+        function updateTurnInfo() {
+            const currentPlayerName = currentPlayer === 1 ? playerName1 : playerName2;
+            turnInfo.innerText = `Turno: ${currentPlayerName}`;
+        }
+    </script>
+    <h2>Yachachiq: Bladimir Arias Mejia</h2>
+</body>
+</html>
