@@ -71,7 +71,7 @@
             font-size: 14px;
         }
 
-        textarea, input[type="number"] {
+        textarea, input[type="number"], input[type="password"] {
             padding: 10px;
             border: 2px solid #cbd5e1;
             border-radius: 8px;
@@ -79,7 +79,7 @@
             font-family: inherit;
         }
 
-        textarea:focus, input[type="number"]:focus {
+        textarea:focus, input[type="number"]:focus, input[type="password"]:focus {
             outline: none;
             border-color: var(--primary-light);
         }
@@ -99,6 +99,50 @@
 
         .btn:active {
             transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background-color: #0f766e;
+            padding: 9px 14px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .admin-box {
+            margin-top: 16px;
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 10px;
+        }
+
+        .admin-unlock-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .admin-unlock-row input[type="password"] {
+            flex: 1;
+            padding: 8px 10px;
+        }
+
+        .admin-status {
+            font-size: 12px;
+            margin-top: 6px;
+            min-height: 16px;
+            color: #475569;
+        }
+
+        #custom-db-panel {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #cbd5e1;
+        }
+
+        #custom-db-panel.open {
+            display: block;
         }
 
         .teacher-footer {
@@ -202,12 +246,12 @@
         }
 
         .words-target {
-            max-height: 80px;
+            max-height: 90px;
             overflow-y: auto;
             display: flex;
             flex-wrap: wrap;
             gap: 5px;
-            padding: 5px;
+            padding: 6px;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
@@ -217,13 +261,34 @@
         .target-tag {
             font-size: 11px;
             background: #e2e8f0;
-            padding: 3px 6px;
+            padding: 4px 7px;
             border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .target-tag:hover {
+            background: #dbeafe;
+            color: #1e3a8a;
+            transform: translateY(-1px);
         }
 
         .target-tag.found {
             text-decoration: line-through;
-            opacity: 0.5;
+            opacity: 0.55;
+        }
+
+        .translation-preview {
+            margin-top: 6px;
+            padding: 7px 10px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #1e3a8a;
+            min-height: 32px;
+            display: flex;
+            align-items: center;
         }
 
         .report-table {
@@ -270,6 +335,25 @@
 
         <button class="btn" onclick="startGame()">¡Iniciar Juego!</button>
 
+        <!-- ACCESO PROTEGIDO PARA BASE DE DATOS PERSONALIZADA -->
+        <div class="admin-box">
+            <div class="admin-unlock-row">
+                <input type="password" id="access-code-input" placeholder="Código de acceso..." autocomplete="off" onkeydown="if(event.key==='Enter') unlockCustomWords()">
+                <button type="button" class="btn btn-secondary" onclick="unlockCustomWords()">Desbloquear</button>
+            </div>
+            <div id="admin-status" class="admin-status"></div>
+
+            <div id="custom-db-panel">
+                <div class="form-group" style="margin-bottom: 8px;">
+                    <label for="custom-words-input">Palabras personalizadas para la sopa de letras (una por fila):</label>
+                    <textarea id="custom-words-input" rows="5" placeholder="WASIMAN = Hacia la casa&#10;QAMMAN = Hacia ti&#10;LLAQTAPI = En el pueblo&#10;WAWAWAN = Con el bebé"></textarea>
+                </div>
+                <div style="font-size: 11px; color: #64748b;">
+                    Puedes escribir solo la palabra en quechua o usar <code>PALABRA = traducción</code>. Se incluirán en la partida actual.
+                </div>
+            </div>
+        </div>
+
         <div class="teacher-footer">
             Yachachiq: M.Sc. Bladimir Arias Mejia
         </div>
@@ -296,8 +380,9 @@
             <div id="grid-container"></div>
         </div>
 
-        <div style="font-size: 11px; font-weight: bold; margin-top: 5px;">Palabras a buscar:</div>
+        <div style="font-size: 11px; font-weight: bold; margin-top: 5px;">Palabras a buscar (pasa el mouse para ver la traducción):</div>
         <div class="words-target" id="target-words-container"></div>
+        <div id="translation-preview" class="translation-preview">Pasa el mouse sobre una palabra para ver su traducción al español.</div>
 
         <div class="teacher-footer">
             Yachachiq: M.Sc. Bladimir Arias Mejia
@@ -336,16 +421,108 @@
     </div>
 
     <script>
+        const ACCESS_CODE = "cuchilla";
+        let customWordsUnlocked = false;
+
+        // Base de datos en quechua con su traducción al español
         const DATABASE_WORDS = [
-            "WASIMAN", "QAMMAN", "JAQAYMAN", "MAYMAN", "YURAQMAN", "KIMSAMAN", "PUNUYMAN", "TUSUQMAN", "YACHASQAMAN", "MIKHUNAMAN",
-            "QUCHAMANTA", "ÑUQAMANTA", "KAYMANTA", "PIMANTA", "YANAMANTA", "ISKAYMANTA", "APAYMANTA", "RUWASQAMANTA", "RUMIMANTA", "QHARAYMANTA",
-            "LLAQTAPI", "QAMPI", "CHAYPI", "MAYPI", "SUMAQPI", "JUKPI", "PUNUYPI", "YACHASQAPI", "SAMANAPI", "TUTAPI",
-            "WAWAWAN", "ÑUQAWAN", "KAYWAN", "PIWAN", "KUSIWAN", "KIMSAWAN", "LLAMAWAN", "WASIWAN", "YACHASQAWAN", "TURAYWAN",
-            "WAWAPAQ", "QAMPAQ", "JAQAYPAQ", "PIPAQ", "ALLINPAQ", "ISKAYPAQ", "YACHAKUYPAQ", "PUKLLANAPAQ", "MIKHUCHIQPAQ", "KAWSAYPAQ",
-            "WASIKAMA", "KAYKAMA", "MAYKAMA", "JATUNKAMA", "CHUNKAKAMA", "JUKKAMA", "TUKUYKAMA", "RUWASQAKAMA", "RUMIKAMA", "TINKUNAKAMA",
-            "PARARAYKU", "QAMRAYKU", "KAYRAYKU", "IMAYRAYKU", "QILLARAYKU", "JUKRAYKU", "MARIARAYKU", "NISQARAYKU", "MUNAKUYNIYRAYKU", "ÑUQAQRAYKU",
-            "JOSEJINA", "QAMJINA", "KAYJINA", "IMAYJINA", "QILLUJINA", "CHUNKAJINA", "PUNUYJINA", "RUWASQAJINA", "YACHACHIQJINA", "INTIJINA",
-            "PUNKUNTA", "WASINTA", "UMANTA", "MAYUNTA", "CHAKINTA", "PUKANTA", "KIMSANTA", "SIMINTA", "URQUNTA", "KIRUNTA"
+            { q: "WASIMAN", es: "Hacia la casa" },
+            { q: "QAMMAN", es: "Hacia ti" },
+            { q: "JAQAYMAN", es: "Hacia allá" },
+            { q: "MAYMAN", es: "¿Hacia dónde?" },
+            { q: "YURAQMAN", es: "Hacia lo blanco" },
+            { q: "KIMSAMAN", es: "Hacia tres" },
+            { q: "MISIMAN", es: "Hacia el gato" },
+            { q: "WAWAMAN", es: "Hacia el bebé / hijo" },
+            { q: "PUNKUMAN", es: "Hacia la puerta" },
+            { q: "PUÑUNAMAN", es: "Hacia la cama" },
+
+            { q: "PUNATAMANTA", es: "Desde Punata" },
+            { q: "ÑUQAMANTA", es: "De mí / acerca de mí" },
+            { q: "KAYMANTA", es: "De aquí / desde esto" },
+            { q: "CLIZAMANTA", es: "Desde Cliza" },
+            { q: "YANAMANTA", es: "De lo negro" },
+            { q: "ISKAYMANTA", es: "De dos" },
+            { q: "YAWARMANTA", es: "De sangre" },
+            { q: "PUKAMANTA", es: "De lo rojo" },
+            { q: "RUMIMANTA", es: "De piedra" },
+            { q: "BOLIVIAMANTA", es: "De Bolivia" },
+
+            { q: "LLAQTAPI", es: "En el pueblo / ciudad" },
+            { q: "QAMPI", es: "En ti" },
+            { q: "CHAYPI", es: "Ahí / en eso" },
+            { q: "MAYPI", es: "¿Dónde? / ¿En dónde?" },
+            { q: "PUNATAPI", es: "En Punata" },
+            { q: "JUKPI", es: "En uno" },
+            { q: "PATANPI", es: "Encima de / arriba de" },
+            { q: "URANPI", es: "Debajo de" },
+            { q: "PUÑUNAPI", es: "En la cama" },
+            { q: "TUTAPI", es: "En la noche" },
+
+            { q: "WAWAWAN", es: "Con el bebé / hijo" },
+            { q: "ÑUQAWAN", es: "Conmigo" },
+            { q: "KAYWAN", es: "Con esto" },
+            { q: "PAYWAN", es: "Con él / con ella" },
+            { q: "YAWARWAN", es: "Con sangre" },
+            { q: "KIMSAWAN", es: "Con tres" },
+            { q: "LLAMAWAN", es: "Con la llama" },
+            { q: "WASIWAN", es: "Con la casa" },
+            { q: "TATAYWAN", es: "Con mi papá" },
+            { q: "MAMAYWAN", es: "Con mi mamá" },
+
+            { q: "WAWAPAQ", es: "Para el bebé / hijo" },
+            { q: "QAMPAQ", es: "Para ti" },
+            { q: "JAQAYPAQ", es: "Para aquello" },
+            { q: "MISIPAQ", es: "Para el gato" },
+            { q: "MAKIPAQ", es: "Para la mano" },
+            { q: "ISKAYPAQ", es: "Para dos" },
+            { q: "ALLQUPAQ", es: "Para el perro" },
+            { q: "ALLINLLANAPAQ", es: "Para estar bien nomás" },
+            { q: "JAMIPIQPAQ", es: "Para el médico / sanador" },
+            { q: "UMAPAQ", es: "Para la cabeza" },
+
+            { q: "WASIKAMA", es: "Hasta la casa" },
+            { q: "KAYKAMA", es: "Hasta aquí / hasta ahora" },
+            { q: "CHAKIKAMA", es: "Hasta el pie" },
+            { q: "PUNATAKAMA", es: "Hasta Punata" },
+            { q: "CLIZAKAMA", es: "Hasta Cliza" },
+            { q: "JUKKAMA", es: "Hasta uno" },
+            { q: "MAYUKAMA", es: "Hasta el río" },
+            { q: "WARMIKAMA", es: "Hasta la mujer / esposa" },
+            { q: "QHARIKAMA", es: "Hasta el varón / esposo" },
+            { q: "TINKUNAKAMA", es: "Hasta el encuentro / hasta vernos" },
+
+            { q: "WAWARAYKU", es: "Por el bebé / hijo" },
+            { q: "QAMRAYKU", es: "Por ti" },
+            { q: "TATAYRAYKU", es: "Por mi papá" },
+            { q: "MAMAYRAYKU", es: "Por mi mamá" },
+            { q: "CHAKIRAYKU", es: "Por el pie" },
+            { q: "MAKIRAYKU", es: "Por la mano" },
+            { q: "MARIARAYKU", es: "Por María" },
+            { q: "WASARAYKU", es: "Por la espalda" },
+            { q: "PAYRAYKU", es: "Por él / por ella" },
+            { q: "PUNATARAYKU", es: "Por Punata" },
+
+            { q: "JOSEJINA", es: "Como José" },
+            { q: "QAMJINA", es: "Como tú" },
+            { q: "PAYJINA", es: "Como él / como ella" },
+            { q: "TATAYJINA", es: "Como mi papá" },
+            { q: "MAMAYJINA", es: "Como mi mamá" },
+            { q: "UMAJINA", es: "Como la cabeza" },
+            { q: "WARMIJINA", es: "Como mujer" },
+            { q: "YACHACHIQJINA", es: "Como maestro / profesor" },
+            { q: "INTIJINA", es: "Como el sol" },
+
+            { q: "PUNKUNTA", es: "La puerta (objeto directo)" },
+            { q: "WASINTA", es: "Su casa (objeto directo)" },
+            { q: "UMANTA", es: "Su cabeza (objeto directo)" },
+            { q: "MAYUNTA", es: "El río (objeto directo)" },
+            { q: "CHAKINTA", es: "Su pie (objeto directo)" },
+            { q: "MAMANTA", es: "A su mamá (objeto directo)" },
+            { q: "TATANTA", es: "A su papá (objeto directo)" },
+            { q: "SIMINTA", es: "Su boca / su palabra (objeto directo)" },
+            { q: "MAKINTA", es: "Su mano (objeto directo)" },
+            { q: "KIRUNTA", es: "Su diente (objeto directo)" }
         ];
 
         const WORD_COLORS = [
@@ -353,6 +530,7 @@
             "#3b82f6", "#6366f1", "#8b5cf6", "#ec4899", "#14b8a6"
         ];
 
+        let translationMap = {};
         let players = [];
         let currentPlayerIndex = 0;
         let selectedWords = [];
@@ -368,6 +546,51 @@
         let isSelecting = false;
         let selectedCells = [];
         let cellElements = [];
+
+        function unlockCustomWords() {
+            const codeInput = document.getElementById('access-code-input');
+            const statusEl = document.getElementById('admin-status');
+            const panelEl = document.getElementById('custom-db-panel');
+
+            if (codeInput.value === ACCESS_CODE) {
+                customWordsUnlocked = true;
+                panelEl.classList.add('open');
+                statusEl.style.color = '#15803d';
+                statusEl.innerText = 'Acceso concedido. Ingresa las palabras que desees incluir.';
+                codeInput.value = '';
+                document.getElementById('custom-words-input').focus();
+            } else {
+                statusEl.style.color = '#dc2626';
+                statusEl.innerText = 'Código incorrecto.';
+            }
+        }
+
+        function parseCustomEntries() {
+            if (!customWordsUnlocked) return [];
+            const raw = document.getElementById('custom-words-input').value || '';
+            const entries = [];
+
+            raw.split('\n').forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+
+                let qPart = trimmed;
+                let esPart = "Palabra personalizada";
+
+                const sepMatch = trimmed.match(/^([^=|]+?)\s*(?:=|\|)\s*(.+)$/);
+                if (sepMatch) {
+                    qPart = sepMatch[1].trim();
+                    esPart = sepMatch[2].trim();
+                }
+
+                const cleanQ = qPart.replace(/\s+/g, '').toUpperCase();
+                if (cleanQ.length > 0) {
+                    entries.push({ q: cleanQ, es: esPart });
+                }
+            });
+
+            return entries;
+        }
 
         function startGame() {
             const playersText = document.getElementById('players-input').value.trim();
@@ -391,8 +614,26 @@
                 playerStats[p] = { success: 0, errors: 0 };
             });
 
-            const shuffled = [...DATABASE_WORDS].sort(() => 0.5 - Math.random());
-            selectedWords = shuffled.slice(0, wordCount);
+            translationMap = {};
+            DATABASE_WORDS.forEach(item => {
+                translationMap[item.q.toUpperCase()] = item.es;
+            });
+
+            const customEntries = parseCustomEntries();
+            customEntries.forEach(item => {
+                translationMap[item.q] = item.es;
+            });
+
+            const customList = [...new Set(customEntries.map(item => item.q))];
+            const remainingPool = DATABASE_WORDS
+                .map(item => item.q.toUpperCase())
+                .filter(w => !customList.includes(w))
+                .sort(() => 0.5 - Math.random());
+
+            const combinedPool = [...customList, ...remainingPool];
+            selectedWords = combinedPool.slice(0, wordCount);
+            foundWords = [];
+            totalErrors = 0;
 
             const maxLen = Math.max(...selectedWords.map(w => w.length));
             gridSize = Math.max(12, maxLen + 2);
@@ -426,7 +667,6 @@
                     attempts++;
                     const dir = directions[Math.floor(Math.random() * directions.length)];
                     
-                    // Ajustar límites de origen según la dirección
                     let minX = dir.x < 0 ? word.length - 1 : 0;
                     let maxX = dir.x > 0 ? gridSize - word.length : (dir.x < 0 ? gridSize - 1 : gridSize - 1);
                     let maxY = dir.y > 0 ? gridSize - word.length : gridSize - 1;
@@ -499,12 +739,25 @@
             document.addEventListener('pointerup', handlePointerUp);
 
             const targetContainer = document.getElementById('target-words-container');
+            const previewEl = document.getElementById('translation-preview');
             targetContainer.innerHTML = '';
+            previewEl.innerText = 'Pasa el mouse sobre una palabra para ver su traducción al español.';
+
             selectedWords.forEach(w => {
+                const meaning = translationMap[w] || 'Sin traducción registrada';
                 const tag = document.createElement('span');
                 tag.classList.add('target-tag');
                 tag.id = `target-${w}`;
                 tag.innerText = w;
+                tag.title = `${w}: ${meaning}`;
+
+                tag.addEventListener('mouseenter', () => {
+                    previewEl.innerHTML = `<strong>${w}</strong>: ${meaning}`;
+                });
+                tag.addEventListener('mouseleave', () => {
+                    previewEl.innerText = 'Pasa el mouse sobre una palabra para ver su traducción al español.';
+                });
+
                 targetContainer.appendChild(tag);
             });
         }
@@ -530,7 +783,6 @@
                 const deltaR = r2 - r1;
                 const deltaC = c2 - c1;
 
-                // Permitir selecciones rectas: Horizontales, Verticales y Diagonales exactas (|deltaR| === |deltaC|)
                 if (r1 === r2 || c1 === c2 || Math.abs(deltaR) === Math.abs(deltaC)) {
                     selectedCells.forEach(c => c.classList.remove('selecting'));
                     
