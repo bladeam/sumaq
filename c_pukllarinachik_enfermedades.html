@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pukllarinachik - Unquywan (Enfermedades en Quechua)</title>
+    <style>
+        /* Estilos del cuerpo y la página */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            text-align: center;
+            color: #333;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background-color: white;
+            padding: 1.5rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            max-width: 1250px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #4CAF50;
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            font-size: 1.9rem;
+        }
+
+        h2 {
+            font-size: 1.15rem;
+            color: #555;
+            margin-top: 0.8rem;
+            margin-bottom: 0;
+        }
+
+        .subtitle-info {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 1.2rem;
+        }
+
+        /* Contenedor principal de los jugadores y el tablero */
+        .game-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            width: 100%;
+        }
+
+        /* Contenedores de jugadores a los lados */
+        .player-side-group {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            flex-shrink: 0;
+            width: 165px;
+        }
+
+        .player-side {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #fafafa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 8px;
+            transition: all 0.3s ease;
+        }
+
+        .player-side.active-turn {
+            border-color: #4CAF50;
+            background-color: #f1f8e9;
+            box-shadow: 0 0 12px rgba(76, 175, 80, 0.25);
+        }
+
+        .player-label {
+            font-size: 1.25em;
+            font-weight: bold;
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .player-score-badge {
+            font-size: 0.95em;
+            color: #2e7d32;
+            font-weight: bold;
+            background-color: #e8f5e9;
+            padding: 3px 10px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        /* Estilos del dado interactivo */
+        .die-container {
+            min-height: 64px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .die {
+            width: 52px;
+            height: 52px;
+            background-color: #f44336;
+            border: 2px solid #333;
+            border-radius: 10px;
+            color: white;
+            display: flex;
+            flex-wrap: wrap;
+            padding: 6px;
+            justify-content: space-around;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease-in-out, background-color 0.2s;
+            box-sizing: border-box;
+        }
+
+        .die:hover {
+            transform: scale(1.12);
+            background-color: #e53935;
+        }
+
+        .die .dot {
+            width: 9px;
+            height: 9px;
+            background-color: white;
+            border-radius: 50%;
+        }
+
+        .dot-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+        
+        /* Estilos del tablero de juego de circuito */
+        .board-wrapper {
+            flex-grow: 1;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(56px, 78px));
+            grid-gap: 5px;
+            border: 3px solid #333;
+            background-color: red;
+            padding: 6px;
+            border-radius: 6px;
+        }
+        
+        .board-cell {
+            aspect-ratio: 1 / 1;
+            min-height: 56px;
+            position: relative;
+            border: 1px solid #777;
+            background-color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            user-select: none;
+        }
+        
+        .board-cell span.number {
+            position: absolute;
+            top: 3px;
+            left: 5px;
+            font-size: 0.85em;
+            color: #777;
+        }
+
+        .board-cell.special { background-color: #d0ea43; }
+        .board-cell.trap { background-color: red; color: white; }
+        .board-cell.trap span.number { color: #ffebee; }
+        .board-cell.start { background-color: yellow; font-size: 0.95rem; }
+        .board-cell.end { background-color: yellow; font-size: 1rem; }
+
+        .board-cell .player {
+            position: absolute;
+            font-size: 1.7em;
+            transition: transform 0.3s ease-in-out;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+            z-index: 5;
+        }
+        
+        /* Estilos de los controles y mensajes */
+        .legend-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-box {
+            width: 16px;
+            height: 16px;
+            border: 1px solid #555;
+            border-radius: 3px;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 0.8rem;
+        }
+        
+        .controls button {
+            padding: 12px 24px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            background-color: #2196F3;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 0.5rem;
+        }
+
+        .controls button:hover {
+            background-color: #1976D2;
+        }
+        
+        #status-message {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            min-height: 28px;
+            margin: 14px 0 6px 0;
+        }
+        
+        /* Modal para las preguntas y el resumen final */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 540px;
+            width: 100%;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            box-sizing: border-box;
+        }
+
+        .modal-content h3 {
+            font-size: 1.5rem;
+            color: #4a90e2;
+            margin-top: 0;
+            margin-bottom: 0.8rem;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background-color: #e3f2fd;
+            color: #1565c0;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+        }
+
+        .modal-content p {
+            font-size: 1.2rem;
+            margin: 0.8rem 0 1.2rem 0;
+            line-height: 1.4;
+            color: #222;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 12px 15px;
+            font-size: 1.08rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background-color: #f9f9f9;
+            cursor: pointer;
+            transition: background-color 0.25s, transform 0.1s;
+            color: #333;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #e0e0e0;
+        }
+
+        .option-btn.correct {
+            background-color: #c8e6c9;
+            border-color: #4caf50;
+            font-weight: bold;
+            color: #1b5e20;
+        }
+
+        .option-btn.wrong {
+            background-color: #ffcdd2;
+            border-color: #f44336;
+            color: #b71c1c;
+        }
+
+        /* Estilos para el modal de inicio (ingreso de nombres) */
+        #start-modal {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #start-modal label {
+            font-weight: bold;
+            color: #444;
+        }
+
+        #start-modal input, #start-modal select {
+            padding: 10px;
+            font-size: 1em;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        #start-modal button {
+            padding: 12px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background-color 0.3s;
+        }
+
+        #start-modal button:hover {
+            background-color: #43a047;
+        }
+
+        .player-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .final-scores-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+            text-align: left;
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 12px 18px;
+        }
+
+        .final-scores-list li {
+            padding: 6px 0;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .final-scores-list li:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 960px) {
+            .game-main {
+                flex-direction: column;
+            }
+            .player-side-group {
+                flex-direction: row;
+                width: 100%;
+                justify-content: center;
+            }
+            .player-side {
+                flex: 1;
+                max-width: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Pukllarinachik - Unquywan (Enfermedades)</h1>
+        <div class="subtitle-info">Juego interactivo de oraciones con "unquywan" en Quechua (Ñuqa, Qam y Pay)</div>
+
+        <div class="game-main">
+            <!-- Panel Izquierdo: Jugadores 1 y 2 -->
+            <div class="player-side-group">
+                <div id="player-column-0" class="player-side">
+                    <div id="player-label-0" class="player-label"></div>
+                    <div id="player-score-0" class="player-score-badge">Puntos: 0</div>
+                    <div id="die-0-container" class="die-container"></div>
+                </div>
+                <div id="player-column-1" class="player-side">
+                    <div id="player-label-1" class="player-label"></div>
+                    <div id="player-score-1" class="player-score-badge">Puntos: 0</div>
+                    <div id="die-1-container" class="die-container"></div>
+                </div>
+            </div>
+
+            <!-- Tablero Central -->
+            <div class="board-wrapper">
+                <div id="game-board"></div>
+            </div>
+            
+            <!-- Panel Derecho: Jugadores 3 y 4 -->
+            <div class="player-side-group">
+                <div id="player-column-2" class="player-side" style="display: none;">
+                    <div id="player-label-2" class="player-label"></div>
+                    <div id="player-score-2" class="player-score-badge">Puntos: 0</div>
+                    <div id="die-2-container" class="die-container"></div>
+                </div>
+                <div id="player-column-3" class="player-side" style="display: none;">
+                    <div id="player-label-3" class="player-label"></div>
+                    <div id="player-score-3" class="player-score-badge">Puntos: 0</div>
+                    <div id="die-3-container" class="die-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend-bar">
+            <div class="legend-item"><span class="legend-box" style="background-color: yellow;"></span> Inicio / Fin</div>
+            <div class="legend-item"><span class="legend-box" style="background-color: #d0ea43;"></span> Pregunta (+1 punto)</div>
+            <div class="legend-item"><span class="legend-box" style="background-color: red;"></span> Trampa (-3 casillas)</div>
+        </div>
+
+        <p id="status-message"></p>
+        
+        <div class="controls">
+            <button id="restart-btn" style="display: none;">Reiniciar Juego</button>
+        </div>
+    </div>
+
+    <!-- Modal de Inicio -->
+    <div id="start-game-modal" class="modal" style="display: flex;">
+        <div class="modal-content" id="start-modal">
+            <h3>¡Bienvenidos a Pukllarinachik!</h3>
+            <p style="margin: 0; font-size: 1rem; color: #555;">Práctica de oraciones con "unquywan" en Quechua.<br>Selecciona el número de jugadores y sus nombres.</p>
+            <label for="num-players">Número de jugadores:</label>
+            <select id="num-players">
+                <option value="2">2 Jugadores</option>
+                <option value="3">3 Jugadores</option>
+                <option value="4">4 Jugadores</option>
+            </select>
+            <div id="player-inputs" class="player-inputs">
+                <input type="text" id="player-name-0" placeholder="Nombre del Jugador 1" value="Jugador 1">
+                <input type="text" id="player-name-1" placeholder="Nombre del Jugador 2" value="Jugador 2">
+            </div>
+            <button id="start-game-btn">Empezar</button>
+        </div>
+    </div>
+
+    <!-- Modal de Preguntas y Resumen Final -->
+    <div id="main-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title"></h3>
+            <div id="modal-category" class="category-badge" style="display: none;"></div>
+            <p id="modal-text"></p>
+            <div id="options-container" class="options-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const boardSize = 81; // Casillas del 0 al 80
+        let players = [];
+        let currentPlayerIndex = 0;
+        let isQuestionActive = false;
+        let startTime;
+        let isMoving = false;
+        let questionPool = [];
+
+        const boardEl = document.getElementById('game-board');
+        const statusEl = document.getElementById('status-message');
+        const restartBtn = document.getElementById('restart-btn');
+        const mainModal = document.getElementById('main-modal');
+        const modalTitleEl = document.getElementById('modal-title');
+        const modalCategoryEl = document.getElementById('modal-category');
+        const modalTextEl = document.getElementById('modal-text');
+        const optionsContainer = document.getElementById('options-container');
+        const startGameModal = document.getElementById('start-game-modal');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const numPlayersSelect = document.getElementById('num-players');
+        const playerInputsContainer = document.getElementById('player-inputs');
+        
+        const playerColumns = [
+            document.getElementById('player-column-0'),
+            document.getElementById('player-column-1'),
+            document.getElementById('player-column-2'),
+            document.getElementById('player-column-3')
+        ];
+        const playerLabels = [
+            document.getElementById('player-label-0'),
+            document.getElementById('player-label-1'),
+            document.getElementById('player-label-2'),
+            document.getElementById('player-label-3')
+        ];
+        const playerScores = [
+            document.getElementById('player-score-0'),
+            document.getElementById('player-score-1'),
+            document.getElementById('player-score-2'),
+            document.getElementById('player-score-3')
+        ];
+        const dieContainers = [
+            document.getElementById('die-0-container'),
+            document.getElementById('die-1-container'),
+            document.getElementById('die-2-container'),
+            document.getElementById('die-3-container')
+        ];
+
+        // Base de datos completa de oraciones únicas extraídas de bd_enfermedades.txt
+        const baseQuestions = [
+            // 1. Primera persona: Ñuqa ... unquywan kani (24 oraciones únicas)
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa la oración "Ñuqa rumi unquywan kani"?',
+                options: ['Yo estoy con cálculos', 'Yo estoy con fiebre', 'Yo estoy con tos', 'Yo estoy con diarrea'],
+                correct: 'Yo estoy con cálculos'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa k’aja unquywan kani"?',
+                options: ['Yo estoy con fiebre', 'Yo estoy con susto', 'Yo estoy con mal de aire', 'Yo estoy con chagas'],
+                correct: 'Yo estoy con fiebre'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa jap’iqa unquywan kani"?',
+                options: ['Yo estoy con la enfermedad del susto', 'Yo estoy con cálculos', 'Yo estoy con sarampión', 'Yo estoy con tuberculosis'],
+                correct: 'Yo estoy con la enfermedad del susto'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa jap\'iqa unquywan kani"?',
+                options: ['Yo estoy con susto', 'Yo estoy con fiebre', 'Yo estoy con aire', 'Yo estoy con rabia'],
+                correct: 'Yo estoy con susto'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa wayra unquywan kani"?',
+                options: ['Yo estoy con mal de aire', 'Yo estoy con cálculos', 'Yo estoy con tos', 'Yo estoy con dengue'],
+                correct: 'Yo estoy con mal de aire'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa wayra unquywan kani" en su segunda forma registrada?',
+                options: ['Yo estoy con aire', 'Yo estoy con fiebre', 'Yo estoy con diarrea', 'Yo estoy con chagas'],
+                correct: 'Yo estoy con aire'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa wañuy unquywan kani"?',
+                options: ['Yo estoy con una enfermedad incurable', 'Yo estoy con fiebre', 'Yo estoy con susto', 'Yo estoy con tos'],
+                correct: 'Yo estoy con una enfermedad incurable'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa chagas unquywan kani"?',
+                options: ['Yo estoy con chagas', 'Yo estoy con dengue', 'Yo estoy con rabia', 'Yo estoy con sarampión'],
+                correct: 'Yo estoy con chagas'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa ch’uju unquywan kani"?',
+                options: ['Yo estoy con tos', 'Yo estoy con fiebre', 'Yo estoy con cálculos', 'Yo estoy con diarrea'],
+                correct: 'Yo estoy con tos'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa jatun muru unquywan kani"?',
+                options: ['Yo estoy con sarampión', 'Yo estoy con viruela del mono', 'Yo estoy con chikungunya', 'Yo estoy con tuberculosis'],
+                correct: 'Yo estoy con sarampión'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa q’icha unquywan kani"?',
+                options: ['Yo estoy con diarrea', 'Yo estoy con tos', 'Yo estoy con fiebre', 'Yo estoy con cálculos'],
+                correct: 'Yo estoy con diarrea'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa ah1n1 unquywan kani"?',
+                options: ['Yo estoy con AH1N1', 'Yo estoy con coronavirus', 'Yo estoy con dengue', 'Yo estoy con fiebre amarilla'],
+                correct: 'Yo estoy con AH1N1'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa coronavirus unquywan kani"?',
+                options: ['Yo estoy con coronavirus', 'Yo estoy con AH1N1', 'Yo estoy con chikungunya', 'Yo estoy con rabia'],
+                correct: 'Yo estoy con coronavirus'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa tuberculosis unquywan kani"?',
+                options: ['Yo estoy con tuberculosis', 'Yo estoy con chagas', 'Yo estoy con dengue', 'Yo estoy con sarampión'],
+                correct: 'Yo estoy con tuberculosis'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa dengue unquywan kani"?',
+                options: ['Yo estoy con dengue', 'Yo estoy con fiebre amarilla', 'Yo estoy con chikungunya', 'Yo estoy con rabia'],
+                correct: 'Yo estoy con dengue'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa fiebre amarilla unquywan kani"?',
+                options: ['Yo estoy con fiebre amarilla', 'Yo estoy con dengue', 'Yo estoy con fiebre', 'Yo estoy con coronavirus'],
+                correct: 'Yo estoy con fiebre amarilla'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa rabia unquywan kani"?',
+                options: ['Yo estoy con rabia', 'Yo estoy con VIH-SIDA', 'Yo estoy con chagas', 'Yo estoy con tos'],
+                correct: 'Yo estoy con rabia'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa VIH-sida unquywan kani"?',
+                options: ['Yo estoy con VIH-SIDA', 'Yo estoy con tuberculosis', 'Yo estoy con rabia', 'Yo estoy con AH1N1'],
+                correct: 'Yo estoy con VIH-SIDA'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa chikungunya unquywan kani"?',
+                options: ['Yo estoy con chikungunya', 'Yo estoy con viruela del mono', 'Yo estoy con dengue', 'Yo estoy con sarampión'],
+                correct: 'Yo estoy con chikungunya'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa viruela de mono unquywan kani"?',
+                options: ['Yo estoy con viruela del mono', 'Yo estoy con sarampión', 'Yo estoy con chikungunya', 'Yo estoy con fiebre amarilla'],
+                correct: 'Yo estoy con viruela del mono'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa sarampión unquywan kani"?',
+                options: ['Yo estoy con la enfermedad de sarampión', 'Yo estoy con tuberculosis', 'Yo estoy con dengue', 'Yo estoy con rabia'],
+                correct: 'Yo estoy con la enfermedad de sarampión'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa unquywan kani"?',
+                options: ['Yo estoy con enfermedad/enfermo', 'Yo estoy con cálculos', 'Yo estoy con dolor de cabeza', 'Yo estoy con tos'],
+                correct: 'Yo estoy con enfermedad/enfermo'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa nanaq wiksa unquywan kani"?',
+                options: ['Yo estoy con dolor de estómago', 'Yo estoy con dolor de cabeza', 'Yo estoy con diarrea', 'Yo estoy con fiebre'],
+                correct: 'Yo estoy con dolor de estómago'
+            },
+            {
+                category: 'Ñuqa (... unquywan kani)',
+                question: '¿Qué significa "Ñuqa nanaq uma unquywan kani"?',
+                options: ['Yo estoy con dolor de cabeza', 'Yo estoy con dolor de estómago', 'Yo estoy con susto', 'Yo estoy con mal de aire'],
+                correct: 'Yo estoy con dolor de cabeza'
+            },
+
+            // 2. Segunda persona: Qam ... unquywan kanki (23 oraciones únicas)
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam rumi unquywan kanki"?',
+                options: ['Tú estás con cálculos', 'Tú estás con fiebre', 'Tú estás con tos', 'Tú estás con diarrea'],
+                correct: 'Tú estás con cálculos'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam k’aja unquywan kanki"?',
+                options: ['Tú estás con fiebre', 'Tú estás con susto', 'Tú estás con mal de aire', 'Tú estás con chagas'],
+                correct: 'Tú estás con fiebre'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam jap’iqa unquywan kanki"?',
+                options: ['Tú estás con susto', 'Tú estás con cálculos', 'Tú estás con sarampión', 'Tú estás con rabia'],
+                correct: 'Tú estás con susto'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam wayra unquywan kanki"?',
+                options: ['Tú estás con mal de aire', 'Tú estás con fiebre', 'Tú estás con tos', 'Tú estás con dengue'],
+                correct: 'Tú estás con mal de aire'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam wayra unquywan kanki" en su segunda forma registrada?',
+                options: ['Tú estás con aire', 'Tú estás con diarrea', 'Tú estás con cálculos', 'Tú estás con chagas'],
+                correct: 'Tú estás con aire'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam wañuy unquywan kanki"?',
+                options: ['Tú estás con enfermedad incurable', 'Tú estás con fiebre', 'Tú estás con susto', 'Tú estás con tos'],
+                correct: 'Tú estás con enfermedad incurable'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam chagas unquywan kanki"?',
+                options: ['Tú estás con chagas', 'Tú estás con dengue', 'Tú estás con rabia', 'Tú estás con sarampión'],
+                correct: 'Tú estás con chagas'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam ch’uju unquywan kanki"?',
+                options: ['Tú estás con tos', 'Tú estás con fiebre', 'Tú estás con cálculos', 'Tú estás con diarrea'],
+                correct: 'Tú estás con tos'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam jatun muru unquywan kanki"?',
+                options: ['Tú estás con sarampión', 'Tú estás con viruela del mono', 'Tú estás con chikungunya', 'Tú estás con tuberculosis'],
+                correct: 'Tú estás con sarampión'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam q’icha unquywan kanki"?',
+                options: ['Tú estás con diarrea', 'Tú estás con tos', 'Tú estás con fiebre', 'Tú estás con cálculos'],
+                correct: 'Tú estás con diarrea'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam ah1n1 unquywan kanki"?',
+                options: ['Tú estás con AH1N1', 'Tú estás con coronavirus', 'Tú estás con dengue', 'Tú estás con fiebre amarilla'],
+                correct: 'Tú estás con AH1N1'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam coronavirus unquywan kanki"?',
+                options: ['Tú estás con coronavirus', 'Tú estás con AH1N1', 'Tú estás con chikungunya', 'Tú estás con rabia'],
+                correct: 'Tú estás con coronavirus'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam tuberculosis unquywan kanki"?',
+                options: ['Tú estás con tuberculosis', 'Tú estás con chagas', 'Tú estás con dengue', 'Tú estás con sarampión'],
+                correct: 'Tú estás con tuberculosis'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam dengue unquywan kanki"?',
+                options: ['Tú estás con dengue', 'Tú estás con fiebre amarilla', 'Tú estás con chikungunya', 'Tú estás con rabia'],
+                correct: 'Tú estás con dengue'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam fiebre amarilla unquywan kanki"?',
+                options: ['Tú estás con fiebre amarilla', 'Tú estás con dengue', 'Tú estás con fiebre', 'Tú estás con coronavirus'],
+                correct: 'Tú estás con fiebre amarilla'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam rabia unquywan kanki"?',
+                options: ['Tú estás con rabia', 'Tú estás con VIH-SIDA', 'Tú estás con chagas', 'Tú estás con tos'],
+                correct: 'Tú estás con rabia'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam VIH-sida unquywan kanki"?',
+                options: ['Tú estás con VIH-SIDA', 'Tú estás con tuberculosis', 'Tú estás con rabia', 'Tú estás con AH1N1'],
+                correct: 'Tú estás con VIH-SIDA'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam chikungunya unquywan kanki"?',
+                options: ['Tú estás con chikungunya', 'Tú estás con viruela del mono', 'Tú estás con dengue', 'Tú estás con sarampión'],
+                correct: 'Tú estás con chikungunya'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam viruela de mono unquywan kanki"?',
+                options: ['Tú estás con viruela del mono', 'Tú estás con sarampión', 'Tú estás con chikungunya', 'Tú estás con fiebre amarilla'],
+                correct: 'Tú estás con viruela del mono'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam sarampión unquywan kanki"?',
+                options: ['Tú estás con sarampión', 'Tú estás con tuberculosis', 'Tú estás con dengue', 'Tú estás con rabia'],
+                correct: 'Tú estás con sarampión'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam unquywan kanki"?',
+                options: ['Tú estás con enfermedad', 'Tú estás con cálculos', 'Tú estás con dolor de cabeza', 'Tú estás con tos'],
+                correct: 'Tú estás con enfermedad'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam nanaq wiksa unquywan kanki"?',
+                options: ['Tú estás con dolor de estómago', 'Tú estás con dolor de cabeza', 'Tú estás con diarrea', 'Tú estás con fiebre'],
+                correct: 'Tú estás con dolor de estómago'
+            },
+            {
+                category: 'Qam (... unquywan kanki)',
+                question: '¿Qué significa "Qam nanaq uma unquywan kanki"?',
+                options: ['Tú estás con dolor de cabeza', 'Tú estás con dolor de estómago', 'Tú estás con susto', 'Tú estás con mal de aire'],
+                correct: 'Tú estás con dolor de cabeza'
+            },
+
+            // 3. Tercera persona: Pay ... unquywan kachkan (23 oraciones únicas)
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay rumi unquywan kachkan"?',
+                options: ['Él está con cálculos', 'Ella está con fiebre', 'Él está con tos', 'Ella está con diarrea'],
+                correct: 'Él está con cálculos'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay k’aja unquywan kachkan"?',
+                options: ['Ella está con fiebre', 'Él está con susto', 'Ella está con aire', 'Él está con chagas'],
+                correct: 'Ella está con fiebre'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay jap’iqa unquywan kachkan"?',
+                options: ['Él está con susto', 'Ella está con fiebre', 'Él está con sarampión', 'Ella está con rabia'],
+                correct: 'Él está con susto'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay wayra unquywan kachkan"?',
+                options: ['Ella está con aire', 'Él está con cálculos', 'Ella está con tos', 'Él está con dengue'],
+                correct: 'Ella está con aire'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay wañuy unquywan kachkan"?',
+                options: ['Él está con enfermedad incurable', 'Ella está con fiebre', 'Él está con susto', 'Ella está con tos'],
+                correct: 'Él está con enfermedad incurable'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay chagas unquywan kachkan"?',
+                options: ['Ella está con chagas', 'Él está con dengue', 'Ella está con rabia', 'Él está con sarampión'],
+                correct: 'Ella está con chagas'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay ch’uju unquywan kachkan"?',
+                options: ['Él está con tos', 'Ella está con fiebre', 'Él está con cálculos', 'Ella está con diarrea'],
+                correct: 'Él está con tos'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay jatun muru unquywan kachkan"?',
+                options: ['Ella está con sarampión', 'Él está con viruela del mono', 'Ella está con chikungunya', 'Él está con tuberculosis'],
+                correct: 'Ella está con sarampión'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay q’icha unquywan kachkan"?',
+                options: ['Él está con diarrea', 'Ella está con tos', 'Él está con fiebre', 'Ella está con cálculos'],
+                correct: 'Él está con diarrea'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay ah1n1 unquywan kachkan"?',
+                options: ['Ella está con AH1N1', 'Él está con coronavirus', 'Ella está con dengue', 'Él está con fiebre amarilla'],
+                correct: 'Ella está con AH1N1'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay coronavirus unquywan kachkan"?',
+                options: ['Él está con coronavirus', 'Ella está con AH1N1', 'Él está con chikungunya', 'Ella está con rabia'],
+                correct: 'Él está con coronavirus'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay tuberculosis unquywan kachkan"?',
+                options: ['Ella está con tuberculosis', 'Él está con chagas', 'Ella está con dengue', 'Él está con sarampión'],
+                correct: 'Ella está con tuberculosis'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay dengue unquywan kachkan"?',
+                options: ['Él está con dengue', 'Ella está con fiebre amarilla', 'Él está con chikungunya', 'Ella está con rabia'],
+                correct: 'Él está con dengue'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay fiebre amarilla unquywan kachkan"?',
+                options: ['Ella está con fiebre amarilla', 'Él está con dengue', 'Ella está con fiebre', 'Él está con coronavirus'],
+                correct: 'Ella está con fiebre amarilla'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay rabia unquywan kachkan"?',
+                options: ['Él está con rabia', 'Ella está con VIH-SIDA', 'Él está con chagas', 'Ella está con tos'],
+                correct: 'Él está con rabia'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay VIH-sida unquywan kachkan"?',
+                options: ['Ella está con VIH-SIDA', 'Él está con tuberculosis', 'Ella está con rabia', 'Él está con AH1N1'],
+                correct: 'Ella está con VIH-SIDA'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay chikungunya unquywan kachkan"?',
+                options: ['Él está con chikungunya', 'Ella está con viruela del mono', 'Él está con dengue', 'Ella está con sarampión'],
+                correct: 'Él está con chikungunya'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay viruela de mono unquywan kachkan"?',
+                options: ['Ella está con viruela del mono', 'Él está con sarampión', 'Ella está con chikungunya', 'Él está con fiebre amarilla'],
+                correct: 'Ella está con viruela del mono'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay sarampión unquywan kachkan"?',
+                options: ['Él está con sarampión', 'Ella está con tuberculosis', 'Él está con dengue', 'Ella está con rabia'],
+                correct: 'Él está con sarampión'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay unquywan kachkan"?',
+                options: ['Él está enfermo', 'Ella está con cálculos', 'Él está con dolor de cabeza', 'Ella está con tos'],
+                correct: 'Él está enfermo'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay nanaq wiksa unquywan kachkan"?',
+                options: ['Ella está con dolor de estómago', 'Él está con dolor de cabeza', 'Ella está con diarrea', 'Él está con fiebre'],
+                correct: 'Ella está con dolor de estómago'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay nanaq uma unquywan kachkan"?',
+                options: ['Él está con dolor de cabeza', 'Ella está con dolor de estómago', 'Él está con susto', 'Ella está con aire'],
+                correct: 'Él está con dolor de cabeza'
+            },
+            {
+                category: 'Pay (... unquywan kachkan)',
+                question: '¿Qué significa "Pay jap\'iqa unquywan kachkan" en su segunda forma registrada?',
+                options: ['Ella está con susto', 'Él está con cálculos', 'Ella está con tos', 'Él está con rabia'],
+                correct: 'Ella está con susto'
+            }
+        ];
+
+        let questionCells = [];
+        let trapCells = [];
+
+        const diceDots = {
+            1: '<div class="dot" style="margin: auto;"></div>',
+            2: '<div class="dot-row"><div class="dot"></div></div><div class="dot-row" style="justify-content:flex-end;"><div class="dot"></div></div>',
+            3: '<div class="dot-row" style="justify-content:flex-start;"><div class="dot"></div></div><div class="dot-row" style="justify-content:center;"><div class="dot"></div></div><div class="dot-row" style="justify-content:flex-end;"><div class="dot"></div></div>',
+            4: '<div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div>',
+            5: '<div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row" style="justify-content:center;"><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div>',
+            6: '<div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div>',
+        };
+
+        // Función auxiliar para mezclar arrays (Algoritmo Fisher-Yates)
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function getNextQuestion() {
+            if (questionPool.length === 0) {
+                questionPool = shuffleArray(baseQuestions);
+            }
+            return questionPool.pop();
+        }
+
+        numPlayersSelect.addEventListener('change', (event) => {
+            const numPlayers = parseInt(event.target.value, 10);
+            playerInputsContainer.innerHTML = '';
+            for (let i = 0; i < numPlayers; i++) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = `player-name-${i}`;
+                input.placeholder = `Nombre del Jugador ${i + 1}`;
+                input.value = `Jugador ${i + 1}`;
+                playerInputsContainer.appendChild(input);
+            }
+        });
+
+        startGameBtn.addEventListener('click', () => {
+            const numPlayers = parseInt(numPlayersSelect.value, 10);
+            players = [];
+            for (let i = 0; i < numPlayers; i++) {
+                const nameInput = document.getElementById(`player-name-${i}`);
+                const name = nameInput && nameInput.value.trim() ? nameInput.value.trim() : `Jugador ${i + 1}`;
+                players.push({
+                    id: i,
+                    name: name,
+                    emoji: getPlayerEmoji(i),
+                    position: 0,
+                    score: 0,
+                    dieContainer: `die-${i}-container`
+                });
+            }
+            startGameModal.style.display = 'none';
+            initGame();
+        });
+
+        function getPlayerEmoji(id) {
+            const emojis = ['🐘', '🐪', '🐢', '🐇'];
+            return emojis[id % emojis.length];
+        }
+
+        function updateScoreDisplays() {
+            players.forEach((player, index) => {
+                if (playerScores[index]) {
+                    playerScores[index].textContent = `Puntos: ${player.score}`;
+                }
+            });
+        }
+
+        function highlightActivePlayer() {
+            playerColumns.forEach((col, index) => {
+                if (index === currentPlayerIndex) {
+                    col.classList.add('active-turn');
+                } else {
+                    col.classList.remove('active-turn');
+                }
+            });
+        }
+
+        function initGame() {
+            playerColumns.forEach((col, index) => {
+                col.style.display = index < players.length ? 'flex' : 'none';
+            });
+            playerLabels.forEach((label, index) => {
+                if (index < players.length) {
+                    label.textContent = `${players[index].emoji} ${players[index].name}`;
+                }
+            });
+            
+            updateScoreDisplays();
+            currentPlayerIndex = 0;
+            isQuestionActive = false;
+            isMoving = false;
+            questionPool = shuffleArray(baseQuestions);
+            generateRandomSpecialCells();
+            createBoard();
+            showDie();
+            highlightActivePlayer();
+            statusEl.textContent = `Turno de ${players[currentPlayerIndex].name}: Haz clic en tu dado.`;
+            startTime = Date.now();
+        }
+
+        function generateRandomSpecialCells() {
+            const numQuestionCells = 48;
+            const numTrapCells = 8;
+            
+            const availableCells = [];
+            for (let i = 1; i < boardSize - 1; i++) {
+                availableCells.push(i);
+            }
+
+            const shuffled = shuffleArray(availableCells);
+            questionCells = shuffled.slice(0, numQuestionCells);
+            trapCells = shuffled.slice(numQuestionCells, numQuestionCells + numTrapCells);
+        }
+
+        function createBoard() {
+            boardEl.innerHTML = '';
+            for (let i = 0; i < boardSize; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('board-cell');
+                cell.dataset.index = i;
+                
+                const numberSpan = document.createElement('span');
+                numberSpan.classList.add('number');
+                numberSpan.textContent = i;
+
+                if (i === 0) {
+                    cell.classList.add('start');
+                    cell.textContent = 'INICIO';
+                } else if (i === boardSize - 1) {
+                    cell.classList.add('end');
+                    cell.textContent = 'FIN';
+                } else {
+                    cell.appendChild(numberSpan);
+                    if (questionCells.includes(i)) {
+                        cell.classList.add('special');
+                    } else if (trapCells.includes(i)) {
+                        cell.classList.add('trap');
+                    }
+                }
+                
+                boardEl.appendChild(cell);
+            }
+            updatePlayerPosition();
+        }
+        
+        function updatePlayerPosition() {
+            document.querySelectorAll('.player').forEach(p => p.remove());
+            players.forEach(player => {
+                const playerEl = document.createElement('span');
+                playerEl.classList.add('player');
+                playerEl.textContent = player.emoji;
+                playerEl.style.left = `${8 + (player.id * 18)}%`;
+                playerEl.style.bottom = `${4 + (player.id % 2) * 14}px`;
+                const targetCell = boardEl.children[player.position];
+                if (targetCell) {
+                    targetCell.appendChild(playerEl);
+                }
+            });
+        }
+
+        function setupDieEvents() {
+            players.forEach(player => {
+                const dieContainer = document.getElementById(player.dieContainer);
+                if (dieContainer && dieContainer.innerHTML) {
+                    const dieEl = dieContainer.querySelector('.die');
+                    if (dieEl) {
+                        dieEl.onclick = () => {
+                            if (currentPlayerIndex === player.id && !isQuestionActive && !isMoving) {
+                                rollDice(dieEl);
+                            }
+                        };
+                    }
+                }
+            });
+        }
+        
+        function showDie() {
+            dieContainers.forEach(container => container.innerHTML = '');
+
+            const currentPlayer = players[currentPlayerIndex];
+            const dieEl = document.createElement('div');
+            dieEl.classList.add('die');
+            dieEl.title = 'Haz clic para lanzar el dado';
+            dieEl.innerHTML = diceDots[1];
+            document.getElementById(currentPlayer.dieContainer).appendChild(dieEl);
+            setupDieEvents();
+        }
+        
+        function rollDice(dieEl) {
+            isMoving = true;
+            statusEl.textContent = `${players[currentPlayerIndex].name} está lanzando el dado...`;
+            
+            let rollCount = 0;
+            const rollInterval = setInterval(() => {
+                const randomRoll = Math.floor(Math.random() * 6) + 1;
+                dieEl.innerHTML = diceDots[randomRoll];
+                rollCount++;
+                if (rollCount > 10) {
+                    clearInterval(rollInterval);
+                    const finalRoll = Math.floor(Math.random() * 6) + 1;
+                    dieEl.innerHTML = diceDots[finalRoll];
+                    statusEl.textContent = `${players[currentPlayerIndex].name} sacó ${finalRoll}. Avanzando...`;
+                    movePlayer(finalRoll);
+                }
+            }, 90);
+        }
+        
+        function movePlayer(steps) {
+            const currentPlayer = players[currentPlayerIndex];
+            let currentPosition = currentPlayer.position;
+            
+            const stepInterval = setInterval(() => {
+                if (steps === 0 || currentPosition >= boardSize - 1) {
+                    clearInterval(stepInterval);
+                    isMoving = false;
+                    
+                    if (currentPosition >= boardSize - 1) {
+                        currentPlayer.position = boardSize - 1;
+                        updatePlayerPosition();
+                        endGame();
+                        return;
+                    }
+
+                    checkSpecialCell(currentPlayer.position);
+                    return;
+                }
+                
+                currentPosition++;
+                currentPlayer.position = currentPosition;
+                updatePlayerPosition();
+                steps--;
+            }, 260);
+        }
+
+        function checkSpecialCell(position) {
+            const cell = boardEl.children[position];
+            if (cell.classList.contains('special')) {
+                askQuestion();
+            } else if (cell.classList.contains('trap')) {
+                handleTrap();
+            } else {
+                nextTurn();
+            }
+        }
+        
+        function handleTrap() {
+            const currentPlayer = players[currentPlayerIndex];
+            const newPosition = currentPlayer.position - 3;
+            currentPlayer.position = newPosition < 0 ? 0 : newPosition;
+            updatePlayerPosition();
+            statusEl.textContent = `¡Trampa! ${currentPlayer.name} (${currentPlayer.emoji}) retrocede 3 casillas.`;
+            setTimeout(() => {
+                nextTurn();
+            }, 1800);
+        }
+        
+        function askQuestion() {
+            isQuestionActive = true;
+            const randomQuestion = getNextQuestion();
+            
+            modalTitleEl.textContent = `¡Pregunta para ${players[currentPlayerIndex].name}!`;
+            modalCategoryEl.textContent = randomQuestion.category;
+            modalCategoryEl.style.display = 'inline-block';
+            modalTextEl.textContent = randomQuestion.question;
+            optionsContainer.innerHTML = '';
+            
+            // Barajar las 4 opciones aleatoriamente en cada pregunta
+            const shuffledOptions = shuffleArray(randomQuestion.options);
+            
+            shuffledOptions.forEach(option => {
+                const optionBtn = document.createElement('button');
+                optionBtn.classList.add('option-btn');
+                optionBtn.textContent = option;
+                optionBtn.addEventListener('click', () => checkAnswer(option, randomQuestion.correct));
+                optionsContainer.appendChild(optionBtn);
+            });
+            
+            mainModal.style.display = 'flex';
+        }
+        
+        function checkAnswer(selectedOption, correctAnswer) {
+            const options = optionsContainer.children;
+            const isCorrect = selectedOption === correctAnswer;
+            
+            for (let i = 0; i < options.length; i++) {
+                const optionBtn = options[i];
+                optionBtn.disabled = true;
+                if (optionBtn.textContent === correctAnswer) {
+                    optionBtn.classList.add('correct');
+                } else if (optionBtn.textContent === selectedOption) {
+                    optionBtn.classList.add('wrong');
+                }
+            }
+            
+            if (isCorrect) {
+                players[currentPlayerIndex].score += 1;
+                updateScoreDisplays();
+                statusEl.textContent = `¡Correcto! +1 punto para ${players[currentPlayerIndex].name} (Total: ${players[currentPlayerIndex].score}).`;
+            } else {
+                statusEl.textContent = `¡Incorrecto! La respuesta correcta era "${correctAnswer}".`;
+            }
+            
+            setTimeout(() => {
+                mainModal.style.display = 'none';
+                modalCategoryEl.style.display = 'none';
+                isQuestionActive = false;
+                nextTurn();
+            }, 2200);
+        }
+        
+        function nextTurn() {
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+            highlightActivePlayer();
+            statusEl.textContent = `Turno de ${players[currentPlayerIndex].name}: Haz clic en tu dado.`;
+            showDie();
+        }
+
+        function endGame() {
+            const totalTime = ((Date.now() - startTime) / 1000).toFixed(2);
+            const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
+            
+            modalTitleEl.textContent = '¡Juego Terminado!';
+            modalCategoryEl.style.display = 'none';
+            
+            const scoresHtml = sortedPlayers
+                .map(p => `<li><span>${p.emoji} <strong>${p.name}</strong></span><span>${p.score} puntos</span></li>`)
+                .join('');
+
+            modalTextEl.innerHTML = `¡<strong>${players[currentPlayerIndex].name}</strong> (${players[currentPlayerIndex].emoji}) llegó a la meta!<br>`
+                                  + `<span style="font-size: 0.95rem; color: #555;">Tiempo total de juego: <strong>${totalTime}</strong> segundos.</span>`
+                                  + `<ul class="final-scores-list">${scoresHtml}</ul>`;
+            
+            optionsContainer.innerHTML = '';
+            const modalRestartBtn = document.createElement('button');
+            modalRestartBtn.classList.add('option-btn');
+            modalRestartBtn.style.backgroundColor = '#4CAF50';
+            modalRestartBtn.style.color = 'white';
+            modalRestartBtn.style.fontWeight = 'bold';
+            modalRestartBtn.style.border = 'none';
+            modalRestartBtn.textContent = 'Reiniciar Juego';
+            modalRestartBtn.addEventListener('click', restartGame);
+            optionsContainer.appendChild(modalRestartBtn);
+
+            mainModal.style.display = 'flex';
+            restartBtn.style.display = 'block';
+            dieContainers.forEach(container => container.innerHTML = '');
+            statusEl.textContent = `¡${players[currentPlayerIndex].name} ha completado el recorrido!`;
+        }
+
+        function restartGame() {
+            players = [];
+            currentPlayerIndex = 0;
+            isQuestionActive = false;
+            isMoving = false;
+            restartBtn.style.display = 'none';
+            mainModal.style.display = 'none';
+            playerColumns.forEach(col => col.classList.remove('active-turn'));
+            startGameModal.style.display = 'flex';
+        }
+
+        restartBtn.addEventListener('click', restartGame);
+    </script>
+    <h2>Autor: M.Sc. Bladimir Arias Mejia</h2>
+</body>
+</html>

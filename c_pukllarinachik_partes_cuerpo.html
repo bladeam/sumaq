@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pukllarinachik - Kurkup Rikhayninkuna (Partes del Cuerpo)</title>
+    <style>
+        /* Estilos del cuerpo y la página */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            text-align: center;
+            color: #333;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background-color: white;
+            padding: 1.5rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            max-width: 1250px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #4CAF50;
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            font-size: 1.9rem;
+        }
+
+        h2 {
+            font-size: 1.15rem;
+            color: #555;
+            margin-top: 0.8rem;
+            margin-bottom: 0;
+        }
+
+        .subtitle-info {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 1.2rem;
+        }
+
+        /* Contenedor principal de los jugadores y el tablero */
+        .game-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            width: 100%;
+        }
+
+        /* Contenedores de jugadores a los lados */
+        .player-side-group {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            flex-shrink: 0;
+            width: 165px;
+        }
+
+        .player-side {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #fafafa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 8px;
+            transition: all 0.3s ease;
+        }
+
+        .player-side.active-turn {
+            border-color: #4CAF50;
+            background-color: #f1f8e9;
+            box-shadow: 0 0 12px rgba(76, 175, 80, 0.25);
+        }
+
+        .player-label {
+            font-size: 1.25em;
+            font-weight: bold;
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .player-score-badge {
+            font-size: 0.95em;
+            color: #2e7d32;
+            font-weight: bold;
+            background-color: #e8f5e9;
+            padding: 3px 10px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        /* Estilos del dado interactivo */
+        .die-container {
+            min-height: 64px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .die {
+            width: 52px;
+            height: 52px;
+            background-color: #f44336;
+            border: 2px solid #333;
+            border-radius: 10px;
+            color: white;
+            display: flex;
+            flex-wrap: wrap;
+            padding: 6px;
+            justify-content: space-around;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease-in-out, background-color 0.2s;
+            box-sizing: border-box;
+        }
+
+        .die:hover {
+            transform: scale(1.12);
+            background-color: #e53935;
+        }
+
+        .die .dot {
+            width: 9px;
+            height: 9px;
+            background-color: white;
+            border-radius: 50%;
+        }
+
+        .dot-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+        
+        /* Estilos del tablero de juego de circuito */
+        .board-wrapper {
+            flex-grow: 1;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(56px, 78px));
+            grid-gap: 5px;
+            border: 3px solid #333;
+            background-color: red;
+            padding: 6px;
+            border-radius: 6px;
+        }
+        
+        .board-cell {
+            aspect-ratio: 1 / 1;
+            min-height: 56px;
+            position: relative;
+            border: 1px solid #777;
+            background-color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            user-select: none;
+        }
+        
+        .board-cell span.number {
+            position: absolute;
+            top: 3px;
+            left: 5px;
+            font-size: 0.85em;
+            color: #777;
+        }
+
+        .board-cell.special { background-color: #d0ea43; }
+        .board-cell.trap { background-color: red; color: white; }
+        .board-cell.trap span.number { color: #ffebee; }
+        .board-cell.start { background-color: yellow; font-size: 0.95rem; }
+        .board-cell.end { background-color: yellow; font-size: 1rem; }
+
+        .board-cell .player {
+            position: absolute;
+            font-size: 1.7em;
+            transition: transform 0.3s ease-in-out;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+            z-index: 5;
+        }
+        
+        /* Estilos de los controles y mensajes */
+        .legend-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-box {
+            width: 16px;
+            height: 16px;
+            border: 1px solid #555;
+            border-radius: 3px;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 0.8rem;
+        }
+        
+        .controls button {
+            padding: 12px 24px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            background-color: #2196F3;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 0.5rem;
+        }
+
+        .controls button:hover {
+            background-color: #1976D2;
+        }
+        
+        #status-message {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            min-height: 28px;
+            margin: 14px 0 6px 0;
+        }
+        
+        /* Modal para las preguntas y el resumen final */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 540px;
+            width: 100%;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            box-sizing: border-box;
+        }
+
+        .modal-content h3 {
+            font-size: 1.5rem;
+            color: #4a90e2;
+            margin-top: 0;
+            margin-bottom: 0.8rem;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background-color: #e3f2fd;
+            color: #1565c0;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+        }
+
+        .modal-content p {
+            font-size: 1.2rem;
+            margin: 0.8rem 0 1.2rem 0;
+            line-height: 1.4;
+            color: #222;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 12px 15px;
+            font-size: 1.08rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background-color: #f9f9f9;
+            cursor: pointer;
+            transition: background-color 0.25s, transform 0.1s;
+            color: #333;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #e0e0e0;
+        }
+
+        .option-btn.correct {
+            background-color: #c8e6c9;
+            border-color: #4caf50;
+            font-weight: bold;
+            color: #1b5e20;
+        }
+
+        .option-btn.wrong {
+            background-color: #ffcdd2;
+            border-color: #f44336;
+            color: #b71c1c;
+        }
+
+        /* Estilos para el modal de inicio (ingreso de nombres) */
+        #start-modal {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #start-modal label {
+            font-weight: bold;
+            color: #444;
+        }
+
+        #start-modal input, #start-modal select {
+            padding: 10px;
+            font-size: 1em;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        #start-modal button {
+            padding: 12px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background-color 0.3s;
+        }
+
+        #start-modal button:hover {
+            background-color: #43a047;
+        }
+
+        .player-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .final-scores-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+            text-align: left;
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 12px 18px;
+        }
+
+        .final-scores-list li {
+            padding: 6px 0;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .final-scores-list li:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 960px) {
+            .game-main {
+                flex-direction: column;
+            }
+            .player-side-group {
+                flex-direction: row;
+                width: 100%;
+                justify-content: center;
+            }
+            .player-side {
+                flex: 1;
+                max-width: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Pukllarinachik - Partes del Cuerpo</h1>
+        <div class="subtitle-info">Juego interactivo de vocabulario anatómico y partes del cuerpo en Quechua</div>
+
+        <div class="game-main">
+            <!-- Panel Izquierdo: Jugadores 1 y 2 -->
+            <div class="player-side-group">
+                <div id="player-column-0" class="player-side">
+                    <div id="player-label-0" class="player-label"></div>
+                    <div id="player-score-0" class="player-score-badge">Puntos: 0</div>
+                    <div id="die-0-container" class="die-container"></div>
+                </div>
+                <div id="player-column-1" class="player-side">
+                    <div id="player-label-1" class="player-label"></div>
+                    <div id="player-score-1" class="player-score-badge">Puntos: 0</div>
+                    <div id="die-1-container" class="die-container"></div>
+                </div>
+            </div>
+
+            <!-- Tablero Central -->
+            <div class="board-wrapper">
+                <div id="game-board"></div>
+            </div>
+            
+            <!-- Panel Derecho: Jugadores 3 y 4 -->
+            <div class="player-side-group">
+                <div id="player-column-2" class="player-side" style="display: none;">
+                    <div id="player-label-2" class="player-label"></div>
+                    <div id="player-score-2" class="player-score-badge">Puntos: 0</div>
+                    <div id="die-2-container" class="die-container"></div>
+                </div>
+                <div id="player-column-3" class="player-side" style="display: none;">
+                    <div id="player-label-3" class="player-label"></div>
+                    <div id="player-score-3" class="player-score-badge">Puntos: 0</div>
+                    <div id="die-3-container" class="die-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend-bar">
+            <div class="legend-item"><span class="legend-box" style="background-color: yellow;"></span> Inicio / Fin</div>
+            <div class="legend-item"><span class="legend-box" style="background-color: #d0ea43;"></span> Pregunta (+1 punto)</div>
+            <div class="legend-item"><span class="legend-box" style="background-color: red;"></span> Trampa (-3 casillas)</div>
+        </div>
+
+        <p id="status-message"></p>
+        
+        <div class="controls">
+            <button id="restart-btn" style="display: none;">Reiniciar Juego</button>
+        </div>
+    </div>
+
+    <!-- Modal de Inicio -->
+    <div id="start-game-modal" class="modal" style="display: flex;">
+        <div class="modal-content" id="start-modal">
+            <h3>¡Bienvenidos a Pukllarinachik!</h3>
+            <p style="margin: 0; font-size: 1rem; color: #555;">Partes del Cuerpo en Quechua (basado en partes_cuerpo.pdf).<br>Selecciona el número de jugadores y sus nombres.</p>
+            <label for="num-players">Número de jugadores:</label>
+            <select id="num-players">
+                <option value="2">2 Jugadores</option>
+                <option value="3">3 Jugadores</option>
+                <option value="4">4 Jugadores</option>
+            </select>
+            <div id="player-inputs" class="player-inputs">
+                <input type="text" id="player-name-0" placeholder="Nombre del Jugador 1" value="Jugador 1">
+                <input type="text" id="player-name-1" placeholder="Nombre del Jugador 2" value="Jugador 2">
+            </div>
+            <button id="start-game-btn">Empezar</button>
+        </div>
+    </div>
+
+    <!-- Modal de Preguntas y Resumen Final -->
+    <div id="main-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title"></h3>
+            <div id="modal-category" class="category-badge" style="display: none;"></div>
+            <p id="modal-text"></p>
+            <div id="options-container" class="options-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const boardSize = 81; // Casillas del 0 al 80
+        let players = [];
+        let currentPlayerIndex = 0;
+        let isQuestionActive = false;
+        let startTime;
+        let isMoving = false;
+        let questionPool = [];
+
+        const boardEl = document.getElementById('game-board');
+        const statusEl = document.getElementById('status-message');
+        const restartBtn = document.getElementById('restart-btn');
+        const mainModal = document.getElementById('main-modal');
+        const modalTitleEl = document.getElementById('modal-title');
+        const modalCategoryEl = document.getElementById('modal-category');
+        const modalTextEl = document.getElementById('modal-text');
+        const optionsContainer = document.getElementById('options-container');
+        const startGameModal = document.getElementById('start-game-modal');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const numPlayersSelect = document.getElementById('num-players');
+        const playerInputsContainer = document.getElementById('player-inputs');
+        
+        const playerColumns = [
+            document.getElementById('player-column-0'),
+            document.getElementById('player-column-1'),
+            document.getElementById('player-column-2'),
+            document.getElementById('player-column-3')
+        ];
+        const playerLabels = [
+            document.getElementById('player-label-0'),
+            document.getElementById('player-label-1'),
+            document.getElementById('player-label-2'),
+            document.getElementById('player-label-3')
+        ];
+        const playerScores = [
+            document.getElementById('player-score-0'),
+            document.getElementById('player-score-1'),
+            document.getElementById('player-score-2'),
+            document.getElementById('player-score-3')
+        ];
+        const dieContainers = [
+            document.getElementById('die-0-container'),
+            document.getElementById('die-1-container'),
+            document.getElementById('die-2-container'),
+            document.getElementById('die-3-container')
+        ];
+
+        // Base de datos extraída fielmente de partes_cuerpo.pdf (44 términos en Quechua -> Español)
+        const bodyPartsDB = [
+            // Columna izquierda del PDF
+            { quechua: 'Uma', spanish: 'Cabeza', zone: 'Cabeza y rostro' },
+            { quechua: 'Chukcha', spanish: 'Cabello', zone: 'Cabeza y rostro' },
+            { quechua: 'Nuqtun', spanish: 'Seso', zone: 'Cabeza y rostro' },
+            { quechua: "Mat'i", spanish: 'Frente', zone: 'Cabeza y rostro' },
+            { quechua: "Q'isipra", spanish: 'Ceja', zone: 'Cabeza y rostro' },
+            { quechua: 'Tiklla', spanish: 'Pestaña', zone: 'Cabeza y rostro' },
+            { quechua: 'Ñawi qara', spanish: 'Párpado', zone: 'Cabeza y rostro' },
+            { quechua: 'Nawi', spanish: 'Ojo', zone: 'Cabeza y rostro' },
+            { quechua: 'Ninri', spanish: 'Oreja', zone: 'Cabeza y rostro' },
+            { quechua: 'Sinqa', spanish: 'Nariz', zone: 'Cabeza y rostro' },
+            { quechua: 'Uya', spanish: 'Cara', zone: 'Cabeza y rostro' },
+            { quechua: "ch'apa", spanish: 'Mejilla', zone: 'Cabeza y rostro' },
+            { quechua: 'Simi', spanish: 'Boca', zone: 'Cabeza y rostro' },
+            { quechua: 'Kiru', spanish: 'Diente', zone: 'Cabeza y rostro' },
+            { quechua: 'Qallu', spanish: 'Lengua', zone: 'Cabeza y rostro' },
+            { quechua: 'Thuqay', spanish: 'Saliva', zone: 'Cabeza y rostro' },
+            { quechua: "K'aki", spanish: 'Quijada', zone: 'Cabeza y rostro' },
+            { quechua: "Much'u", spanish: 'Nuca', zone: 'Cuello y garganta' },
+            { quechua: 'Kunka', spanish: 'Cuello', zone: 'Cuello y garganta' },
+            { quechua: 'Tunquri', spanish: 'Garganta', zone: 'Cuello y garganta' },
+            { quechua: 'Qara', spanish: 'Piel', zone: 'Piel y secreciones' },
+            { quechua: 'Philli', spanish: 'Vello', zone: 'Piel y secreciones' },
+
+            // Columna derecha del PDF
+            { quechua: 'Rikra', spanish: 'Hombro', zone: 'Tronco y extremidades superiores' },
+            { quechua: "Wallak'u", spanish: 'Axila', zone: 'Tronco y extremidades superiores' },
+            { quechua: 'Maki Muqu', spanish: 'Codo', zone: 'Tronco y extremidades superiores' },
+            { quechua: 'Maki', spanish: 'Mano', zone: 'Tronco y extremidades superiores' },
+            { quechua: "Ruk'ana", spanish: 'Dedo', zone: 'Tronco y extremidades superiores' },
+            { quechua: 'Qhasqu', spanish: 'Pecho', zone: 'Tronco y extremidades superiores' },
+            { quechua: 'Ñuñu / Chuchu', spanish: 'Seno', zone: 'Tronco y extremidades superiores' },
+            { quechua: 'Sunqu', spanish: 'Corazón', zone: 'Tronco y extremidades superiores' },
+            { quechua: 'Wasa', spanish: 'Espalda', zone: 'Tronco y extremidades superiores' },
+            { quechua: 'Wiksa', spanish: 'Estómago', zone: 'Tronco y extremidades superiores' },
+            { quechua: 'Pupu', spanish: 'Ombligo', zone: 'Tronco y extremidades superiores' },
+            { quechua: 'Chaka', spanish: 'Cadera', zone: 'Tronco y extremidades superiores' },
+            { quechua: 'Khapa', spanish: 'Entrepierna', zone: 'Tronco y extremidades superiores' },
+            { quechua: 'Siki', spanish: 'Nalga', zone: 'Tronco y extremidades superiores' },
+            { quechua: 'Uquti', spanish: 'Ano', zone: 'Tronco y extremidades superiores' },
+            { quechua: 'Chaki', spanish: 'Pierna', zone: 'Extremidades inferiores y pie' },
+            { quechua: 'Muqu', spanish: 'Rodilla', zone: 'Extremidades inferiores y pie' },
+            { quechua: "T'usu", spanish: 'Pantorrilla', zone: 'Extremidades inferiores y pie' },
+            { quechua: 'Takillpa', spanish: 'Talón', zone: 'Extremidades inferiores y pie' },
+            { quechua: 'Chaki', spanish: 'Pie', zone: 'Extremidades inferiores y pie' },
+            { quechua: 'Sillu', spanish: 'Uña', zone: 'Extremidades inferiores y pie' },
+            { quechua: "Jump'i", spanish: 'Sudor', zone: 'Piel y secreciones' }
+        ];
+
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildQuestionsFromPDF() {
+            const generated = [];
+
+            // Tipo 1: Quechua -> Español
+            bodyPartsDB.forEach((item, idx) => {
+                const distractors = shuffleArray(
+                    bodyPartsDB.filter((_, i) => i !== idx && bodyPartsDB[i].spanish !== item.spanish)
+                ).slice(0, 3).map(d => d.spanish);
+
+                generated.push({
+                    category: `Quechua → Español · ${item.zone}`,
+                    question: `¿Qué significa en español la palabra quechua "${item.quechua}"?`,
+                    options: shuffleArray([item.spanish, ...distractors]),
+                    correct: item.spanish
+                });
+            });
+
+            // Tipo 2: Español -> Quechua
+            bodyPartsDB.forEach((item, idx) => {
+                const distractors = shuffleArray(
+                    bodyPartsDB.filter((_, i) => i !== idx && bodyPartsDB[i].quechua !== item.quechua)
+                ).slice(0, 3).map(d => d.quechua);
+
+                generated.push({
+                    category: `Español → Quechua · ${item.zone}`,
+                    question: `¿Cómo se dice "${item.spanish}" en quechua según el PDF?`,
+                    options: shuffleArray([item.quechua, ...distractors]),
+                    correct: item.quechua
+                });
+            });
+
+            return shuffleArray(generated);
+        }
+
+        const baseQuestions = buildQuestionsFromPDF();
+
+        let questionCells = [];
+        let trapCells = [];
+
+        const diceDots = {
+            1: '<div class="dot" style="margin: auto;"></div>',
+            2: '<div class="dot-row"><div class="dot"></div></div><div class="dot-row" style="justify-content:flex-end;"><div class="dot"></div></div>',
+            3: '<div class="dot-row" style="justify-content:flex-start;"><div class="dot"></div></div><div class="dot-row" style="justify-content:center;"><div class="dot"></div></div><div class="dot-row" style="justify-content:flex-end;"><div class="dot"></div></div>',
+            4: '<div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div>',
+            5: '<div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row" style="justify-content:center;"><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div>',
+            6: '<div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div>',
+        };
+
+        function getNextQuestion() {
+            if (questionPool.length === 0) {
+                questionPool = shuffleArray(baseQuestions);
+            }
+            return questionPool.pop();
+        }
+
+        numPlayersSelect.addEventListener('change', (event) => {
+            const numPlayers = parseInt(event.target.value, 10);
+            playerInputsContainer.innerHTML = '';
+            for (let i = 0; i < numPlayers; i++) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = `player-name-${i}`;
+                input.placeholder = `Nombre del Jugador ${i + 1}`;
+                input.value = `Jugador ${i + 1}`;
+                playerInputsContainer.appendChild(input);
+            }
+        });
+
+        startGameBtn.addEventListener('click', () => {
+            const numPlayers = parseInt(numPlayersSelect.value, 10);
+            players = [];
+            for (let i = 0; i < numPlayers; i++) {
+                const nameInput = document.getElementById(`player-name-${i}`);
+                const name = nameInput && nameInput.value.trim() ? nameInput.value.trim() : `Jugador ${i + 1}`;
+                players.push({
+                    id: i,
+                    name: name,
+                    emoji: getPlayerEmoji(i),
+                    position: 0,
+                    score: 0,
+                    dieContainer: `die-${i}-container`
+                });
+            }
+            startGameModal.style.display = 'none';
+            initGame();
+        });
+
+        function getPlayerEmoji(id) {
+            const emojis = ['🐘', '🐪', '🐢', '🐇'];
+            return emojis[id % emojis.length];
+        }
+
+        function updateScoreDisplays() {
+            players.forEach((player, index) => {
+                if (playerScores[index]) {
+                    playerScores[index].textContent = `Puntos: ${player.score}`;
+                }
+            });
+        }
+
+        function highlightActivePlayer() {
+            playerColumns.forEach((col, index) => {
+                if (index === currentPlayerIndex) {
+                    col.classList.add('active-turn');
+                } else {
+                    col.classList.remove('active-turn');
+                }
+            });
+        }
+
+        function initGame() {
+            playerColumns.forEach((col, index) => {
+                col.style.display = index < players.length ? 'flex' : 'none';
+            });
+            playerLabels.forEach((label, index) => {
+                if (index < players.length) {
+                    label.textContent = `${players[index].emoji} ${players[index].name}`;
+                }
+            });
+            
+            updateScoreDisplays();
+            currentPlayerIndex = 0;
+            isQuestionActive = false;
+            isMoving = false;
+            questionPool = shuffleArray(baseQuestions);
+            generateRandomSpecialCells();
+            createBoard();
+            showDie();
+            highlightActivePlayer();
+            statusEl.textContent = `Turno de ${players[currentPlayerIndex].name}: Haz clic en tu dado.`;
+            startTime = Date.now();
+        }
+
+        function generateRandomSpecialCells() {
+            const numQuestionCells = 48;
+            const numTrapCells = 8;
+            
+            const availableCells = [];
+            for (let i = 1; i < boardSize - 1; i++) {
+                availableCells.push(i);
+            }
+
+            const shuffled = shuffleArray(availableCells);
+            questionCells = shuffled.slice(0, numQuestionCells);
+            trapCells = shuffled.slice(numQuestionCells, numQuestionCells + numTrapCells);
+        }
+
+        function createBoard() {
+            boardEl.innerHTML = '';
+            for (let i = 0; i < boardSize; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('board-cell');
+                cell.dataset.index = i;
+                
+                const numberSpan = document.createElement('span');
+                numberSpan.classList.add('number');
+                numberSpan.textContent = i;
+
+                if (i === 0) {
+                    cell.classList.add('start');
+                    cell.textContent = 'INICIO';
+                } else if (i === boardSize - 1) {
+                    cell.classList.add('end');
+                    cell.textContent = 'FIN';
+                } else {
+                    cell.appendChild(numberSpan);
+                    if (questionCells.includes(i)) {
+                        cell.classList.add('special');
+                    } else if (trapCells.includes(i)) {
+                        cell.classList.add('trap');
+                    }
+                }
+                
+                boardEl.appendChild(cell);
+            }
+            updatePlayerPosition();
+        }
+        
+        function updatePlayerPosition() {
+            document.querySelectorAll('.player').forEach(p => p.remove());
+            players.forEach(player => {
+                const playerEl = document.createElement('span');
+                playerEl.classList.add('player');
+                playerEl.textContent = player.emoji;
+                playerEl.style.left = `${8 + (player.id * 18)}%`;
+                playerEl.style.bottom = `${4 + (player.id % 2) * 14}px`;
+                const targetCell = boardEl.children[player.position];
+                if (targetCell) {
+                    targetCell.appendChild(playerEl);
+                }
+            });
+        }
+
+        function setupDieEvents() {
+            players.forEach(player => {
+                const dieContainer = document.getElementById(player.dieContainer);
+                if (dieContainer && dieContainer.innerHTML) {
+                    const dieEl = dieContainer.querySelector('.die');
+                    if (dieEl) {
+                        dieEl.onclick = () => {
+                            if (currentPlayerIndex === player.id && !isQuestionActive && !isMoving) {
+                                rollDice(dieEl);
+                            }
+                        };
+                    }
+                }
+            });
+        }
+        
+        function showDie() {
+            dieContainers.forEach(container => container.innerHTML = '');
+
+            const currentPlayer = players[currentPlayerIndex];
+            const dieEl = document.createElement('div');
+            dieEl.classList.add('die');
+            dieEl.title = 'Haz clic para lanzar el dado';
+            dieEl.innerHTML = diceDots[1];
+            document.getElementById(currentPlayer.dieContainer).appendChild(dieEl);
+            setupDieEvents();
+        }
+        
+        function rollDice(dieEl) {
+            isMoving = true;
+            statusEl.textContent = `${players[currentPlayerIndex].name} está lanzando el dado...`;
+            
+            let rollCount = 0;
+            const rollInterval = setInterval(() => {
+                const randomRoll = Math.floor(Math.random() * 6) + 1;
+                dieEl.innerHTML = diceDots[randomRoll];
+                rollCount++;
+                if (rollCount > 10) {
+                    clearInterval(rollInterval);
+                    const finalRoll = Math.floor(Math.random() * 6) + 1;
+                    dieEl.innerHTML = diceDots[finalRoll];
+                    statusEl.textContent = `${players[currentPlayerIndex].name} sacó ${finalRoll}. Avanzando...`;
+                    movePlayer(finalRoll);
+                }
+            }, 90);
+        }
+        
+        function movePlayer(steps) {
+            const currentPlayer = players[currentPlayerIndex];
+            let currentPosition = currentPlayer.position;
+            
+            const stepInterval = setInterval(() => {
+                if (steps === 0 || currentPosition >= boardSize - 1) {
+                    clearInterval(stepInterval);
+                    isMoving = false;
+                    
+                    if (currentPosition >= boardSize - 1) {
+                        currentPlayer.position = boardSize - 1;
+                        updatePlayerPosition();
+                        endGame();
+                        return;
+                    }
+
+                    checkSpecialCell(currentPlayer.position);
+                    return;
+                }
+                
+                currentPosition++;
+                currentPlayer.position = currentPosition;
+                updatePlayerPosition();
+                steps--;
+            }, 260);
+        }
+
+        function checkSpecialCell(position) {
+            const cell = boardEl.children[position];
+            if (cell.classList.contains('special')) {
+                askQuestion();
+            } else if (cell.classList.contains('trap')) {
+                handleTrap();
+            } else {
+                nextTurn();
+            }
+        }
+        
+        function handleTrap() {
+            const currentPlayer = players[currentPlayerIndex];
+            const newPosition = currentPlayer.position - 3;
+            currentPlayer.position = newPosition < 0 ? 0 : newPosition;
+            updatePlayerPosition();
+            statusEl.textContent = `¡Trampa! ${currentPlayer.name} (${currentPlayer.emoji}) retrocede 3 casillas.`;
+            setTimeout(() => {
+                nextTurn();
+            }, 1800);
+        }
+        
+        function askQuestion() {
+            isQuestionActive = true;
+            const randomQuestion = getNextQuestion();
+            
+            modalTitleEl.textContent = `¡Pregunta para ${players[currentPlayerIndex].name}!`;
+            modalCategoryEl.textContent = randomQuestion.category;
+            modalCategoryEl.style.display = 'inline-block';
+            modalTextEl.textContent = randomQuestion.question;
+            optionsContainer.innerHTML = '';
+            
+            const shuffledOptions = shuffleArray(randomQuestion.options);
+            
+            shuffledOptions.forEach(option => {
+                const optionBtn = document.createElement('button');
+                optionBtn.classList.add('option-btn');
+                optionBtn.textContent = option;
+                optionBtn.addEventListener('click', () => checkAnswer(option, randomQuestion.correct));
+                optionsContainer.appendChild(optionBtn);
+            });
+            
+            mainModal.style.display = 'flex';
+        }
+        
+        function checkAnswer(selectedOption, correctAnswer) {
+            const options = optionsContainer.children;
+            const isCorrect = selectedOption === correctAnswer;
+            
+            for (let i = 0; i < options.length; i++) {
+                const optionBtn = options[i];
+                optionBtn.disabled = true;
+                if (optionBtn.textContent === correctAnswer) {
+                    optionBtn.classList.add('correct');
+                } else if (optionBtn.textContent === selectedOption) {
+                    optionBtn.classList.add('wrong');
+                }
+            }
+            
+            if (isCorrect) {
+                players[currentPlayerIndex].score += 1;
+                updateScoreDisplays();
+                statusEl.textContent = `¡Correcto! +1 punto para ${players[currentPlayerIndex].name} (Total: ${players[currentPlayerIndex].score}).`;
+            } else {
+                statusEl.textContent = `¡Incorrecto! La respuesta correcta era "${correctAnswer}".`;
+            }
+            
+            setTimeout(() => {
+                mainModal.style.display = 'none';
+                modalCategoryEl.style.display = 'none';
+                isQuestionActive = false;
+                nextTurn();
+            }, 2200);
+        }
+        
+        function nextTurn() {
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+            highlightActivePlayer();
+            statusEl.textContent = `Turno de ${players[currentPlayerIndex].name}: Haz clic en tu dado.`;
+            showDie();
+        }
+
+        function endGame() {
+            const totalTime = ((Date.now() - startTime) / 1000).toFixed(2);
+            const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
+            
+            modalTitleEl.textContent = '¡Juego Terminado!';
+            modalCategoryEl.style.display = 'none';
+            
+            const scoresHtml = sortedPlayers
+                .map(p => `<li><span>${p.emoji} <strong>${p.name}</strong></span><span>${p.score} puntos</span></li>`)
+                .join('');
+
+            modalTextEl.innerHTML = `¡<strong>${players[currentPlayerIndex].name}</strong> (${players[currentPlayerIndex].emoji}) llegó a la meta!<br>`
+                                  + `<span style="font-size: 0.95rem; color: #555;">Tiempo total de juego: <strong>${totalTime}</strong> segundos.</span>`
+                                  + `<ul class="final-scores-list">${scoresHtml}</ul>`;
+            
+            optionsContainer.innerHTML = '';
+            const modalRestartBtn = document.createElement('button');
+            modalRestartBtn.classList.add('option-btn');
+            modalRestartBtn.style.backgroundColor = '#4CAF50';
+            modalRestartBtn.style.color = 'white';
+            modalRestartBtn.style.fontWeight = 'bold';
+            modalRestartBtn.style.border = 'none';
+            modalRestartBtn.textContent = 'Reiniciar Juego';
+            modalRestartBtn.addEventListener('click', restartGame);
+            optionsContainer.appendChild(modalRestartBtn);
+
+            mainModal.style.display = 'flex';
+            restartBtn.style.display = 'block';
+            dieContainers.forEach(container => container.innerHTML = '');
+            statusEl.textContent = `¡${players[currentPlayerIndex].name} ha completado el recorrido!`;
+        }
+
+        function restartGame() {
+            players = [];
+            currentPlayerIndex = 0;
+            isQuestionActive = false;
+            isMoving = false;
+            restartBtn.style.display = 'none';
+            mainModal.style.display = 'none';
+            playerColumns.forEach(col => col.classList.remove('active-turn'));
+            startGameModal.style.display = 'flex';
+        }
+
+        restartBtn.addEventListener('click', restartGame);
+    </script>
+    <h2>Autor: M.Sc. Bladimir Arias Mejia</h2>
+</body>
+</html>
