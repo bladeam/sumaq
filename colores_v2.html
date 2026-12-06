@@ -144,7 +144,13 @@
             height: 28px;
             border-radius: 50%;
             border: 2px dashed #7f8c8d;
-            background-color: transparent;
+            background: repeating-linear-gradient(
+                -45deg,
+                #e9eef3,
+                #e9eef3 4px,
+                #cfd8e3 4px,
+                #cfd8e3 8px
+            );
             transition: all 0.2s ease;
         }
 
@@ -243,38 +249,47 @@
             padding: 1px;
             text-align: center;
             font-weight: bold;
-            background-color: #fff;
-            border: 1px solid #ddd;
+            border: 1px solid #cbd5e1;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background-color 0.25s, transform 0.15s;
+            transition: background-color 0.25s, transform 0.15s, box-shadow 0.25s;
             user-select: none;
             overflow: hidden;
             white-space: nowrap;
             line-height: 1;
         }
 
+        /* Fondo sombreado con rayas diagonales al inicio para no confundirse con el blanco */
         .word-cell.fillable {
-            border: 1px dashed #95a5a6;
+            background: repeating-linear-gradient(
+                -45deg,
+                #eef2f6,
+                #eef2f6 5px,
+                #d5dde6 5px,
+                #d5dde6 10px
+            );
+            border: 1px dashed #7f8c8d;
             cursor: pointer;
-            color: #444;
+            color: #2c3e50;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
         }
 
         .word-cell.fillable:hover {
-            background-color: #f8fbff;
+            filter: brightness(0.97);
             border-color: var(--primary);
         }
 
         .word-cell.correct {
-            border: 1px solid rgba(0, 0, 0, 0.18);
+            background-image: none;
+            border: 1px solid rgba(0, 0, 0, 0.22);
             cursor: default;
             animation: fadeIn 0.35s ease-out;
         }
 
         .word-cell.incorrect {
             border: 2px solid var(--danger);
-            background-color: #fdecea;
+            box-shadow: inset 0 0 0 2px rgba(231, 76, 60, 0.35);
             color: #c0392b;
             animation: shake 0.45s;
         }
@@ -881,10 +896,10 @@
 
         function updateSelectedSwatch() {
             if (selectedPaletteColor) {
-                selectedSwatchEl.style.backgroundColor = selectedPaletteColor.hex;
+                selectedSwatchEl.style.background = selectedPaletteColor.hex;
                 selectedSwatchEl.classList.add('active');
             } else {
-                selectedSwatchEl.style.backgroundColor = 'transparent';
+                selectedSwatchEl.style.background = '';
                 selectedSwatchEl.classList.remove('active');
             }
         }
@@ -903,7 +918,6 @@
             updateSelectedSwatch();
         }
 
-        /* Solo pinta si el color seleccionado coincide con la palabra en quechua de la casilla */
         function tryPaintCell(cellEl) {
             if (!cellEl.classList.contains('fillable')) return;
 
