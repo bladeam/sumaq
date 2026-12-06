@@ -3,613 +3,1361 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Dashboard de Recursos</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Plus Jakarta Sans', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f0f3ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                            900: '#312e81',
-                        },
-                        dark: {
-                            bg: '#0a0d14',
-                            card: 'rgba(23, 27, 44, 0.6)',
-                            border: 'rgba(255, 255, 255, 0.08)',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
+    <title>Portal de Recursos Interactivos · M.Sc. Bladimir Arias Mejia</title>
     <style>
+        :root {
+            --bg: #0f172a;
+            --bg-soft: #1e293b;
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --ink: #0f172a;
+            --muted: #475569;
+            --primary: #1d4ed8;
+            --primary-dark: #1e3a8a;
+            --accent: #059669;
+            --gold: #d97706;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #080a10;
-            color: #f3f4f6;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            overflow-x: hidden;
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f1f5f9;
+            color: var(--ink);
+            line-height: 1.45;
         }
 
-        /* Background glow effect */
-        .bg-glow-1 {
-            position: fixed;
-            top: -10%;
-            left: -10%;
-            width: 45vw;
-            height: 45vw;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
-            z-index: -1;
-            pointer-events: none;
+        .hero {
+            background:
+                radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.2), transparent 40%),
+                radial-gradient(circle at 85% 25%, rgba(16, 185, 129, 0.2), transparent 42%),
+                linear-gradient(135deg, #091322 0%, #1e3a8a 100%);
+            color: #ffffff;
+            padding: 28px 18px 24px;
+            border-bottom: 4px solid #f59e0b;
         }
 
-        .bg-glow-2 {
-            position: fixed;
-            bottom: -10%;
-            right: -10%;
-            width: 50vw;
-            height: 50vw;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
-            z-index: -1;
-            pointer-events: none;
+        .hero-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
         }
 
-        .glass-panel {
-            background: rgba(18, 22, 36, 0.65);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+        .hero-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
         }
 
-        .glass-card {
-            background: rgba(22, 27, 46, 0.5);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        .hero-logo {
+            width: 58px;
+            height: 58px;
+            border-radius: 14px;
+            object-fit: cover;
+            border: 2px solid #fbbf24;
+            background: #ffffff;
         }
 
-        .glass-card:hover {
-            transform: translateY(-4px);
-            background: rgba(30, 37, 62, 0.75);
-            border-color: rgba(129, 140, 248, 0.3);
-            box-shadow: 0 12px 30px -10px rgba(79, 70, 229, 0.3);
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(1.3rem, 3vw, 1.95rem);
+            font-weight: 900;
         }
 
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #080a10;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1f293d;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #374151;
+        .hero p {
+            margin: 4px 0 0;
+            color: #cbd5e1;
+            font-size: 0.92rem;
         }
 
-        /* Shimmer effect for buttons */
-        .btn-glow {
-            position: relative;
-            overflow: hidden;
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
         }
-        .btn-glow::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(60deg, transparent, rgba(255,255,255,0.15), transparent);
-            transform: rotate(30deg);
-            transition: all 0.6s ease;
+
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #f8fafc;
         }
-        .btn-glow:hover::after {
-            left: 100%;
+
+        .main-wrap {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 18px;
+        }
+
+        .toolbar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .search-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1 1 280px;
+            padding: 10px 14px;
+            border: 2px solid #cbd5e1;
+            border-radius: 11px;
+            font-size: 0.96rem;
+            font-family: inherit;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-ui {
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--ink);
+            border-radius: 10px;
+            padding: 8px 13px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .btn-ui:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .btn-ui.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .tabs-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .cat-tab {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .cat-tab:hover {
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        .cat-tab.active {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            color: #ffffff;
+        }
+
+        .results-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 0.88rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 13px;
+        }
+
+        .cards-grid.list-mode {
+            grid-template-columns: 1fr;
+        }
+
+        .file-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 13px 14px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+        }
+
+        .cards-grid.list-mode .file-card {
+            flex-direction: row;
+            align-items: center;
+            padding: 10px 14px;
+        }
+
+        .file-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 22px rgba(29, 78, 216, 0.12);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .thumb-img {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid #cbd5e1;
+            flex-shrink: 0;
+            background: #f1f5f9;
+        }
+
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 900;
+            flex-shrink: 0;
+            text-transform: uppercase;
+        }
+
+        .ext-html { background: #dbeafe; color: #1e40af; }
+        .ext-jpg  { background: #dcfce7; color: #166534; }
+        .ext-sql  { background: #fef3c7; color: #92400e; }
+        .ext-md   { background: #f3e8ff; color: #6b21a8; }
+        .ext-doc  { background: #e2e8f0; color: #334155; }
+
+        .file-meta {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .file-title {
+            font-weight: 800;
+            font-size: 0.94rem;
+            color: var(--ink);
+            margin: 0 0 2px;
+            word-break: break-word;
+        }
+
+        .file-name-raw {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.75rem;
+            color: var(--primary);
+            word-break: break-all;
+        }
+
+        .card-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            border-top: 1px dashed #e2e8f0;
+            padding-top: 7px;
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .cards-grid.list-mode .card-bottom {
+            border-top: none;
+            padding-top: 0;
+            flex-shrink: 0;
+        }
+
+        .badge-cat {
+            background: #f1f5f9;
+            color: #334155;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.71rem;
+        }
+
+        .recent-dot {
+            color: #059669;
+            font-weight: 800;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 22px 12px 28px;
+            color: var(--muted);
+            font-size: 0.84rem;
+        }
+
+        @media print {
+            .toolbar, .view-toggle { display: none !important; }
+            body { background: #ffffff; }
+            .file-card { box-shadow: none; border: 1px solid #94a3b8; break-inside: avoid; }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between">
-
-    <!-- Glowing Background Orbs -->
-    <div class="bg-glow-1"></div>
-    <div class="bg-glow-2"></div>
-
-    <div class="container mx-auto px-4 py-8 max-w-7xl">
-
-        <!-- Header -->
-        <header class="mb-8">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+<body>
+    <header class="hero">
+        <div class="hero-inner">
+            <div class="hero-brand">
+                <img src="logo.jpg" alt="Logo" class="hero-logo" onerror="this.style.display='none'">
                 <div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
-                            <i class="fa-solid fa-cubes text-xl"></i>
-                        </div>
-                        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-slate-400">
-                            Portal de Recursos
-                        </h1>
-                    </div>
-                    <p class="text-slate-400 text-sm mt-1">Explora, filtra y accede rápidamente a todos los módulos y herramientas web.</p>
-                </div>
-
-                <div class="flex items-center gap-3">
-                    <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        Estado: Operativo
-                    </span>
-                    <button onclick="resetFilters()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors border border-slate-700">
-                        <i class="fa-solid fa-rotate-right mr-1"></i> Reiniciar
-                    </button>
+                    <h1>Repositorio Educativo Interactivo</h1>
+                    <p>Juegos, simuladores, cuestionarios y recursos · M.Sc. Bladimir Arias Mejia</p>
                 </div>
             </div>
+            <div class="stats-bar" id="hero-stats"></div>
+        </div>
+    </header>
 
-            <!-- Stats Bar -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div class="glass-panel p-4 rounded-2xl flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
-                        <i class="fa-solid fa-folder-open text-xl"></i>
-                    </div>
-                    <div>
-                        <div class="text-2xl font-bold text-white" id="stat-total">0</div>
-                        <div class="text-xs text-slate-400 font-medium">Archivos Totales</div>
-                    </div>
-                </div>
-
-                <div class="glass-panel p-4 rounded-2xl flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
-                        <i class="fa-solid fa-language text-xl"></i>
-                    </div>
-                    <div>
-                        <div class="text-2xl font-bold text-white" id="stat-quechua">0</div>
-                        <div class="text-xs text-slate-400 font-medium">Aymara & Quechua</div>
-                    </div>
-                </div>
-
-                <div class="glass-panel p-4 rounded-2xl flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                        <i class="fa-solid fa-database text-xl"></i>
-                    </div>
-                    <div>
-                        <div class="text-2xl font-bold text-white" id="stat-db">0</div>
-                        <div class="text-xs text-slate-400 font-medium">Bases de Datos / Prog</div>
-                    </div>
-                </div>
-
-                <div class="glass-panel p-4 rounded-2xl flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-400">
-                        <i class="fa-solid fa-photo-film text-xl"></i>
-                    </div>
-                    <div>
-                        <div class="text-2xl font-bold text-white" id="stat-media">0</div>
-                        <div class="text-xs text-slate-400 font-medium">Audio, PDF & Media</div>
-                    </div>
+    <main class="main-wrap">
+        <section class="toolbar">
+            <div class="search-row">
+                <input type="text" id="search-box" class="search-input" placeholder="Buscar archivo por nombre, tema o fecha (ej. quechua, optometria, verbos, sql, horas)...">
+                <div class="view-toggle">
+                    <button type="button" id="btn-grid" class="btn-ui active">Tarjetas</button>
+                    <button type="button" id="btn-list" class="btn-ui">Lista compacta</button>
                 </div>
             </div>
-        </header>
+            <div class="tabs-row" id="category-tabs"></div>
+        </section>
 
-        <!-- Controls & Filters -->
-        <div class="glass-panel p-4 rounded-2xl mb-8 space-y-4">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-                
-                <!-- Search Bar -->
-                <div class="relative w-full md:w-96">
-                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                    <input type="text" id="searchInput" placeholder="Buscar archivo por nombre o tag..." 
-                           class="w-full pl-11 pr-10 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-sm">
-                    <button id="clearSearch" onclick="clearSearchInput()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300">
-                        <i class="fa-solid fa-circle-xmark"></i>
-                    </button>
-                </div>
-
-                <!-- View Toggle Buttons & Sort -->
-                <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
-                    <div class="flex items-center bg-slate-900/80 p-1 rounded-xl border border-slate-700/60">
-                        <button id="btnGridView" onclick="setViewMode('grid')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 transition-all">
-                            <i class="fa-solid fa-border-all mr-1"></i> Cards
-                        </button>
-                        <button id="btnListView" onclick="setViewMode('list')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all">
-                            <i class="fa-solid fa-list mr-1"></i> Lista
-                        </button>
-                    </div>
-
-                    <span class="text-slate-500 text-sm hidden sm:inline">|</span>
-
-                    <span id="resultsCount" class="text-xs text-slate-400 font-medium">
-                        Mostrando <span id="visibleCount" class="text-white font-bold">0</span> elementos
-                    </span>
-                </div>
-
-            </div>
-
-            <!-- Category Pills -->
-            <div class="flex items-center gap-2 overflow-x-auto pb-1 pt-2 scrollbar-none" id="categoryPills">
-                <!-- Injected via JS -->
-            </div>
+        <div class="results-info">
+            <span id="results-counter">Mostrando 0 archivos</span>
+            <span>Clic en cualquier tarjeta para abrir el archivo directamente</span>
         </div>
 
-        <!-- Content Display Area -->
-        <main>
-            <!-- Grid Container -->
-            <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                <!-- Cards injected dynamically -->
-            </div>
+        <section class="cards-grid" id="files-container"></section>
+    </main>
 
-            <!-- List Container -->
-            <div id="listView" class="hidden space-y-2">
-                <!-- List items injected dynamically -->
-            </div>
-
-            <!-- Empty State -->
-            <div id="emptyState" class="hidden text-center py-16 glass-panel rounded-2xl">
-                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-800/80 flex items-center justify-center text-slate-500 text-2xl">
-                    <i class="fa-solid fa-folder-open"></i>
-                </div>
-                <h3 class="text-lg font-semibold text-white mb-1">No se encontraron archivos</h3>
-                <p class="text-sm text-slate-400 max-w-md mx-auto">No hay recursos que coincidan con tu término de búsqueda o categoría seleccionada.</p>
-                <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl text-xs font-medium text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 transition-all">
-                    Borrar búsqueda
-                </button>
-            </div>
-        </main>
-
-        <!-- Footer -->
-        <footer class="mt-16 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-            <div>
-                © Portal de Recursos Web | <span class="text-slate-400">Actualizado recientemente</span>
-            </div>
-            <div class="flex items-center gap-4">
-                <a href="LICENSE" class="hover:text-slate-300 transition-colors">Licencia</a>
-                <span>•</span>
-                <a href="github.html" class="hover:text-slate-300 transition-colors">GitHub Info</a>
-                <span>•</span>
-                <a href="index.html" class="hover:text-slate-300 transition-colors">Index Principal</a>
-            </div>
-        </footer>
-
-    </div>
+    <footer class="footer">
+        M.Sc. Bladimir Arias Mejia · Cochabamba, Bolivia · Índice completo de <span id="footer-total">0</span> archivos del repositorio
+    </footer>
 
     <script>
-        // File list dataset
-        const rawFileList = [
-            "LICENSE",
-            "a.html",
-            "a_ahorcado_sustantivos.html",
-            "a_arbol_genealogico.html",
-            "a_colores_numeros.html",
-            "a_colores_v5.html",
-            "a_colores_v6_2col.html",
-            "a_cuaderno_aymara.html",
-            "a_cuaderno_quechua.html",
-            "a_cuaderno_quechua_v0.html",
-            "a_globos_numeros.html",
-            "a_globos_sufijos_nominales.html",
-            "a_globos_sufijos_nominales_pronom_per.html",
-            "a_laberinto.html",
-            "a_matematica_quechua.html",
-            "a_maypi_wawa.html",
-            "a_memorama_sustantivos.html",
-            "a_moustro_partes.html",
-            "a_mp3.html",
-            "a_ninja_de_verbos.html",
-            "a_nuqanchik_nuqayku.html",
-            "a_pataman.html",
-            "a_pdf.html",
-            "a_pdf_con_caratula_v3.html",
-            "a_sufijos_nominales_colores.html",
-            "a_vocabulario_susta_escri.html",
-            "b_completar_sufijos_nominales.html",
-            "caratula_civil.html",
-            "caratula_medicina.html",
-            "caratula_sistemas.html",
-            "caratula_v2.html",
-            "caratula_v4.html",
-            "clasificacion_numeros_venn.html",
-            "colores.html",
-            "cuestionario_conjugacion_futuro_simple_v7.html",
-            "cuestionario_interactivo.html",
-            "formulario.html",
-            "gemini-code-1786791546564.html",
-            "gemini-code-1786800976875.html",
-            "github.html",
-            "github2.html",
-            "grabadora.html",
-            "grabadora_con_mp3.html",
-            "grabadora_v2.html",
-            "grabadora_v3.html",
-            "horariro.html",
-            "horariro_v2.html",
-            "horariro_v3.html",
-            "index.html",
-            "logo.jpg",
-            "mnemotecnica_nominales.html",
-            "presentacion_base_de_datos_1.html",
-            "reglas_pronunciacion_ingles.html",
-            "reproductor_mp3.html",
-            "ruta_mas_corta_pd.html",
-            "sensor.html",
-            "sensor_adelante.html",
-            "sopa_nominales.html",
-            "texto_a_voz.html",
-            "unidad1_introduccion_bd.html",
-            "unidad2_modelo_relacional.html",
-            "unidad3_lenguaje_sql.html",
-            "verbos_ingles_audio_dual.html"
+        const FILES_DATA = [
+  {
+    "file": "Altamisa.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Anis.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Hierbabuena.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Jengibre.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Jugo_de_papa.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Kalisto.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Kuka.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "LICENSE",
+    "commit": "Update author name in LICENSE file",
+    "updated": "4 months ago",
+    "cat": "docs_sql"
+  },
+  {
+    "file": "Llantin.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Malva.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Manzanilla.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Menta.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Muqu_muqu.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Payqu.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Perejil.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "README.md",
+    "commit": "Create README.md",
+    "updated": "7 hours ago",
+    "cat": "docs_sql"
+  },
+  {
+    "file": "Ritamu.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Romero.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Ruda.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Wira_wira.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "Yana_muna.jpg",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "a.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "a_ahorcado_sufijos_verbales.html",
+    "commit": "Add files via upload",
+    "updated": "19 hours ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_ahorcado_sustantivos.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_arbol_genealogico.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_colores_numeros.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_colores_v5.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_colores_v6_2col.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_cuaderno_aymara.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "a_cuaderno_quechua.html",
+    "commit": "Update print statement from 'Hello' to 'Goodbye'",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "a_cuaderno_quechua_v0.html",
+    "commit": "Create a_cuaderno_quechua_v0.html",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_globos_numeros.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "mate_estadistica"
+  },
+  {
+    "file": "a_globos_sufijos_nominales.html",
+    "commit": "Update a_globos_sufijos_nominales.html",
+    "updated": "3 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_globos_sufijos_nominales_pronom_per.html",
+    "commit": "Update plural pronouns with inclusive/exclusive markings",
+    "updated": "3 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_laberinto.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_matematica_quechua.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "mate_estadistica"
+  },
+  {
+    "file": "a_maypi_wawa.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "a_memorama_sustantivos.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_moustro_partes.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "a_mp3.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "a_ninja_de_verbos.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_nuqanchik_nuqayku.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_pataman.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_pdf.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "a_pdf_con_caratula_v3.html",
+    "commit": "Implement image rotation and update PDF export",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "a_sufijos_nominales_colores.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "a_vocabulario_susta_escri.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "ahorcado_partes_cuerpo.html",
+    "commit": "Add files via upload",
+    "updated": "19 hours ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "ahorcado_sufijos_independientes.html",
+    "commit": "Add files via upload",
+    "updated": "19 hours ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "b_completar_sufijos_nominales.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "bd.sql",
+    "commit": "Create database and tables for basic services management",
+    "updated": "3 months ago",
+    "cat": "docs_sql"
+  },
+  {
+    "file": "bd_cuestionario_bd.html",
+    "commit": "Create bd_cuestionario_bd.html",
+    "updated": "2 months ago",
+    "cat": "bases_datos"
+  },
+  {
+    "file": "caratula_civil.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "caratula_medicina.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "caratula_sistemas.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "bases_datos"
+  },
+  {
+    "file": "caratula_v2.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "caratula_v4.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "clasificacion_numeros_venn.html",
+    "commit": "Create Venn diagram number classification game",
+    "updated": "4 months ago",
+    "cat": "mate_estadistica"
+  },
+  {
+    "file": "colores.html",
+    "commit": "Add files via upload",
+    "updated": "3 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "completar_numeros5.html",
+    "commit": "Add files via upload",
+    "updated": "3 months ago",
+    "cat": "mate_estadistica"
+  },
+  {
+    "file": "completar_sufijos_posesivos_v2.html",
+    "commit": "Add HTML file for Quechua questionnaire",
+    "updated": "2 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "concurso_deletreo19.html",
+    "commit": "Add files via upload",
+    "updated": "2 weeks ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "concurso_traduccion_verbos.html",
+    "commit": "Add files via upload",
+    "updated": "2 weeks ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "cuadro_nawpa_kunan_quipa.html",
+    "commit": "Add files via upload",
+    "updated": "7 hours ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "cuestionario_conjugacion_futuro_simple_v7.html",
+    "commit": "Add files via upload",
+    "updated": "3 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "cuestionario_conjugacion_pasado_imperfecto_v7.html",
+    "commit": "Add files via upload",
+    "updated": "2 weeks ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "cuestionario_conjugacion_pasado_perfecto_v7.html",
+    "commit": "Add files via upload",
+    "updated": "2 weeks ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "cuestionario_de_quechua_para_optometr_a.html",
+    "commit": "Update cuestionario_de_quechua_para_optometr_a.html",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "cuestionario_interactivo.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "dados_coches_sufijos_verbales.html",
+    "commit": "Add files via upload",
+    "updated": "2 days ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "descargar.html",
+    "commit": "Create descargar.html",
+    "updated": "3 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "ejercicios_interactivos_de_factor_com_n.html",
+    "commit": "Add files via upload",
+    "updated": "3 months ago",
+    "cat": "mate_estadistica"
+  },
+  {
+    "file": "ejercicios_simplificacion_fracciones_algebraicas.html",
+    "commit": "Create ejercicios_simplificacion_fracciones_algebraicas.html",
+    "updated": "2 months ago",
+    "cat": "mate_estadistica"
+  },
+  {
+    "file": "emparejamiento_antecedentes.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_antecedentes_obstetricos.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_cardiorespiratorio.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_diagnostico_e_iindicaciones.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_embarazo.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_examen_clinico.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_examen_fisico.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_metodos_anticonce.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_ojos_nariz_oido_otros.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_presentacion_filiacion.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_quechua_optometria_v3.html",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_sintomas.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_sintomas_generales.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_sistema_digestivo.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_sistema_urogenital.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_traduccion.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_tratamiento.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "emparejamiento_violencia.html",
+    "commit": "Add files via upload",
+    "updated": "5 days ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "formulario.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "fracciones_adicion.html",
+    "commit": "Add files via upload",
+    "updated": "2 months ago",
+    "cat": "mate_estadistica"
+  },
+  {
+    "file": "github.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "github2.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "globos_sufijos_posesivos.html",
+    "commit": "Add files via upload",
+    "updated": "2 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "grabadora.html",
+    "commit": "Update grabadora.html",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "grabadora_con_mp3.html",
+    "commit": "Add pause functionality to audio recorder",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "grabadora_v2.html",
+    "commit": "Update copyright notice in grabadora_v2.html",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "grabadora_v3.html",
+    "commit": "Remove footer from grabadora_v3.html",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "hora.html",
+    "commit": "Add files via upload",
+    "updated": "3 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "hora_v2.html",
+    "commit": "Create hora_v2.html",
+    "updated": "3 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "horariro.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "horariro_v2.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "horariro_v3.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "index.html",
+    "commit": "Fix typo in print statement",
+    "updated": "3 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "khipu_tablero_8dir_traduccion_v3.html",
+    "commit": "Add files via upload",
+    "updated": "3 hours ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "logo.jpg",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "qhurakuna_img"
+  },
+  {
+    "file": "memotest_partes_cuerpo.html",
+    "commit": "Add files via upload",
+    "updated": "19 hours ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "memotest_quechua_espa_ol_verbos_derivados_y_compuestos.html",
+    "commit": "Add files via upload",
+    "updated": "2 days ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "memotest_sufijos_verbales.html",
+    "commit": "Update card styles and add pair text colors",
+    "updated": "15 hours ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "mnemotecnica_nominales.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "pluralizar_con_numeros.html",
+    "commit": "Update pluralizar_con_numeros.html",
+    "updated": "16 hours ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "presentacion_base_de_datos_1.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "bases_datos"
+  },
+  {
+    "file": "prueba_movimiento_celular.html",
+    "commit": "Rename gemini-code-1786791546564.html to prueba_movimiento_celular.html",
+    "updated": "7 hours ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "pukllarinachik_verbos_derivados_y_compuestos.html",
+    "commit": "Add files via upload",
+    "updated": "2 days ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "puzzle_numeros.html",
+    "commit": "Add files via upload",
+    "updated": "2 weeks ago",
+    "cat": "mate_estadistica"
+  },
+  {
+    "file": "que_cuestionario_qhurakuna.html",
+    "commit": "Add files via upload",
+    "updated": "3 weeks ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "que_estados_animo_vocabulario_globos.html",
+    "commit": "Refactor slider styles and speed control UI",
+    "updated": "2 months ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "que_rep2_optometria.html",
+    "commit": "Fix wording in conjunctivitis question",
+    "updated": "last month",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "que_runap_ukhun_vocabulario_globos.html",
+    "commit": "Update que_runap_ukhun_vocabulario_globos.html",
+    "updated": "2 months ago",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "quechua_qhurakuna.html",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "quechua_qhurakuna_cuestionario.html",
+    "commit": "Add files via upload",
+    "updated": "last month",
+    "cat": "salud_quechua"
+  },
+  {
+    "file": "reglas_pronunciacion_ingles.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "ingles"
+  },
+  {
+    "file": "reproductor_mp3.html",
+    "commit": "Center copyright text in reproductor_mp3.html",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "ruta_mas_corta_pd.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "mate_estadistica"
+  },
+  {
+    "file": "sensor.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "sensor_adelante.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "sopa_nominales.html",
+    "commit": "Update sopa_nominales.html",
+    "updated": "6 hours ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "sopa_nominales_v4.html",
+    "commit": "Add files via upload",
+    "updated": "5 hours ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "sorteo_verbos_pas_perf.html",
+    "commit": "Add files via upload",
+    "updated": "7 hours ago",
+    "cat": "quechua_aymara"
+  },
+  {
+    "file": "tabla_z_v3(1).html",
+    "commit": "Add files via upload",
+    "updated": "3 days ago",
+    "cat": "mate_estadistica"
+  },
+  {
+    "file": "texto_a_voz.html",
+    "commit": "Update texto_a_voz.html",
+    "updated": "4 months ago",
+    "cat": "herramientas_util"
+  },
+  {
+    "file": "unidad1_introduccion_bd.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "bases_datos"
+  },
+  {
+    "file": "unidad2_modelo_relacional.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "bases_datos"
+  },
+  {
+    "file": "unidad3_lenguaje_sql.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "bases_datos"
+  },
+  {
+    "file": "verbos_ingles_audio_dual.html",
+    "commit": "Add files via upload",
+    "updated": "4 months ago",
+    "cat": "ingles"
+  },
+  {
+    "file": "x.html",
+    "commit": "Add initial HTML structure for resource portal",
+    "updated": "3 months ago",
+    "cat": "herramientas_util"
+  }
+];
+
+        const CATEGORIES = [
+            { id: "all", label: "Todos" },
+            { id: "quechua_aymara", label: "Quechua y Aymara" },
+            { id: "salud_quechua", label: "Salud, Optometría y Qhurakuna" },
+            { id: "qhurakuna_img", label: "Imágenes Plantas (JPG)" },
+            { id: "mate_estadistica", label: "Matemática y Estadística" },
+            { id: "bases_datos", label: "Bases de Datos y SQL" },
+            { id: "ingles", label: "Inglés" },
+            { id: "herramientas_util", label: "Herramientas, Audio y PDF" },
+            { id: "docs_sql", label: "Documentación y Scripts" }
         ];
 
-        // Categories Configuration
-        const CATEGORIES = {
-            ALL: "Todos",
-            QUECHUA_AYMARA: "Quechua y Aymara",
-            CARATULAS: "Carátulas & Diseño",
-            AUDIO_MEDIA: "Audio y PDF",
-            DATABASE_DEV: "Bases de Datos & Dev",
-            JUEGOS_EDUCATIVOS: "Juegos Interactivos",
-            UTILIDADES: "Utilidades & Sensores"
-        };
+        const CAT_LABELS = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
 
-        // File categorization function
-        function categorizeFile(filename) {
-            const lower = filename.toLowerCase();
+        let currentCat = "all";
+        let currentQuery = "";
 
-            if (lower.includes("quechua") || lower.includes("aymara") || lower.includes("sufijos") || 
-                lower.includes("nuqanchik") || lower.includes("maypi") || lower.includes("pataman") || 
-                lower.includes("vocabulario") || lower.includes("sopa_nominales") || lower.includes("mnemotecnica")) {
-                return CATEGORIES.QUECHUA_AYMARA;
-            }
-            if (lower.includes("caratula")) {
-                return CATEGORIES.CARATULAS;
-            }
-            if (lower.includes("mp3") || lower.includes("grabadora") || lower.includes("reproductor") || 
-                lower.includes("pdf") || lower.includes("texto_a_voz") || lower.endsWith(".jpg")) {
-                return CATEGORIES.AUDIO_MEDIA;
-            }
-            if (lower.includes("bd") || lower.includes("sql") || lower.includes("base_de_datos") || 
-                lower.includes("relacional") || lower.includes("github") || lower.includes("code")) {
-                return CATEGORIES.DATABASE_DEV;
-            }
-            if (lower.includes("ahorcado") || lower.includes("memorama") || lower.includes("ninja") || 
-                lower.includes("globos") || lower.includes("laberinto") || lower.includes("cuestionario") || 
-                lower.includes("venn") || lower.includes("moustro")) {
-                return CATEGORIES.JUEGOS_EDUCATIVOS;
-            }
-            return CATEGORIES.UTILIDADES;
+        function prettifyTitle(filename) {
+            const noExt = filename.replace(/\.[^.]+$/, "");
+            return noExt
+                .replace(/^a_|^b_|^que_/, "")
+                .replace(/_/g, " ")
+                .replace(/\w/g, ch => ch.toUpperCase());
         }
 
-        // Get File Icon & Color based on category or extension
-        function getFileMeta(filename, category) {
-            const ext = filename.split('.').pop().toLowerCase();
-
-            if (ext === 'jpg' || ext === 'png') {
-                return { icon: 'fa-regular fa-file-image', color: 'text-amber-400', bg: 'bg-amber-500/10' };
-            }
-            if (filename === 'LICENSE') {
-                return { icon: 'fa-solid fa-file-contract', color: 'text-slate-400', bg: 'bg-slate-500/10' };
-            }
-
-            switch(category) {
-                case CATEGORIES.QUECHUA_AYMARA:
-                    return { icon: 'fa-solid fa-language', color: 'text-indigo-400', bg: 'bg-indigo-500/10' };
-                case CATEGORIES.CARATULAS:
-                    return { icon: 'fa-solid fa-id-card', color: 'text-cyan-400', bg: 'bg-cyan-500/10' };
-                case CATEGORIES.AUDIO_MEDIA:
-                    return { icon: filename.includes('mp3') || filename.includes('grabadora') ? 'fa-solid fa-headphones' : 'fa-solid fa-file-pdf', color: 'text-pink-400', bg: 'bg-pink-500/10' };
-                case CATEGORIES.DATABASE_DEV:
-                    return { icon: 'fa-solid fa-database', color: 'text-emerald-400', bg: 'bg-emerald-500/10' };
-                case CATEGORIES.JUEGOS_EDUCATIVOS:
-                    return { icon: 'fa-solid fa-gamepad', color: 'text-purple-400', bg: 'bg-purple-500/10' };
-                default:
-                    return { icon: 'fa-solid fa-code', color: 'text-blue-400', bg: 'bg-blue-500/10' };
-            }
+        function getExtension(filename) {
+            const m = filename.match(/\.([^.]+)$/);
+            return m ? m[1].toLowerCase() : "doc";
         }
 
-        // Processed Dataset
-        const filesData = rawFileList.map(name => {
-            const category = categorizeFile(name);
-            const meta = getFileMeta(name, category);
-            return {
-                name,
-                category,
-                icon: meta.icon,
-                color: meta.color,
-                bgColor: meta.bg
-            };
-        });
-
-        // App State
-        let currentCategory = CATEGORIES.ALL;
-        let searchQuery = "";
-        let currentViewMode = "grid";
-
-        // DOM Elements
-        const cardsGrid = document.getElementById("cardsGrid");
-        const listView = document.getElementById("listView");
-        const emptyState = document.getElementById("emptyState");
-        const searchInput = document.getElementById("searchInput");
-        const clearSearchBtn = document.getElementById("clearSearch");
-        const visibleCountEl = document.getElementById("visibleCount");
-        const categoryPillsContainer = document.getElementById("categoryPills");
-
-        // Initialize Stats
-        function initStats() {
-            document.getElementById("stat-total").textContent = filesData.length;
-            document.getElementById("stat-quechua").textContent = filesData.filter(f => f.category === CATEGORIES.QUECHUA_AYMARA).length;
-            document.getElementById("stat-db").textContent = filesData.filter(f => f.category === CATEGORIES.DATABASE_DEV).length;
-            document.getElementById("stat-media").textContent = filesData.filter(f => f.category === CATEGORIES.AUDIO_MEDIA).length;
+        function isRecent(updated) {
+            return /hour|day|week/i.test(updated);
         }
 
-        // Render Category Pills
-        function renderCategoryPills() {
-            const categories = [CATEGORIES.ALL, ...Object.values(CATEGORIES).filter(c => c !== CATEGORIES.ALL)];
-            
-            categoryPillsContainer.innerHTML = categories.map(cat => {
-                const isActive = cat === currentCategory;
-                const count = cat === CATEGORIES.ALL ? filesData.length : filesData.filter(f => f.category === cat).length;
-                return `
-                    <button onclick="selectCategory('${cat}')" 
-                        class="whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all ${
-                            isActive 
-                            ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/20' 
-                            : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800'
-                        }">
-                        ${cat} <span class="ml-1 opacity-70 text-[10px]">(${count})</span>
-                    </button>
-                `;
-            }).join('');
+        function renderStats() {
+            const total = FILES_DATA.length;
+            const htmlCount = FILES_DATA.filter(x => x.file.endsWith(".html")).length;
+            const imgCount = FILES_DATA.filter(x => x.file.endsWith(".jpg")).length;
+            const recentCount = FILES_DATA.filter(x => isRecent(x.updated)).length;
+
+            document.getElementById("footer-total").innerText = total;
+            document.getElementById("hero-stats").innerHTML = `
+                <span class="stat-pill">Total: ${total} archivos</span>
+                <span class="stat-pill">${htmlCount} apps HTML</span>
+                <span class="stat-pill">${imgCount} imágenes</span>
+                <span class="stat-pill">${recentCount} recientes</span>
+            `;
         }
 
-        // Render Cards and List Items
-        function renderFiles() {
-            const filtered = filesData.filter(file => {
-                const matchesCategory = currentCategory === CATEGORIES.ALL || file.category === currentCategory;
-                const matchesSearch = file.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                                     file.category.toLowerCase().includes(searchQuery.toLowerCase());
-                return matchesCategory && matchesSearch;
+        function renderTabs() {
+            const tabsEl = document.getElementById("category-tabs");
+            tabsEl.innerHTML = "";
+            CATEGORIES.forEach(cat => {
+                const count = cat.id === "all"
+                    ? FILES_DATA.length
+                    : FILES_DATA.filter(x => x.cat === cat.id).length;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "cat-tab" + (currentCat === cat.id ? " active" : "");
+                btn.innerText = `${cat.label} (${count})`;
+                btn.addEventListener("click", () => {
+                    currentCat = cat.id;
+                    renderTabs();
+                    renderCards();
+                });
+                tabsEl.appendChild(btn);
+            });
+        }
+
+        function renderCards() {
+            const container = document.getElementById("files-container");
+            container.innerHTML = "";
+
+            const q = currentQuery.trim().toLowerCase();
+            const filtered = FILES_DATA.filter(item => {
+                const matchCat = currentCat === "all" || item.cat === currentCat;
+                if (!matchCat) return false;
+                if (!q) return true;
+                return (
+                    item.file.toLowerCase().includes(q) ||
+                    prettifyTitle(item.file).toLowerCase().includes(q) ||
+                    item.commit.toLowerCase().includes(q) ||
+                    item.updated.toLowerCase().includes(q)
+                );
             });
 
-            visibleCountEl.textContent = filtered.length;
+            document.getElementById("results-counter").innerText =
+                `Mostrando ${filtered.length} de ${FILES_DATA.length} archivos`;
 
-            if (filtered.length === 0) {
-                cardsGrid.classList.add("hidden");
-                listView.classList.add("hidden");
-                emptyState.classList.remove("hidden");
-                return;
-            }
+            filtered.forEach(item => {
+                const ext = getExtension(item.file);
+                const href = encodeURI(item.file);
+                const card = document.createElement("a");
+                card.className = "file-card";
+                card.href = href;
+                card.target = "_blank";
+                card.rel = "noopener noreferrer";
+                card.title = `${item.file} — ${item.commit} (${item.updated})`;
 
-            emptyState.classList.add("hidden");
+                const iconHtml = ext === "jpg"
+                    ? `<img src="${href}" alt="${item.file}" class="thumb-img" loading="lazy">`
+                    : `<div class="file-icon ext-${["html","sql","md"].includes(ext) ? ext : "doc"}">${ext}</div>`;
 
-            // Render Cards
-            cardsGrid.innerHTML = filtered.map(file => `
-                <div class="glass-card rounded-2xl p-5 flex flex-col justify-between group">
-                    <div>
-                        <div class="flex items-start justify-between gap-3 mb-3">
-                            <div class="w-10 h-10 rounded-xl ${file.bgColor} flex items-center justify-center ${file.color} text-lg">
-                                <i class="${file.icon}"></i>
-                            </div>
-                            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 border border-slate-700/50">
-                                ${file.category}
-                            </span>
-                        </div>
-                        <h3 class="font-semibold text-slate-100 text-sm mb-1 group-hover:text-indigo-300 transition-colors break-all line-clamp-2">
-                            ${file.name}
-                        </h3>
-                    </div>
+                const recentBadge = isRecent(item.updated)
+                    ? `<span class="recent-dot">● ${item.updated}</span>`
+                    : `<span>${item.updated}</span>`;
 
-                    <div class="mt-4 pt-3 border-t border-slate-800/60 flex items-center justify-between">
-                        <span class="text-[11px] text-slate-500 font-mono">
-                            ${file.name.split('.').pop().toUpperCase()}
-                        </span>
-                        <a href="${file.name}" target="_blank" class="btn-glow px-3 py-1.5 rounded-lg bg-indigo-600/80 hover:bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-md shadow-indigo-600/20">
-                            <span>Abrir</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                        </a>
-                    </div>
-                </div>
-            `).join('');
-
-            // Render List View
-            listView.innerHTML = filtered.map(file => `
-                <div class="glass-panel p-3.5 rounded-xl flex items-center justify-between gap-4 hover:border-slate-700 transition-all group">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-9 h-9 rounded-lg ${file.bgColor} flex items-center justify-center ${file.color} text-base shrink-0">
-                            <i class="${file.icon}"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <h4 class="text-sm font-semibold text-slate-200 group-hover:text-indigo-300 transition-colors truncate">
-                                ${file.name}
-                            </h4>
-                            <span class="text-[11px] text-slate-400">
-                                ${file.category}
-                            </span>
+                card.innerHTML = `
+                    <div class="card-top">
+                        ${iconHtml}
+                        <div class="file-meta">
+                            <div class="file-title">${prettifyTitle(item.file)}</div>
+                            <div class="file-name-raw">${item.file}</div>
                         </div>
                     </div>
-
-                    <a href="${file.name}" target="_blank" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0">
-                        <span>Abrir recurso</span>
-                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                    </a>
-                </div>
-            `).join('');
-
-            if (currentViewMode === 'grid') {
-                cardsGrid.classList.remove("hidden");
-                listView.classList.add("hidden");
-            } else {
-                cardsGrid.classList.add("hidden");
-                listView.classList.remove("hidden");
-            }
+                    <div class="card-bottom">
+                        <span class="badge-cat">${CAT_LABELS[item.cat] || "Archivo"}</span>
+                        ${recentBadge}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
         }
 
-        // Category Selection
-        function selectCategory(category) {
-            currentCategory = category;
-            renderCategoryPills();
-            renderFiles();
-        }
+        document.addEventListener("DOMContentLoaded", () => {
+            renderStats();
+            renderTabs();
+            renderCards();
 
-        // View Mode Switcher
-        function setViewMode(mode) {
-            currentViewMode = mode;
-            const btnGrid = document.getElementById("btnGridView");
-            const btnList = document.getElementById("btnListView");
+            document.getElementById("search-box").addEventListener("input", (e) => {
+                currentQuery = e.target.value || "";
+                renderCards();
+            });
 
-            if (mode === 'grid') {
-                btnGrid.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 transition-all";
-                btnList.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all";
-            } else {
-                btnList.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 transition-all";
-                btnGrid.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all";
-            }
-            renderFiles();
-        }
+            const container = document.getElementById("files-container");
+            const btnGrid = document.getElementById("btn-grid");
+            const btnList = document.getElementById("btn-list");
 
-        // Search Input Handlers
-        searchInput.addEventListener("input", (e) => {
-            searchQuery = e.target.value.trim();
-            clearSearchBtn.classList.toggle("hidden", searchQuery === "");
-            renderFiles();
-        });
+            btnGrid.addEventListener("click", () => {
+                container.classList.remove("list-mode");
+                btnGrid.classList.add("active");
+                btnList.classList.remove("active");
+            });
 
-        function clearSearchInput() {
-            searchInput.value = "";
-            searchQuery = "";
-            clearSearchBtn.classList.add("hidden");
-            renderFiles();
-        }
-
-        function resetFilters() {
-            searchInput.value = "";
-            searchQuery = "";
-            currentCategory = CATEGORIES.ALL;
-            clearSearchBtn.classList.add("hidden");
-            renderCategoryPills();
-            renderFiles();
-        }
-
-        // Init on Load
-        window.addEventListener("DOMContentLoaded", () => {
-            initStats();
-            renderCategoryPills();
-            renderFiles();
+            btnList.addEventListener("click", () => {
+                container.classList.add("list-mode");
+                btnList.classList.add("active");
+                btnGrid.classList.remove("active");
+            });
         });
     </script>
 </body>
