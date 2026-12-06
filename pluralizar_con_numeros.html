@@ -5,16 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Juego de Conteo en Quechua</title>
     <style>
+        :root {
+            --primary: #007bff;
+            --primary-dark: #0056b3;
+            --success: #1e7e34;
+            --danger: #dc3545;
+            --danger-dark: #c82333;
+            --bg-page: #f0f8ff;
+            --bg-card: #ffffff;
+            --bg-stage: #e6f7ff;
+            --bg-subtle: #f8f9fa;
+            --text-main: #222;
+            --border: #d0d7de;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
-            background-color: #f0f8ff;
-            color: #333;
+            padding: 20px 12px;
+            background-color: var(--bg-page);
+            color: var(--text-main);
             text-align: center;
         }
 
@@ -22,13 +41,203 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 20px;
-            padding: 20px;
+            gap: 18px;
+            padding: 24px;
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 680px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Pantalla de inicio */
+        .setup-box {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            text-align: left;
+        }
+
+        .setup-header {
+            text-align: center;
+        }
+
+        .setup-header h1 {
+            margin: 0 0 6px;
+            font-size: 2em;
+        }
+
+        .setup-header p {
+            margin: 0;
+            color: #555;
+        }
+
+        .count-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .count-btn {
+            flex: 1;
+            padding: 10px 14px;
+            border: 2px solid var(--primary);
             background-color: #fff;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-            width: 90%;
-            max-width: 600px;
+            color: var(--primary);
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .count-btn.active {
+            background-color: var(--primary);
+            color: #fff;
+        }
+
+        .players-inputs,
+        .config-row {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+
+        .input-group input {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1em;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+        }
+
+        .helper-note {
+            font-size: 0.85em;
+            color: #555;
+        }
+
+        .primary-btn {
+            background-color: var(--primary);
+            color: #fff;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.05em;
+            font-weight: bold;
+            width: 100%;
+            transition: background-color 0.25s ease;
+        }
+
+        .primary-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* Cabecera del juego y marcador */
+        .game-top {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background-color: #eef6ff;
+            border-left: 5px solid var(--primary);
+            padding: 10px 14px;
+            border-radius: 6px;
+            text-align: left;
+        }
+
+        .turn-banner {
+            font-size: 1.08em;
+            font-weight: bold;
+        }
+
+        .progress-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .progress-badge {
+            font-size: 0.9em;
+            font-weight: bold;
+            background-color: #fff;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid #b6d4fe;
+            color: var(--primary-dark);
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            width: 100%;
+        }
+
+        .score-card {
+            background-color: var(--bg-subtle);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: left;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .score-card.active-turn {
+            border-color: var(--primary);
+            background-color: #e9f3ff;
+            transform: translateY(-2px);
+        }
+
+        .score-card .player-name {
+            font-weight: bold;
+            font-size: 1em;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .score-card .player-stats {
+            font-size: 0.9em;
+            color: #444;
+        }
+
+        /* Escenario de pregunta */
+        .question {
+            font-size: 2.2em;
+            font-weight: bold;
+            margin: 4px 0;
         }
 
         .image-container {
@@ -37,22 +246,17 @@
             justify-content: center;
             align-items: center;
             width: 100%;
-            min-height: 200px;
+            min-height: 180px;
             border: 2px solid #ccc;
             border-radius: 8px;
-            padding: 10px;
-            background-color: #e6f7ff;
-            gap: 10px;
+            padding: 14px;
+            background-color: var(--bg-stage);
+            gap: 12px;
         }
 
         .image-container span {
-            font-size: 30px;
-        }
-
-        .question {
-            font-size: 3em;
-            font-weight: bold;
-            margin-bottom: 10px;
+            font-size: 32px;
+            line-height: 1.1;
         }
 
         .options-container {
@@ -63,78 +267,222 @@
         }
 
         .option {
-            background-color: #007bff;
+            background-color: var(--primary);
             color: #fff;
-            padding: 10px 20px;
+            padding: 11px 20px;
             border: none;
-            border-radius: 5px;
+            border-radius: 6px;
             cursor: pointer;
-            font-size: 1em;
-            transition: background-color 0.3s ease;
+            font-size: 1.05em;
+            transition: background-color 0.25s ease;
         }
 
         .option:hover:not(:disabled) {
-            background-color: #0056b3;
+            background-color: var(--primary-dark);
+        }
+
+        .option:disabled {
+            opacity: 0.75;
+            cursor: default;
         }
 
         .feedback {
-            margin-top: 20px;
-            font-size: 1.2em;
+            min-height: 28px;
+            font-size: 1.15em;
             font-weight: bold;
         }
 
         .correct {
-            color: green;
+            color: var(--success);
         }
 
         .incorrect {
-            color: red;
+            color: var(--danger);
+        }
+
+        .actions-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
         }
 
         #end-game-btn {
-            margin-top: 20px;
-            background-color: #dc3545;
+            background-color: var(--danger);
             color: white;
             padding: 10px 20px;
             border: none;
-            border-radius: 5px;
+            border-radius: 6px;
             cursor: pointer;
             font-size: 1em;
+            font-weight: bold;
         }
 
         #end-game-btn:hover {
-            background-color: #c82333;
+            background-color: var(--danger-dark);
         }
 
-        .history-container {
-            margin-top: 30px;
-            padding: 20px;
-            background-color: #f8f9fa;
+        /* Pantalla final de resultados e historial */
+        .results-box {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            text-align: left;
+        }
+
+        .results-box h2 {
+            margin: 0;
+            text-align: center;
+            font-size: 1.8em;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .summary-card {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border);
             border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-            width: 90%;
-            max-width: 600px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .summary-card h3 {
+            margin: 0 0 6px;
+            font-size: 1.1em;
+        }
+
+        .percentage-badge {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 6px 0;
+        }
+
+        .history-section {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .history-section h3 {
+            margin: 0 0 10px;
+            font-size: 1.15em;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
         }
 
         .history-item {
-            padding: 8px;
-            border-bottom: 1px solid #e9ecef;
-            text-align: left;
+            padding: 8px 4px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.95em;
+            line-height: 1.45;
         }
 
         .history-item:last-child {
             border-bottom: none;
+        }
+
+        .empty-msg {
+            color: #666;
+            font-style: italic;
+            margin: 6px 0;
+        }
+
+        .secondary-btn {
+            background-color: #495057;
+            color: #fff;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+        }
+
+        .secondary-btn:hover {
+            background-color: #343a40;
+        }
+
+        @media print {
+            body {
+                background-color: #fff;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <h1 class="question">¿Cuántos hay?</h1>
-        <div class="image-container" id="image-container"></div>
-        <div class="options-container" id="options-container"></div>
-        <div class="feedback" id="feedback-message"></div>
-        <button id="end-game-btn">Terminar juego</button>
+        <!-- 1. CONFIGURACIÓN INICIAL -->
+        <section id="setup-screen" class="setup-box">
+            <div class="setup-header">
+                <h1>Juego de Conteo en Quechua</h1>
+                <p>Configura los participantes (mínimo 1, máximo 3) y la cantidad de preguntas por participante.</p>
+            </div>
+
+            <div>
+                <label style="font-weight: bold;">Cantidad de participantes:</label>
+                <div class="count-selector" role="group" aria-label="Cantidad de participantes">
+                    <button type="button" class="count-btn" data-count="1">1 Participante</button>
+                    <button type="button" class="count-btn active" data-count="2">2 Participantes</button>
+                    <button type="button" class="count-btn" data-count="3">3 Participantes</button>
+                </div>
+            </div>
+
+            <div id="players-inputs" class="players-inputs"></div>
+
+            <div class="config-row">
+                <div class="input-group">
+                    <label id="question-count-label" for="question-count-input">Preguntas por participante (máx. 0):</label>
+                    <input type="number" id="question-count-input" min="1" value="5">
+                    <span id="total-questions-preview" class="helper-note">Total de preguntas en la partida: 0</span>
+                </div>
+            </div>
+
+            <button type="button" id="start-game-btn" class="primary-btn">Iniciar juego</button>
+        </section>
+
+        <!-- 2. PANTALLA DE JUEGO -->
+        <section id="game-screen" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px;">
+            <div class="game-top">
+                <div class="status-bar">
+                    <div id="turn-banner" class="turn-banner">Turno de: Participante 1</div>
+                    <div class="progress-group">
+                        <div id="player-progress-badge" class="progress-badge">Jugador: 1 de 5</div>
+                        <div id="total-progress-badge" class="progress-badge">Global: 1 de 10</div>
+                    </div>
+                </div>
+                <div id="scoreboard" class="scoreboard"></div>
+            </div>
+
+            <h2 class="question">¿Cuántos hay?</h2>
+            <div class="image-container" id="image-container"></div>
+            <div class="options-container" id="options-container"></div>
+            <div class="feedback" id="feedback-message"></div>
+
+            <div class="actions-row">
+                <button type="button" id="end-game-btn">Terminar juego</button>
+            </div>
+        </section>
+
+        <!-- 3. PANTALLA FINAL DE RESULTADOS -->
+        <section id="results-screen" class="results-box hidden"></section>
     </div>
 
     <script>
@@ -436,32 +784,303 @@
             { name: 'jisq\'un papa', count: 9, image: '🥔' },
             { name: 'chunka papa', count: 10, image: '🥔' },
             { name: 'chunka juk papa', count: 11, image: '🥔' },
-            { name: 'chunka iskay papa', count: 12, image: '🥔' },
+            { name: 'chunka iskay papa', count: 12, image: '🥔' }
         ];
 
+        // Referencias DOM
+        const setupScreen = document.getElementById('setup-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultsScreen = document.getElementById('results-screen');
+
+        const countButtons = document.querySelectorAll('.count-btn');
+        const playersInputsContainer = document.getElementById('players-inputs');
+        const questionCountLabel = document.getElementById('question-count-label');
+        const questionCountInput = document.getElementById('question-count-input');
+        const totalQuestionsPreview = document.getElementById('total-questions-preview');
+        const startGameBtn = document.getElementById('start-game-btn');
+
+        const turnBanner = document.getElementById('turn-banner');
+        const playerProgressBadge = document.getElementById('player-progress-badge');
+        const totalProgressBadge = document.getElementById('total-progress-badge');
+        const scoreboard = document.getElementById('scoreboard');
         const imageContainer = document.getElementById('image-container');
         const optionsContainer = document.getElementById('options-container');
         const feedbackMessage = document.getElementById('feedback-message');
         const endGameBtn = document.getElementById('end-game-btn');
 
-        let currentQuestion;
-        let history = [];
+        // Estado del juego
+        let selectedPlayerCount = 2;
+        let players = [];
+        let currentTurnIndex = 0;
+        let questionQueue = [];
+        let questionsPerPlayer = 5;
+        let totalTargetQuestions = 10;
+        let answeredQuestionsCount = 0;
+        let currentQuestion = null;
+        let nextQuestionTimeout = null;
+        let isAnsweringLocked = false;
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
         function shuffleArray(array) {
-            for (let i = array.length - 1; i > 0; i--) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                [array[i], array[j]] = [array[j], array[i]];
+                [copy[i], copy[j]] = [copy[j], copy[i]];
             }
+            return copy;
+        }
+
+        function extractNoun(itemName) {
+            const parts = String(itemName).trim().split(/\s+/);
+            return parts.length > 0 ? parts[parts.length - 1] : '';
+        }
+
+        // Genera opciones menos obvias combinando:
+        // 1) Mismo sustantivo con cantidades cercanas (±1, ±2, luego otras)
+        // 2) Misma cantidad (o cercana) con distinto sustantivo
+        function buildTrickyOptions(targetItem, totalOptions = 4) {
+            const targetNoun = extractNoun(targetItem.name);
+            const selectedNames = new Set([targetItem.name]);
+            const distractors = [];
+
+            const sameNounDifferentCount = database
+                .filter(item => extractNoun(item.name) === targetNoun && item.name !== targetItem.name)
+                .map(item => ({
+                    item,
+                    diff: Math.abs(item.count - targetItem.count),
+                    jitter: Math.random()
+                }))
+                .sort((a, b) => (a.diff - b.diff) || (a.jitter - b.jitter));
+
+            const sameCountDifferentNoun = shuffleArray(
+                database.filter(item => item.count === targetItem.count && item.name !== targetItem.name)
+            );
+
+            const nearCountDifferentNoun = database
+                .filter(item =>
+                    extractNoun(item.name) !== targetNoun &&
+                    Math.abs(item.count - targetItem.count) <= 2 &&
+                    item.name !== targetItem.name
+                )
+                .map(item => ({
+                    item,
+                    diff: Math.abs(item.count - targetItem.count),
+                    jitter: Math.random()
+                }))
+                .sort((a, b) => (a.diff - b.diff) || (a.jitter - b.jitter));
+
+            // Priorizar 2 del mismo sustantivo con cantidad cercana y 1 de misma/cercana cantidad con otro sustantivo
+            for (const entry of sameNounDifferentCount) {
+                if (distractors.length >= 2) break;
+                if (!selectedNames.has(entry.item.name)) {
+                    selectedNames.add(entry.item.name);
+                    distractors.push(entry.item.name);
+                }
+            }
+
+            for (const item of sameCountDifferentNoun) {
+                if (distractors.length >= totalOptions - 1) break;
+                if (!selectedNames.has(item.name)) {
+                    selectedNames.add(item.name);
+                    distractors.push(item.name);
+                }
+            }
+
+            for (const entry of nearCountDifferentNoun) {
+                if (distractors.length >= totalOptions - 1) break;
+                if (!selectedNames.has(entry.item.name)) {
+                    selectedNames.add(entry.item.name);
+                    distractors.push(entry.item.name);
+                }
+            }
+
+            for (const entry of sameNounDifferentCount) {
+                if (distractors.length >= totalOptions - 1) break;
+                if (!selectedNames.has(entry.item.name)) {
+                    selectedNames.add(entry.item.name);
+                    distractors.push(entry.item.name);
+                }
+            }
+
+            for (const item of shuffleArray(database)) {
+                if (distractors.length >= totalOptions - 1) break;
+                if (!selectedNames.has(item.name)) {
+                    selectedNames.add(item.name);
+                    distractors.push(item.name);
+                }
+            }
+
+            return shuffleArray([targetItem.name, ...distractors.slice(0, totalOptions - 1)]);
+        }
+
+        function getMaxPerPlayer(playerCount = selectedPlayerCount) {
+            const safePlayers = Math.max(1, Math.min(3, Number(playerCount) || 1));
+            return Math.max(1, Math.floor(database.length / safePlayers));
+        }
+
+        function clampQuestionsPerPlayer(rawValue, playerCount = selectedPlayerCount) {
+            const maxPerPlayer = getMaxPerPlayer(playerCount);
+            const parsed = parseInt(rawValue, 10);
+            if (isNaN(parsed) || parsed < 1) return 1;
+            if (parsed > maxPerPlayer) return maxPerPlayer;
+            return parsed;
+        }
+
+        function updateQuestionLimitConfig() {
+            const maxPerPlayer = getMaxPerPlayer(selectedPlayerCount);
+            questionCountLabel.textContent = `Preguntas por participante (máx. ${maxPerPlayer}):`;
+            questionCountInput.min = 1;
+            questionCountInput.max = maxPerPlayer;
+
+            const clamped = clampQuestionsPerPlayer(questionCountInput.value, selectedPlayerCount);
+            questionCountInput.value = clamped;
+
+            const totalPlanned = clamped * selectedPlayerCount;
+            totalQuestionsPreview.textContent = `Total de preguntas en la partida: ${totalPlanned} (${clamped} × ${selectedPlayerCount} participante${selectedPlayerCount > 1 ? 's' : ''})`;
+        }
+
+        function renderPlayerInputs(count) {
+            const clamped = Math.max(1, Math.min(3, Number(count) || 1));
+            selectedPlayerCount = clamped;
+
+            countButtons.forEach(btn => {
+                btn.classList.toggle('active', Number(btn.dataset.count) === clamped);
+            });
+
+            const existingValues = Array.from(playersInputsContainer.querySelectorAll('input')).map(inp => inp.value);
+            playersInputsContainer.innerHTML = '';
+
+            for (let i = 0; i < clamped; i++) {
+                const div = document.createElement('div');
+                div.className = 'input-group';
+
+                const label = document.createElement('label');
+                label.setAttribute('for', `player-input-${i}`);
+                label.textContent = `Nombre del participante ${i + 1}:`;
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = `player-input-${i}`;
+                input.maxLength = 30;
+                input.placeholder = `Participante ${i + 1}`;
+                input.value = existingValues[i] || '';
+
+                div.appendChild(label);
+                div.appendChild(input);
+                playersInputsContainer.appendChild(div);
+            }
+
+            updateQuestionLimitConfig();
+        }
+
+        function getNextAvailableTurnIndex(startIndex = 0) {
+            if (players.length === 0) return -1;
+            for (let offset = 0; offset < players.length; offset++) {
+                const idx = (startIndex + offset) % players.length;
+                if (players[idx].totalCount < players[idx].targetCount) {
+                    return idx;
+                }
+            }
+            return -1;
+        }
+
+        function startGame() {
+            const inputs = Array.from(playersInputsContainer.querySelectorAll('input'));
+            const count = Math.max(1, Math.min(3, inputs.length));
+
+            questionsPerPlayer = clampQuestionsPerPlayer(questionCountInput.value, count);
+            questionCountInput.value = questionsPerPlayer;
+            totalTargetQuestions = questionsPerPlayer * count;
+
+            questionQueue = shuffleArray(database).slice(0, totalTargetQuestions);
+            answeredQuestionsCount = 0;
+
+            players = [];
+            for (let i = 0; i < count; i++) {
+                const rawName = (inputs[i]?.value || '').trim();
+                players.push({
+                    id: i,
+                    name: rawName || `Participante ${i + 1}`,
+                    correctCount: 0,
+                    totalCount: 0,
+                    targetCount: questionsPerPlayer,
+                    history: []
+                });
+            }
+
+            currentTurnIndex = getNextAvailableTurnIndex(0);
+            isAnsweringLocked = false;
+
+            setupScreen.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+
+            renderScoreboard();
+            generateQuestion();
+        }
+
+        function renderScoreboard() {
+            if (currentTurnIndex < 0 || !players[currentTurnIndex]) return;
+
+            const activePlayer = players[currentTurnIndex];
+            turnBanner.textContent = `Turno de: ${activePlayer.name}`;
+
+            const currentPlayerQuestionNum = Math.min(activePlayer.totalCount + 1, activePlayer.targetCount);
+            playerProgressBadge.textContent = `Jugador: ${currentPlayerQuestionNum} de ${activePlayer.targetCount}`;
+
+            const currentGlobalQuestionNum = Math.min(answeredQuestionsCount + 1, totalTargetQuestions);
+            totalProgressBadge.textContent = `Global: ${currentGlobalQuestionNum} de ${totalTargetQuestions}`;
+
+            scoreboard.innerHTML = '';
+            players.forEach((player, idx) => {
+                const card = document.createElement('div');
+                card.className = 'score-card' + (idx === currentTurnIndex ? ' active-turn' : '');
+
+                const pct = player.totalCount > 0
+                    ? ((player.correctCount / player.totalCount) * 100).toFixed(1)
+                    : '0.0';
+
+                card.innerHTML = `
+                    <div class="player-name">${escapeHTML(player.name)}</div>
+                    <div class="player-stats">
+                        Preguntas: <strong>${player.totalCount}/${player.targetCount}</strong><br>
+                        Aciertos: <strong>${player.correctCount}/${player.totalCount}</strong> (${pct}%)
+                    </div>
+                `;
+                scoreboard.appendChild(card);
+            });
         }
 
         function generateQuestion() {
+            currentTurnIndex = getNextAvailableTurnIndex(currentTurnIndex);
+
+            if (
+                currentTurnIndex === -1 ||
+                answeredQuestionsCount >= totalTargetQuestions ||
+                answeredQuestionsCount >= questionQueue.length
+            ) {
+                endGame();
+                return;
+            }
+
+            isAnsweringLocked = false;
             imageContainer.innerHTML = '';
             optionsContainer.innerHTML = '';
             feedbackMessage.textContent = '';
-            
+            feedbackMessage.className = 'feedback';
             endGameBtn.disabled = false;
 
-            currentQuestion = database[Math.floor(Math.random() * database.length)];
+            renderScoreboard();
+
+            currentQuestion = questionQueue[answeredQuestionsCount];
 
             for (let i = 0; i < currentQuestion.count; i++) {
                 const span = document.createElement('span');
@@ -469,21 +1088,11 @@
                 imageContainer.appendChild(span);
             }
 
-            let options = new Set();
-            options.add(currentQuestion.name);
-
-            const incorrectItems = database.filter(item => item.name !== currentQuestion.name);
-            shuffleArray(incorrectItems);
-
-            for (let i = 0; options.size < 4 && i < incorrectItems.length; i++) {
-                options.add(incorrectItems[i].name);
-            }
-            
-            let shuffledOptions = Array.from(options);
-            shuffleArray(shuffledOptions);
+            const shuffledOptions = buildTrickyOptions(currentQuestion, 4);
 
             shuffledOptions.forEach(option => {
                 const button = document.createElement('button');
+                button.type = 'button';
                 button.textContent = option;
                 button.classList.add('option');
                 button.addEventListener('click', () => checkAnswer(option));
@@ -492,60 +1101,149 @@
         }
 
         function checkAnswer(selectedOption) {
-            let isCorrect = (selectedOption === currentQuestion.name);
-            history.push({
-                question: `${currentQuestion.count} ${currentQuestion.image}`,
-                answer: selectedOption,
-                correct: isCorrect
+            if (isAnsweringLocked) return;
+            isAnsweringLocked = true;
+
+            const activePlayer = players[currentTurnIndex];
+            const isCorrect = selectedOption === currentQuestion.name;
+
+            answeredQuestionsCount += 1;
+            activePlayer.totalCount += 1;
+            if (isCorrect) {
+                activePlayer.correctCount += 1;
+            }
+
+            activePlayer.history.push({
+                playerQuestionNumber: activePlayer.totalCount,
+                globalQuestionNumber: answeredQuestionsCount,
+                questionVisual: `${currentQuestion.count} ${currentQuestion.image}`,
+                correctAnswer: currentQuestion.name,
+                selectedAnswer: selectedOption,
+                isCorrect: isCorrect
             });
 
             if (isCorrect) {
-                feedbackMessage.textContent = '¡Correcto!';
+                feedbackMessage.textContent = `¡Correcto, ${activePlayer.name}!`;
                 feedbackMessage.classList.add('correct');
-                feedbackMessage.classList.remove('incorrect');
             } else {
                 feedbackMessage.textContent = `Incorrecto. La respuesta correcta era: ${currentQuestion.name}`;
                 feedbackMessage.classList.add('incorrect');
-                feedbackMessage.classList.remove('correct');
             }
 
             document.querySelectorAll('.option').forEach(button => {
                 button.disabled = true;
             });
-            
-            setTimeout(generateQuestion, 2000);
+
+            const nextIndex = getNextAvailableTurnIndex((currentTurnIndex + 1) % players.length);
+            const isFinished = nextIndex === -1 || answeredQuestionsCount >= totalTargetQuestions;
+
+            renderScoreboard();
+
+            const delay = isFinished ? 1400 : 1800;
+            nextQuestionTimeout = setTimeout(() => {
+                if (isFinished) {
+                    endGame();
+                } else {
+                    currentTurnIndex = nextIndex;
+                    generateQuestion();
+                }
+            }, delay);
         }
 
         function endGame() {
-            const container = document.querySelector('.container');
-            container.innerHTML = '';
-            
-            const historyContainer = document.createElement('div');
-            historyContainer.classList.add('history-container');
-            
-            const title = document.createElement('h2');
-            title.textContent = 'Historial de Respuestas';
-            historyContainer.appendChild(title);
-            
-            history.forEach((item, index) => {
-                const historyItem = document.createElement('div');
-                historyItem.classList.add('history-item');
-                let status = item.correct ? 'Correcto' : 'Incorrecto';
-                let statusColor = item.correct ? 'green' : 'red';
-                historyItem.innerHTML = `
-                    <strong>Pregunta ${index + 1}:</strong> ${item.question} <br>
-                    <strong>Tu respuesta:</strong> ${item.answer} <br>
-                    <strong>Estado:</strong> <span style="color:${statusColor};">${status}</span>
+            if (nextQuestionTimeout) {
+                clearTimeout(nextQuestionTimeout);
+                nextQuestionTimeout = null;
+            }
+            isAnsweringLocked = true;
+
+            gameScreen.classList.add('hidden');
+            setupScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+
+            let summaryCardsHTML = '';
+            let individualHistoriesHTML = '';
+
+            players.forEach(player => {
+                const pct = player.totalCount > 0
+                    ? ((player.correctCount / player.totalCount) * 100).toFixed(1)
+                    : '0.0';
+
+                summaryCardsHTML += `
+                    <div class="summary-card">
+                        <h3>${escapeHTML(player.name)}</h3>
+                        <div class="percentage-badge">${pct}%</div>
+                        <div>${player.correctCount} de ${player.totalCount} respondidas (${player.targetCount} asignadas)</div>
+                    </div>
                 `;
-                historyContainer.appendChild(historyItem);
+
+                let itemsHTML = '';
+                if (player.history.length === 0) {
+                    itemsHTML = `<p class="empty-msg">No respondió preguntas en esta partida.</p>`;
+                } else {
+                    itemsHTML = player.history.map(item => {
+                        const statusText = item.isCorrect ? 'Correcto' : 'Incorrecto';
+                        const statusColor = item.isCorrect ? 'green' : '#dc3545';
+                        return `
+                            <div class="history-item">
+                                <strong>Pregunta ${item.playerQuestionNumber} de ${player.targetCount}</strong> (Turno global #${item.globalQuestionNumber}): ${escapeHTML(item.questionVisual)}<br>
+                                <strong>Respuesta:</strong> ${escapeHTML(item.selectedAnswer)}
+                                ${!item.isCorrect ? ` <em>(Correcta: ${escapeHTML(item.correctAnswer)})</em>` : ''}<br>
+                                <strong>Estado:</strong> <span style="color:${statusColor}; font-weight:bold;">${statusText}</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                individualHistoriesHTML += `
+                    <div class="history-section">
+                        <h3>Historial de ${escapeHTML(player.name)} (${pct}%)</h3>
+                        ${itemsHTML}
+                    </div>
+                `;
             });
-            
-            container.appendChild(historyContainer);
+
+            resultsScreen.innerHTML = `
+                <h2>Resultados Finales</h2>
+                <p style="text-align:center; margin:0; color:#555;">
+                    Preguntas completadas: <strong>${answeredQuestionsCount}</strong> de <strong>${totalTargetQuestions}</strong>
+                    (${questionsPerPlayer} por participante)
+                </p>
+                <div class="summary-grid">${summaryCardsHTML}</div>
+                ${individualHistoriesHTML}
+                <div class="actions-row no-print" style="margin-top: 8px;">
+                    <button type="button" id="play-again-btn" class="primary-btn" style="max-width: 240px;">Jugar de nuevo</button>
+                    <button type="button" id="print-results-btn" class="secondary-btn">Imprimir / Guardar PDF</button>
+                </div>
+            `;
+
+            document.getElementById('play-again-btn').addEventListener('click', () => {
+                resultsScreen.classList.add('hidden');
+                setupScreen.classList.remove('hidden');
+                renderPlayerInputs(selectedPlayerCount);
+            });
+
+            document.getElementById('print-results-btn').addEventListener('click', () => {
+                window.print();
+            });
         }
 
+        // Eventos iniciales
+        countButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                renderPlayerInputs(Number(btn.dataset.count));
+            });
+        });
+
+        questionCountInput.addEventListener('input', updateQuestionLimitConfig);
+        questionCountInput.addEventListener('change', updateQuestionLimitConfig);
+
+        startGameBtn.addEventListener('click', startGame);
         endGameBtn.addEventListener('click', endGame);
 
-        document.addEventListener('DOMContentLoaded', generateQuestion);
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPlayerInputs(2);
+        });
     </script>
 
 </body>
