@@ -146,22 +146,21 @@
         }
 
         .card.matched {
-            background-color: #000;
-            color: #fff;
+            background-color: #fff;
             cursor: default;
-            transform: none;
+            transform: rotateY(180deg);
             pointer-events: none;
         }
 
         .card.matched .front {
-            background-color: #000;
-            color: #fff;
-            border: none;
+            background-color: #fff;
+            color: var(--pair-text-color, #1e293b);
+            border: 2px solid var(--pair-text-color, #64748b);
         }
-        
+
         .card.matched .back {
-            color: transparent; 
-            background-color: #000;
+            background-color: #fff;
+            color: transparent;
         }
 
         .hidden {
@@ -214,7 +213,15 @@
         const player2NameInput = document.getElementById('player2-name');
         const boardSizeSelect = document.getElementById('board-size');
         const startGameBtn = document.getElementById('start-game-btn');
-        
+
+        // Colores de texto legibles sobre fondo blanco; cada pareja comparte un mismo color
+        const pairTextColors = [
+            '#c0392b', '#2980b9', '#27ae60', '#8e44ad', '#d35400',
+            '#16a085', '#2c3e50', '#b71c1c', '#1a237e', '#004d40',
+            '#880e4f', '#33691e', '#e65100', '#01579b', '#4a148c',
+            '#3e2723', '#006064', '#1b5e20', '#ad1457', '#0277bd'
+        ];
+
         let cards = [];
         let flippedCards = [];
         let lockBoard = false;
@@ -360,6 +367,14 @@
             initializeGame();
         }
 
+        function getPairColor(pairId) {
+            if (pairId < pairTextColors.length) {
+                return pairTextColors[pairId];
+            }
+            const hue = (pairId * 47) % 360;
+            return `hsl(${hue}, 70%, 32%)`;
+        }
+
         function initializeGame() {
             gameBoard.style.gridTemplateColumns = `repeat(${boardSize}, 1fr)`;
             gameBoard.style.gridTemplateRows = `repeat(${boardSize}, 1fr)`;
@@ -444,9 +459,13 @@
         }
 
         function disableCards() {
+            const pairId = parseInt(flippedCards[0].dataset.pairId, 10);
+            const sharedColor = getPairColor(pairId);
+
             flippedCards.forEach(card => {
-                card.classList.add('matched');
+                card.style.setProperty('--pair-text-color', sharedColor);
                 card.classList.remove('flipped');
+                card.classList.add('matched');
             });
             matchedPairs++;
             resetFlippedCards();
