@@ -36,7 +36,7 @@
 
         .header-bar {
             width: 100%;
-            max-width: 1240px;
+            max-width: 1280px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
@@ -48,7 +48,7 @@
         h1 {
             color: var(--text);
             margin: 0;
-            font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+            font-size: clamp(1.35rem, 2.4vw, 1.8rem);
         }
 
         .header-subtitle {
@@ -58,7 +58,7 @@
         }
 
         #game-setup {
-            margin: 10px auto 20px;
+            margin: 12px auto 20px;
             text-align: center;
             background-color: var(--card);
             padding: 22px;
@@ -93,92 +93,86 @@
             align-items: stretch;
         }
 
-        /* --- Contenedor principal en columna (Paleta arriba + Tablero abajo) --- */
+        /* --- Contenedor principal: Paleta a la izquierda en una sola fila + Tablero a la derecha --- */
         .container {
             display: flex;
-            flex-direction: column;
-            gap: 14px;
+            flex-direction: row;
+            gap: 16px;
+            align-items: flex-start;
             padding: 14px;
             background-color: var(--card);
             border-radius: 12px;
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.09);
-            max-width: 1240px;
+            max-width: 1280px;
             width: 100%;
         }
 
-        /* --- Paleta de colores arriba en una fila --- */
+        /* --- Paleta a la izquierda en una sola fila (1 columna vertical) --- */
         .color-palette-container {
-            width: 100%;
-            padding: 12px 14px;
+            flex-shrink: 0;
+            width: clamp(118px, 16vw, 175px);
+            padding: 10px 8px;
             background-color: var(--panel);
             border-radius: 10px;
-            position: sticky;
-            top: 8px;
-            z-index: 20;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        }
-
-        .palette-header {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
+            flex-direction: column;
             align-items: center;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-
-        .palette-header-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .color-palette-container h2 {
-            margin: 0;
-            color: #444;
-            font-size: 1.02rem;
-        }
-
-        .palette-tip {
-            font-size: 0.78rem;
-            color: var(--muted);
+            gap: 6px;
         }
 
         #turn-indicator {
+            width: 100%;
             text-align: center;
-            font-size: 0.96em;
+            font-size: clamp(0.74rem, 1vw, 0.92rem);
             font-weight: bold;
             color: white;
             background-color: var(--primary);
-            padding: 6px 14px;
-            border-radius: 999px;
+            padding: 6px 6px;
+            border-radius: 7px;
+            word-break: break-word;
         }
 
-        /* Fila única de 11 colores */
+        .color-palette-container h2 {
+            margin: 2px 0 0;
+            text-align: center;
+            color: #444;
+            font-size: clamp(0.84rem, 1.1vw, 1rem);
+        }
+
+        .palette-tip {
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+
+        /* Una sola fila vertical (1 columna x 11 colores) */
         #color-palette {
             display: grid;
-            grid-template-columns: repeat(11, minmax(0, 1fr));
-            gap: 6px;
-            align-items: start;
+            grid-template-columns: 1fr;
+            gap: clamp(3px, 0.55vh, 7px);
             width: 100%;
+            align-items: center;
         }
 
         .palette-item {
             display: flex;
-            flex-direction: column;
             align-items: center;
-            gap: 4px;
+            gap: 7px;
+            padding: 2px 5px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.65);
             min-width: 0;
         }
 
         .color-circle {
-            width: clamp(26px, 4.4vw, 46px);
-            height: clamp(26px, 4.4vw, 46px);
+            width: clamp(20px, 2.7vw, 32px);
+            height: clamp(20px, 2.7vw, 32px);
             border-radius: 50%;
             cursor: grab;
             border: 2px solid #95a5a6;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
             transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
             flex-shrink: 0;
         }
@@ -198,19 +192,18 @@
         }
 
         .palette-label {
-            font-size: clamp(0.56rem, 1.05vw, 0.78rem);
+            font-size: clamp(0.68rem, 0.95vw, 0.85rem);
             font-weight: bold;
             color: #333;
-            text-align: center;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 100%;
         }
 
         /* --- Tabla de palabras completa en cualquier pantalla --- */
         .quechua-words-container {
-            width: 100%;
+            flex-grow: 1;
+            min-width: 0;
             padding: 12px;
             background-color: var(--panel);
             border-radius: 10px;
@@ -320,7 +313,7 @@
             padding: 16px;
             border-radius: 12px;
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-            max-width: 1240px;
+            max-width: 1280px;
             width: 100%;
         }
 
@@ -605,26 +598,35 @@
             gap: 8px;
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 540px) {
             body {
-                padding: 8px;
+                padding: 6px;
             }
             .container {
-                padding: 10px;
-                gap: 10px;
+                padding: 8px;
+                gap: 8px;
             }
             .color-palette-container {
-                padding: 8px;
-                top: 4px;
+                width: 88px;
+                padding: 6px 4px;
+                gap: 4px;
             }
-            #color-palette {
-                gap: 3px;
+            .palette-tip {
+                display: none;
+            }
+            .palette-item {
+                padding: 1px 3px;
+                gap: 4px;
+            }
+            .color-circle {
+                width: 18px;
+                height: 18px;
             }
             .palette-label {
-                font-size: 0.52rem;
+                font-size: 0.62rem;
             }
             .quechua-words-container {
-                padding: 8px;
+                padding: 6px;
             }
         }
 
@@ -662,7 +664,7 @@
     <div class="header-bar">
         <div>
             <h1>Colores en Quechua</h1>
-            <div class="header-subtitle">Arrastra o toca un color de la fila superior y luego su palabra en Quechua</div>
+            <div class="header-subtitle">Arrastra o toca un color de la columna izquierda y luego su palabra en Quechua</div>
         </div>
         <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button id="toggle-audio-btn" class="btn secondary" title="Activar o desactivar voz en español">🔊 Voz: ON</button>
@@ -709,15 +711,11 @@
     </div>
 
     <div class="container" id="game-container" style="display: none;">
-        <!-- Paleta arriba en una sola fila -->
-        <div class="color-palette-container" id="palette-bar">
-            <div class="palette-header">
-                <div class="palette-header-left">
-                    <h2>Paleta de Colores</h2>
-                    <span class="palette-tip">Arrastra o toca un color</span>
-                </div>
-                <div id="turn-indicator">Turno: Jugador 1</div>
-            </div>
+        <!-- Paleta a la izquierda en una sola fila (1 columna vertical) -->
+        <div class="color-palette-container" id="palette-sidebar">
+            <div id="turn-indicator">Turno: Jugador 1</div>
+            <h2>Paleta</h2>
+            <div class="palette-tip">Arrastra o toca</div>
             <div id="color-palette"></div>
         </div>
 
@@ -835,6 +833,7 @@
         const reportModal = document.getElementById('report-modal');
         const wordTableEl = document.getElementById('word-table');
         const boardFitWrapper = document.getElementById('board-fit-wrapper');
+        const paletteSidebar = document.getElementById('palette-sidebar');
 
         function shuffleArray(array) {
             for (let i = array.length - 1; i > 0; i--) {
@@ -862,19 +861,19 @@
             window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
         }
 
-        /* Ajusta el tamaño exacto del tablero para que entre completo en cualquier dispositivo */
+        /* Ajusta el tamaño del tablero para que entre completo junto a la barra lateral en cualquier dispositivo */
         function fitBoardToViewport() {
             if (gameContainer.style.display === 'none') return;
             const availableWidth = boardFitWrapper.clientWidth;
-            const paletteHeight = document.getElementById('palette-bar').offsetHeight || 110;
-            const availableHeight = Math.max(240, window.innerHeight - paletteHeight - 115);
-            const boardSizePx = Math.floor(Math.min(availableWidth, availableHeight));
+            const sidebarHeight = paletteSidebar.offsetHeight || 420;
+            const maxByViewport = Math.max(210, window.innerHeight - 135);
+            const targetSize = Math.max(210, Math.min(availableWidth, sidebarHeight, maxByViewport));
 
-            wordTableEl.style.width = `${boardSizePx}px`;
-            wordTableEl.style.height = `${boardSizePx}px`;
+            wordTableEl.style.width = `${targetSize}px`;
+            wordTableEl.style.height = `${targetSize}px`;
 
-            const cellSize = boardSizePx / currentGridSize;
-            const fontSize = Math.max(7, Math.min(16, Math.floor(cellSize * 0.23)));
+            const cellSize = targetSize / currentGridSize;
+            const fontSize = Math.max(6.5, Math.min(16, Math.floor(cellSize * 0.23)));
             wordTableEl.style.fontSize = `${fontSize}px`;
         }
 
