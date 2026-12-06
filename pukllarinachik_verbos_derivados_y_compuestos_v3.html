@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pukllarinachik - Verbos Derivados y Compuestos</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #14532d 100%);
+            --card-bg: #ffffff;
+            --primary: #15803d;
+            --primary-hover: #166534;
+            --accent-amber: #f59e0b;
+            --accent-red: #dc2626;
+            --accent-blue: #2563eb;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --shadow-lg: 0 20px 45px rgba(0, 0, 0, 0.32);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-gradient);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .game-container {
+            background: var(--card-bg);
+            padding: 1.5rem 2rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            max-width: 1380px;
+            width: 100%;
+            border-top: 8px solid var(--accent-amber);
+            position: relative;
+        }
+
+        /* Header */
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 0.85rem;
+        }
+
+        .title-block {
+            text-align: left;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 1.95rem;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subtitle-info {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge-info {
+            background: #f1f5f9;
+            color: var(--text-dark);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            border: 1px solid #cbd5e1;
+        }
+
+        .icon-btn {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 7px 13px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-dark);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .icon-btn:hover {
+            background: #e2e8f0;
+            transform: translateY(-1px);
+        }
+
+        /* Layout principal */
+        .game-main {
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 18px;
+            width: 100%;
+        }
+
+        .player-side-group {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 18px;
+            flex-shrink: 0;
+            width: 195px;
+        }
+
+        .player-side {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f8fafc;
+            border: 3px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px 10px;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .player-side.active-turn {
+            border-color: var(--primary);
+            background: #f0fdf4;
+            box-shadow: 0 8px 22px rgba(21, 128, 61, 0.22);
+            transform: scale(1.03);
+        }
+
+        .turn-indicator {
+            position: absolute;
+            top: -12px;
+            background: var(--primary);
+            color: white;
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 2px 11px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: none;
+        }
+
+        .player-side.active-turn .turn-indicator {
+            display: block;
+            animation: bounceSubtle 1.4s infinite;
+        }
+
+        @keyframes bounceSubtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .player-label {
+            font-size: 1.12rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            word-break: break-word;
+            text-align: center;
+            color: #0f172a;
+        }
+
+        .player-stats-mini {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .player-score-badge {
+            font-size: 0.86rem;
+            color: #166534;
+            font-weight: 800;
+            background-color: #dcfce7;
+            padding: 4px 8px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .player-pos-badge {
+            font-size: 0.82rem;
+            color: #475569;
+            font-weight: 700;
+            background-color: #e2e8f0;
+            padding: 3px 8px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .streak-badge {
+            font-size: 0.8rem;
+            color: #b45309;
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 10px;
+            padding: 2px 8px;
+            font-weight: 800;
+            text-align: center;
+            display: none;
+        }
+
+        /* Dado interactivo */
+        .die-container {
+            min-height: 62px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .die {
+            width: 54px;
+            height: 54px;
+            background: linear-gradient(145deg, #ef4444, #b91c1c);
+            border: 2px solid #7f1d1d;
+            border-radius: 12px;
+            color: white;
+            display: flex;
+            flex-wrap: wrap;
+            padding: 7px;
+            justify-content: space-around;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 5px 12px rgba(185, 28, 28, 0.35), inset 0 2px 3px rgba(255,255,255,0.4);
+            transition: transform 0.2s ease;
+            user-select: none;
+        }
+
+        .die:hover {
+            transform: scale(1.13) rotate(5deg);
+        }
+
+        .die.rolling {
+            animation: shakeDie 0.14s infinite;
+        }
+
+        @keyframes shakeDie {
+            0% { transform: rotate(-12deg) scale(1.1); }
+            50% { transform: rotate(12deg) scale(1.1); }
+            100% { transform: rotate(-12deg) scale(1.1); }
+        }
+
+        .die .dot {
+            width: 10px;
+            height: 10px;
+            background-color: white;
+            border-radius: 50%;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .dot-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        /* Circuito dinámico */
+        .board-wrapper {
+            flex-grow: 1;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at top, #f8fafc, #e2e8f0);
+            border: 3px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 12px;
+            box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.08);
+        }
+
+        #game-board {
+            position: relative;
+            background: linear-gradient(180deg, #f0fdf4 0%, #eff6ff 55%, #fefce8 100%);
+            border: 3px solid #334155;
+            border-radius: 14px;
+            box-shadow: inset 0 0 18px rgba(15, 23, 42, 0.12);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .circuit-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .board-cell {
+            position: absolute;
+            width: 56px;
+            height: 56px;
+            transform: translate(-50%, -50%);
+            border: 2px solid rgba(15, 23, 42, 0.25);
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 800;
+            border-radius: 12px;
+            user-select: none;
+            box-shadow: 0 4px 8px rgba(15, 23, 42, 0.16);
+            z-index: 2;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .board-cell:hover {
+            transform: translate(-50%, -50%) scale(1.06);
+            z-index: 4;
+        }
+
+        .board-cell span.number {
+            position: absolute;
+            top: 3px;
+            left: 5px;
+            font-size: 0.72em;
+            color: #475569;
+            font-weight: 800;
+        }
+
+        .board-cell .cell-icon {
+            font-size: 1.05rem;
+            margin-top: 7px;
+            line-height: 1;
+        }
+
+        .board-cell.special {
+            background: linear-gradient(135deg, #ecfccb, #bef264);
+            border-color: #65a30d;
+        }
+
+        .board-cell.trap {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border-color: #991b1b;
+        }
+
+        .board-cell.trap span.number {
+            color: #fee2e2;
+        }
+
+        .board-cell.bonus {
+            background: linear-gradient(135deg, #bae6fd, #38bdf8);
+            color: #0c4a6e;
+            border-color: #0284c7;
+        }
+
+        .board-cell.start {
+            background: linear-gradient(135deg, #fef08a, #facc15);
+            color: #713f12;
+            font-size: 0.72rem;
+            border-color: #ca8a04;
+            border-width: 3px;
+            text-align: center;
+            line-height: 1.05;
+            width: 62px;
+            height: 62px;
+        }
+
+        .board-cell.end {
+            background: linear-gradient(135deg, #fde047, #f59e0b);
+            color: #78350f;
+            font-size: 0.74rem;
+            border-color: #b45309;
+            border-width: 3px;
+            text-align: center;
+            line-height: 1.05;
+            width: 64px;
+            height: 64px;
+        }
+
+        .board-cell .player {
+            position: absolute;
+            font-size: 1.65em;
+            transition: all 0.22s ease-out;
+            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        /* Leyenda y barra de estado */
+        .legend-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 14px;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            font-weight: 700;
+            background: #f8fafc;
+            padding: 8px 16px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-box {
+            width: 18px;
+            height: 18px;
+            border: 1px solid rgba(0,0,0,0.2);
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        #status-message {
+            font-size: 1.1em;
+            font-weight: 800;
+            color: #1e293b;
+            background: #f1f5f9;
+            padding: 10px 20px;
+            border-radius: 12px;
+            margin: 12px auto 4px auto;
+            max-width: 880px;
+            border-left: 5px solid var(--primary);
+            text-align: center;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 0.8rem;
+        }
+
+        .btn-primary {
+            padding: 12px 24px;
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 800;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(21, 128, 61, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        /* Modales */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            background-color: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal-content {
+            background-color: #ffffff;
+            padding: 1.8rem 2rem;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.35);
+            animation: popIn 0.25s ease-out;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-content h3 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 0;
+            margin-bottom: 0.6rem;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background-color: #dbeafe;
+            color: #1e40af;
+            font-size: 0.85rem;
+            font-weight: 800;
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+        }
+
+        .question-text {
+            font-size: 1.18rem;
+            font-weight: 700;
+            margin: 0.8rem 0 1.3rem 0;
+            line-height: 1.45;
+            color: #0f172a;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 13px 16px;
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            background-color: #f8fafc;
+            cursor: pointer;
+            transition: all 0.18s;
+            color: #1e293b;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            transform: translateX(4px);
+        }
+
+        .option-btn.correct {
+            background-color: #dcfce7;
+            border-color: #22c55e;
+            color: #14532d;
+        }
+
+        .option-btn.wrong {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #7f1d1d;
+        }
+
+        /* Modal Inicio Configuración */
+        .setup-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            text-align: left;
+            margin: 14px 0;
+        }
+
+        .setup-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .setup-field label {
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: #334155;
+        }
+
+        .setup-field select, .player-inputs input {
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 0.98rem;
+            font-weight: 700;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .setup-field select:focus, .player-inputs input:focus {
+            border-color: var(--primary);
+        }
+
+        .board-preview-info {
+            background: #f0fdf4;
+            border: 1px dashed #22c55e;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.9rem;
+            color: #166534;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .player-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        /* Estilos del Resumen Final e Historial por Jugador */
+        .final-summary-header {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #e2e8f0;
+            font-size: 1rem;
+        }
+
+        .player-report-card {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            text-align: left;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+        }
+
+        .player-report-card.winner-card {
+            border-color: #f59e0b;
+            background: linear-gradient(to bottom right, #fffbeb, #ffffff);
+        }
+
+        .report-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .report-name {
+            font-size: 1.22rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .grade-pill {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.95rem;
+        }
+
+        .grade-excellent { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .grade-good { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+        .grade-regular { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .grade-low { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .grade-neutral { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+        .report-metrics {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 10px;
+        }
+
+        .history-toggle-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #334155;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .history-toggle-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .history-list {
+            display: none;
+            margin-top: 10px;
+            max-height: 230px;
+            overflow-y: auto;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 8px;
+        }
+
+        .history-list.open {
+            display: block;
+        }
+
+        .history-item {
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 0.88rem;
+            line-height: 1.38;
+        }
+
+        .history-item.item-correct {
+            background: #f0fdf4;
+            border-left: 4px solid #22c55e;
+        }
+
+        .history-item.item-wrong {
+            background: #fef2f2;
+            border-left: 4px solid #ef4444;
+        }
+
+        .history-item.item-event {
+            background: #f8fafc;
+            border-left: 4px solid #64748b;
+        }
+
+        footer {
+            margin-top: 16px;
+            color: rgba(255, 255, 255, 0.92);
+            font-weight: 700;
+            font-size: 1.02rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.35);
+        }
+
+        @media (max-width: 1020px) {
+            .game-main {
+                flex-direction: column;
+            }
+            .player-side-group {
+                flex-direction: row;
+                width: 100%;
+                justify-content: center;
+            }
+            .player-side {
+                flex: 1;
+                max-width: 240px;
+            }
+            .setup-grid, .player-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="game-container">
+        <div class="header-top">
+            <div class="title-block">
+                <h1>🎲 Pukllarinachik</h1>
+                <div class="subtitle-info">Verbos Derivados y Compuestos en Quechua</div>
+            </div>
+            <div class="header-controls">
+                <span id="circuit-badge" class="badge-info">Circuito: Aleatorio • 81 casillas</span>
+                <button id="sound-toggle-btn" class="icon-btn" type="button" title="Activar o silenciar efectos de sonido">🔊 Sonido: ON</button>
+                <button id="restart-top-btn" class="icon-btn" type="button" title="Configurar nueva partida y generar otro circuito">⚙️ Nueva Partida</button>
+            </div>
+        </div>
+
+        <div class="game-main">
+            <!-- Panel Izquierdo: Jugadores 1 y 2 -->
+            <div class="player-side-group">
+                <div id="player-column-0" class="player-side">
+                    <span class="turn-indicator">Tu turno</span>
+                    <div id="player-label-0" class="player-label"></div>
+                    <div class="player-stats-mini">
+                        <div id="player-score-0" class="player-score-badge">Aciertos: 0 / 0</div>
+                        <div id="player-pos-0" class="player-pos-badge">Casilla: 0</div>
+                        <div id="player-streak-0" class="streak-badge">🔥 Racha: 0</div>
+                    </div>
+                    <div id="die-0-container" class="die-container"></div>
+                </div>
+                <div id="player-column-1" class="player-side">
+                    <span class="turn-indicator">Tu turno</span>
+                    <div id="player-label-1" class="player-label"></div>
+                    <div class="player-stats-mini">
+                        <div id="player-score-1" class="player-score-badge">Aciertos: 0 / 0</div>
+                        <div id="player-pos-1" class="player-pos-badge">Casilla: 0</div>
+                        <div id="player-streak-1" class="streak-badge">🔥 Racha: 0</div>
+                    </div>
+                    <div id="die-1-container" class="die-container"></div>
+                </div>
+            </div>
+
+            <!-- Circuito Central -->
+            <div class="board-wrapper">
+                <div id="game-board"></div>
+            </div>
+
+            <!-- Panel Derecho: Jugadores 3 y 4 -->
+            <div class="player-side-group">
+                <div id="player-column-2" class="player-side" style="display: none;">
+                    <span class="turn-indicator">Tu turno</span>
+                    <div id="player-label-2" class="player-label"></div>
+                    <div class="player-stats-mini">
+                        <div id="player-score-2" class="player-score-badge">Aciertos: 0 / 0</div>
+                        <div id="player-pos-2" class="player-pos-badge">Casilla: 0</div>
+                        <div id="player-streak-2" class="streak-badge">🔥 Racha: 0</div>
+                    </div>
+                    <div id="die-2-container" class="die-container"></div>
+                </div>
+                <div id="player-column-3" class="player-side" style="display: none;">
+                    <span class="turn-indicator">Tu turno</span>
+                    <div id="player-label-3" class="player-label"></div>
+                    <div class="player-stats-mini">
+                        <div id="player-score-3" class="player-score-badge">Aciertos: 0 / 0</div>
+                        <div id="player-pos-3" class="player-pos-badge">Casilla: 0</div>
+                        <div id="player-streak-3" class="streak-badge">🔥 Racha: 0</div>
+                    </div>
+                    <div id="die-3-container" class="die-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend-bar">
+            <div class="legend-item"><span class="legend-box" style="background: linear-gradient(135deg, #fef08a, #facc15);"></span> Inicio / Meta</div>
+            <div class="legend-item"><span class="legend-box" style="background: linear-gradient(135deg, #ecfccb, #bef264);"></span> ❓ Pregunta (+1 pt)</div>
+            <div class="legend-item"><span class="legend-box" style="background: linear-gradient(135deg, #bae6fd, #38bdf8);"></span> 🚀 Impulso (+2 casillas)</div>
+            <div class="legend-item"><span class="legend-box" style="background: linear-gradient(135deg, #ef4444, #dc2626);"></span> ⚠️ Trampa (-3 casillas)</div>
+        </div>
+
+        <p id="status-message">Configura la partida para comenzar.</p>
+
+        <div class="controls">
+            <button id="restart-btn" class="btn-primary" type="button" style="display: none;">🔄 Jugar de Nuevo</button>
+        </div>
+    </div>
+
+    <!-- Modal de Inicio -->
+    <div id="start-game-modal" class="modal" style="display: flex;">
+        <div class="modal-content" id="start-modal">
+            <h3>🏔️ ¡Bienvenidos a Pukllarinachik!</h3>
+            <p style="margin: 0 0 12px 0; font-size: 0.98rem; color: #475569;">
+                Cada partida genera un <strong>circuito con forma distinta</strong> y distribuye casillas especiales de forma aleatoria.
+            </p>
+
+            <div class="setup-grid">
+                <div class="setup-field">
+                    <label for="num-players">👥 Jugadores:</label>
+                    <select id="num-players">
+                        <option value="1">1 Jugador (Práctica)</option>
+                        <option value="2" selected>2 Jugadores</option>
+                        <option value="3">3 Jugadores</option>
+                        <option value="4">4 Jugadores</option>
+                    </select>
+                </div>
+
+                <div class="setup-field">
+                    <label for="circuit-shape-select">🗺️ Forma del circuito:</label>
+                    <select id="circuit-shape-select">
+                        <option value="random" selected>🎲 Sorpresa (Cambia cada vez)</option>
+                        <option value="serpentine">〰️ Serpentina Andina</option>
+                        <option value="spiral">🌀 Espiral</option>
+                        <option value="u_turn">↩️ Gran Curva en U</option>
+                        <option value="zigzag">⚡ Zigzag Diagonal</option>
+                    </select>
+                </div>
+
+                <div class="setup-field">
+                    <label for="board-size-select">🏁 Casillas:</label>
+                    <select id="board-size-select">
+                        <option value="41">Corto — 41 casillas</option>
+                        <option value="61">Medio — 61 casillas</option>
+                        <option value="81" selected>Clásico — 81 casillas</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="board-distribution-info" class="board-preview-info">
+                📊 Circuito Sorpresa: <strong>81 casillas</strong> (Inicio 0 → Meta 80) • 47 Preguntas • 8 Trampas • 5 Impulsos
+            </div>
+
+            <div id="player-inputs" class="player-inputs">
+                <input type="text" id="player-name-0" placeholder="Nombre del Jugador 1" value="Jugador 1">
+                <input type="text" id="player-name-1" placeholder="Nombre del Jugador 2" value="Jugador 2">
+            </div>
+
+            <button id="start-game-btn" class="btn-primary" type="button" style="width: 100%; font-size: 1.15rem;">🚀 Empezar Partida</button>
+        </div>
+    </div>
+
+    <!-- Modal de Preguntas y Resumen Final -->
+    <div id="main-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title"></h3>
+            <div id="modal-category" class="category-badge" style="display: none;"></div>
+            <div id="modal-text" class="question-text"></div>
+            <div id="options-container" class="options-container"></div>
+        </div>
+    </div>
+
+    <footer>Autor: M.Sc. Bladimir Arias Mejia</footer>
+
+    <script>
+        let boardSize = 81;
+        let circuitMode = 'random';
+        let activeShapeName = 'Serpentina Andina';
+        let circuitCoords = [];
+        let players = [];
+        let currentPlayerIndex = 0;
+        let isQuestionActive = false;
+        let startTime = 0;
+        let isMoving = false;
+        let questionPool = [];
+        let soundEnabled = true;
+
+        const boardEl = document.getElementById('game-board');
+        const statusEl = document.getElementById('status-message');
+        const restartBtn = document.getElementById('restart-btn');
+        const restartTopBtn = document.getElementById('restart-top-btn');
+        const soundToggleBtn = document.getElementById('sound-toggle-btn');
+        const circuitBadge = document.getElementById('circuit-badge');
+        const mainModal = document.getElementById('main-modal');
+        const modalTitleEl = document.getElementById('modal-title');
+        const modalCategoryEl = document.getElementById('modal-category');
+        const modalTextEl = document.getElementById('modal-text');
+        const optionsContainer = document.getElementById('options-container');
+        const startGameModal = document.getElementById('start-game-modal');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const numPlayersSelect = document.getElementById('num-players');
+        const circuitShapeSelect = document.getElementById('circuit-shape-select');
+        const boardSizeSelect = document.getElementById('board-size-select');
+        const boardDistributionInfo = document.getElementById('board-distribution-info');
+        const playerInputsContainer = document.getElementById('player-inputs');
+
+        const playerColumns = [
+            document.getElementById('player-column-0'),
+            document.getElementById('player-column-1'),
+            document.getElementById('player-column-2'),
+            document.getElementById('player-column-3')
+        ];
+        const playerLabels = [
+            document.getElementById('player-label-0'),
+            document.getElementById('player-label-1'),
+            document.getElementById('player-label-2'),
+            document.getElementById('player-label-3')
+        ];
+        const playerScores = [
+            document.getElementById('player-score-0'),
+            document.getElementById('player-score-1'),
+            document.getElementById('player-score-2'),
+            document.getElementById('player-score-3')
+        ];
+        const playerPositions = [
+            document.getElementById('player-pos-0'),
+            document.getElementById('player-pos-1'),
+            document.getElementById('player-pos-2'),
+            document.getElementById('player-pos-3')
+        ];
+        const playerStreaks = [
+            document.getElementById('player-streak-0'),
+            document.getElementById('player-streak-1'),
+            document.getElementById('player-streak-2'),
+            document.getElementById('player-streak-3')
+        ];
+        const dieContainers = [
+            document.getElementById('die-0-container'),
+            document.getElementById('die-1-container'),
+            document.getElementById('die-2-container'),
+            document.getElementById('die-3-container')
+        ];
+
+        // Sintetizador seguro de efectos de sonido con Web Audio API
+        let audioCtx = null;
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return;
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'dice') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220 + Math.random() * 180, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'step') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(560, now + 0.08);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.3);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                    osc.start(now);
+                    osc.stop(now + 0.32);
+                } else if (type === 'trap') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(360, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.45);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+                    osc.start(now);
+                    osc.stop(now + 0.46);
+                } else if (type === 'bonus') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.25);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                } else if (type === 'win') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, now + idx * 0.12);
+                        g.gain.setValueAtTime(0.15, now + idx * 0.12);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.35);
+                        o.start(now + idx * 0.12);
+                        o.stop(now + idx * 0.12 + 0.35);
+                    });
+                }
+            } catch (err) {}
+        }
+
+        soundToggleBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggleBtn.textContent = soundEnabled ? '🔊 Sonido: ON' : '🔇 Sonido: OFF';
+        });
+
+        // Base de datos original intacta de preguntas sobre Verbos Derivados y Compuestos
+        const baseQuestions = [
+            {
+                        "category": "Verbos Derivados Denominativos",
+                        "question": "A partir del sustantivo \"t'ika\" (flor) con el sufijo \"-y\", ¿qué significa el verbo \"t'ikay\"?",
+                        "options": [
+                                    "Florecer",
+                                    "Arrancar flores",
+                                    "Regar la flor",
+                                    "Secarse la flor"
+                        ],
+                        "correct": "Florecer"
+            },
+            {
+                        "category": "Verbos Derivados Denominativos",
+                        "question": "¿Qué significa el verbo derivado \"wasichay\" (de wasi = casa + -cha)?",
+                        "options": [
+                                    "Construir una casa",
+                                    "Limpiar una casa",
+                                    "Vender una casa",
+                                    "Pintar una casa"
+                        ],
+                        "correct": "Construir una casa"
+            },
+            {
+                        "category": "Verbos Derivados Denominativos",
+                        "question": "¿Qué significa el verbo derivado \"rumichay\" (de rumi = piedra + -cha)?",
+                        "options": [
+                                    "Construir una piedra",
+                                    "Romper una piedra",
+                                    "Tirar una piedra",
+                                    "Pulir una piedra"
+                        ],
+                        "correct": "Construir una piedra"
+            },
+            {
+                        "category": "Verbos Derivados Denominativos",
+                        "question": "¿Cuál es el significado de \"qullqichay\" (de qullqi = dinero + -cha)?",
+                        "options": [
+                                    "Juntar dinero / sumar dinero",
+                                    "Gastar todo el dinero",
+                                    "Perder el dinero",
+                                    "Pedir dinero prestado"
+                        ],
+                        "correct": "Juntar dinero / sumar dinero"
+            },
+            {
+                        "category": "Verbos Derivados Denominativos",
+                        "question": "¿Qué significa el verbo derivado \"ñawichay\" (de ñawi = ojo + -cha)?",
+                        "options": [
+                                    "Ver más claro / mejorar la vista",
+                                    "Cerrar los ojos",
+                                    "Llorar mucho",
+                                    "Mirar hacia atrás"
+                        ],
+                        "correct": "Ver más claro / mejorar la vista"
+            },
+            {
+                        "category": "Verbos Derivados Denominativos",
+                        "question": "A partir de \"chawpi\" (medio) + \"-ncha\", ¿qué significa \"chawpinchay\"?",
+                        "options": [
+                                    "Colocar en medio",
+                                    "Colocar arriba",
+                                    "Colocar debajo",
+                                    "Colocar a la derecha"
+                        ],
+                        "correct": "Colocar en medio"
+            },
+            {
+                        "category": "Verbos Derivados Denominativos",
+                        "question": "¿Qué significa el verbo derivado \"ñawpanchay\"?",
+                        "options": [
+                                    "Adelantar",
+                                    "Atrasar",
+                                    "Detener",
+                                    "Regresar"
+                        ],
+                        "correct": "Adelantar"
+            },
+            {
+                        "category": "Verbos Derivados Denominativos",
+                        "question": "¿Qué significa \"uranchay\" (de ura + -ncha)?",
+                        "options": [
+                                    "Colocar debajo",
+                                    "Colocar arriba",
+                                    "Colocar en medio",
+                                    "Colocar a la izquierda"
+                        ],
+                        "correct": "Colocar debajo"
+            },
+            {
+                        "category": "Verbos Derivados Denominativos",
+                        "question": "¿Qué significa \"patanchay\" (de pata + -ncha)?",
+                        "options": [
+                                    "Colocar arriba",
+                                    "Colocar debajo",
+                                    "Colocar a la derecha",
+                                    "Adelantar"
+                        ],
+                        "correct": "Colocar arriba"
+            },
+            {
+                        "category": "Verbos Derivados Denominativos",
+                        "question": "¿Cuál es el significado de \"pañanchay\"?",
+                        "options": [
+                                    "Colocar a la derecha",
+                                    "Colocar a la izquierda",
+                                    "Colocar en medio",
+                                    "Colocar debajo"
+                        ],
+                        "correct": "Colocar a la derecha"
+            },
+            {
+                        "category": "Verbos Derivados Denominativos",
+                        "question": "¿Cuál es el significado de \"lluq'inchay\"?",
+                        "options": [
+                                    "Colocar a la izquierda",
+                                    "Colocar a la derecha",
+                                    "Colocar arriba",
+                                    "Adelantar"
+                        ],
+                        "correct": "Colocar a la izquierda"
+            },
+            {
+                        "category": "Verbos Derivados Adjetivales",
+                        "question": "¿Qué idea expresa el sufijo \"-ya\" añadido a un adjetivo calificativo?",
+                        "options": [
+                                    "Volverse o convertirse en algo",
+                                    "Impregnar o sazonar con algo",
+                                    "Hacer la acción con rapidez",
+                                    "Realizar la acción en grupo"
+                        ],
+                        "correct": "Volverse o convertirse en algo"
+            },
+            {
+                        "category": "Verbos Derivados Adjetivales",
+                        "question": "¿Qué significa \"pukayay\" (de puka = rojo + -ya)?",
+                        "options": [
+                                    "Enrojecer",
+                                    "Colorear con color rojo",
+                                    "Proceso de colorear de rojo",
+                                    "Emblanquecer"
+                        ],
+                        "correct": "Enrojecer"
+            },
+            {
+                        "category": "Verbos Derivados Adjetivales",
+                        "question": "¿Qué significa el verbo derivado \"yuraqyay\"?",
+                        "options": [
+                                    "Emblanquecer",
+                                    "Enrojecer",
+                                    "Volverse de color verde",
+                                    "Ensuciar"
+                        ],
+                        "correct": "Emblanquecer"
+            },
+            {
+                        "category": "Verbos Derivados Adjetivales",
+                        "question": "¿Qué significa \"q'umiryay\"?",
+                        "options": [
+                                    "Volverse de color verde",
+                                    "Enrojecer",
+                                    "Limpiar",
+                                    "Endulzar"
+                        ],
+                        "correct": "Volverse de color verde"
+            },
+            {
+                        "category": "Verbos Derivados Adjetivales",
+                        "question": "A partir de \"ch'ichi\" (sucio) + \"-cha\", ¿qué significa \"ch'ichichay\"?",
+                        "options": [
+                                    "Ensuciar",
+                                    "Limpiar",
+                                    "Arrinconar",
+                                    "Emblanquecer"
+                        ],
+                        "correct": "Ensuciar"
+            },
+            {
+                        "category": "Verbos Derivados Adjetivales",
+                        "question": "¿Qué significa el verbo \"k'uchuchay\"?",
+                        "options": [
+                                    "Arrinconar",
+                                    "Proceso de arrinconar",
+                                    "Colocar en medio",
+                                    "Limpiar"
+                        ],
+                        "correct": "Arrinconar"
+            },
+            {
+                        "category": "Verbos Derivados Adjetivales",
+                        "question": "¿Qué significa el verbo derivado \"llimphuchay\"?",
+                        "options": [
+                                    "Limpiar",
+                                    "Ensuciar",
+                                    "Endulzar",
+                                    "Colorear"
+                        ],
+                        "correct": "Limpiar"
+            },
+            {
+                        "category": "Verbos Derivados Adjetivales",
+                        "question": "¿Qué diferencia a \"pukachay\" de \"pukayay\"?",
+                        "options": [
+                                    "\"Pukachay\" es colorear con color rojo; \"pukayay\" es enrojecer",
+                                    "\"Pukachay\" es enrojecer; \"pukayay\" es limpiar",
+                                    "Ambos significan emblanquecer",
+                                    "\"Pukachay\" es volverse verde"
+                        ],
+                        "correct": "\"Pukachay\" es colorear con color rojo; \"pukayay\" es enrojecer"
+            },
+            {
+                        "category": "Verbos Derivados Adjetivales",
+                        "question": "¿Qué significa el sufijo \"-ncha\" en adjetivos como \"misk'inchay\"?",
+                        "options": [
+                                    "Impregnar, procesar o sazonar con algo",
+                                    "Volverse o convertirse en algo",
+                                    "Hacer la acción con cólera",
+                                    "Dirigir la acción en varias direcciones"
+                        ],
+                        "correct": "Impregnar, procesar o sazonar con algo"
+            },
+            {
+                        "category": "Verbos Derivados Adjetivales",
+                        "question": "¿Qué significa \"misk'inchay\" (de misk'i = dulce + -ncha)?",
+                        "options": [
+                                    "Proceso de endulzar",
+                                    "Volverse amargo",
+                                    "Comer algo dulce rápidamente",
+                                    "Preparar comida salada"
+                        ],
+                        "correct": "Proceso de endulzar"
+            },
+            {
+                        "category": "Verbos Derivados Adjetivales",
+                        "question": "¿Cuál es el significado de \"k'uchunchay\"?",
+                        "options": [
+                                    "Proceso de arrinconar",
+                                    "Arrinconar de golpe",
+                                    "Colocar arriba",
+                                    "Colocar en medio"
+                        ],
+                        "correct": "Proceso de arrinconar"
+            },
+            {
+                        "category": "Verbos Derivados Adjetivales",
+                        "question": "¿Cuál es el significado de \"pukanchay\"?",
+                        "options": [
+                                    "Proceso de colorear con color rojo",
+                                    "Enrojecer naturalmente",
+                                    "Colorear con color rojo",
+                                    "Emblanquecer"
+                        ],
+                        "correct": "Proceso de colorear con color rojo"
+            },
+            {
+                        "category": "Verbos Derivados Adverbiales",
+                        "question": "De \"chimpa\" (al frente), ¿qué significa el verbo derivado \"chimpay\"?",
+                        "options": [
+                                    "Acercarse",
+                                    "Alejarse",
+                                    "Ir adentro",
+                                    "Retornar"
+                        ],
+                        "correct": "Acercarse"
+            },
+            {
+                        "category": "Verbos Derivados Adverbiales",
+                        "question": "De \"qaylla\" (cerca), ¿qué significa el verbo derivado \"qayllay\"?",
+                        "options": [
+                                    "Acercarse",
+                                    "Alejarse",
+                                    "Salir afuera",
+                                    "Mirar de un lado al otro"
+                        ],
+                        "correct": "Acercarse"
+            },
+            {
+                        "category": "Verbos Derivados Adverbiales",
+                        "question": "A partir del adverbio \"karu\" (lejos), ¿qué significa \"karuyay\"?",
+                        "options": [
+                                    "Alejarse",
+                                    "Acercarse",
+                                    "Ir adentro",
+                                    "Adelantar"
+                        ],
+                        "correct": "Alejarse"
+            },
+            {
+                        "category": "Verbos Derivados Adverbiales",
+                        "question": "A partir del adverbio \"ukhu\" (dentro), ¿qué significa \"ukhuyay\"?",
+                        "options": [
+                                    "Ir adentro",
+                                    "Salir afuera",
+                                    "Alejarse",
+                                    "Colocar debajo"
+                        ],
+                        "correct": "Ir adentro"
+            },
+            {
+                        "category": "Sufijos Verbales (-chi, -ri, -pu)",
+                        "question": "¿Qué significación aporta el sufijo verbal \"-chi\" (ej. mikhuchiy)?",
+                        "options": [
+                                    "Mandato (hacer realizar la acción)",
+                                    "Cortesía y respeto",
+                                    "Beneficio de otra persona",
+                                    "Larga duración"
+                        ],
+                        "correct": "Mandato (hacer realizar la acción)"
+            },
+            {
+                        "category": "Sufijos Verbales (-chi, -ri, -pu)",
+                        "question": "¿Qué significa el verbo compuesto \"mikhuchiy\"?",
+                        "options": [
+                                    "Hacer comer",
+                                    "Comer lentamente",
+                                    "Comer para otro",
+                                    "Comer bruscamente"
+                        ],
+                        "correct": "Hacer comer"
+            },
+            {
+                        "category": "Sufijos Verbales (-chi, -ri, -pu)",
+                        "question": "¿Qué significa el verbo \"asiriy\" con el sufijo \"-ri\"?",
+                        "options": [
+                                    "Empezar a reír",
+                                    "Reírse con cólera",
+                                    "Hacer reír a otro",
+                                    "Reír de nuevo"
+                        ],
+                        "correct": "Empezar a reír"
+            },
+            {
+                        "category": "Sufijos Verbales (-chi, -ri, -pu)",
+                        "question": "¿Qué significa \"mikhuriy\" (mikhuy + -ri)?",
+                        "options": [
+                                    "Comer lentamente",
+                                    "Comer rápidamente",
+                                    "Hacer comer",
+                                    "Comer bruscamente"
+                        ],
+                        "correct": "Comer lentamente"
+            },
+            {
+                        "category": "Sufijos Verbales (-chi, -ri, -pu)",
+                        "question": "¿Qué significa \"qhawariy\" (qhaway + -ri)?",
+                        "options": [
+                                    "Mirar (dicho con cariño) / Mira por favor",
+                                    "Mirar de un lado al otro",
+                                    "Ir mirando",
+                                    "Ir a ver"
+                        ],
+                        "correct": "Mirar (dicho con cariño) / Mira por favor"
+            },
+            {
+                        "category": "Sufijos Verbales (-chi, -ri, -pu)",
+                        "question": "¿Qué indica el sufijo \"-pu\" en verbos como \"t'aqsapuy\" o \"llamk'apuy\"?",
+                        "options": [
+                                    "Que la acción se realice en beneficio de otra persona",
+                                    "Que la acción se haga lentamente",
+                                    "Que se tenga deseo de hacer algo",
+                                    "Que la acción ocurra con violencia"
+                        ],
+                        "correct": "Que la acción se realice en beneficio de otra persona"
+            },
+            {
+                        "category": "Sufijos Verbales (-chi, -ri, -pu)",
+                        "question": "¿Cuál es la traducción de \"t'aqsapuy\"?",
+                        "options": [
+                                    "Lavar para otro",
+                                    "Lavar de nuevo",
+                                    "Ir a lavarse",
+                                    "Ayudar a lavar"
+                        ],
+                        "correct": "Lavar para otro"
+            },
+            {
+                        "category": "Sufijos Verbales (-chi, -ri, -pu)",
+                        "question": "¿Qué significa \"mikhupuy\"?",
+                        "options": [
+                                    "Comer para otro",
+                                    "Ir a comer",
+                                    "Comer rápidamente",
+                                    "Hacer comer"
+                        ],
+                        "correct": "Comer para otro"
+            },
+            {
+                        "category": "Sufijos Verbales (-chi, -ri, -pu)",
+                        "question": "¿Qué significa \"llamk'apuy\"?",
+                        "options": [
+                                    "Trabajar para otro",
+                                    "Ayudar a trabajar",
+                                    "Ir a trabajárselo",
+                                    "Trabajar lentamente"
+                        ],
+                        "correct": "Trabajar para otro"
+            },
+            {
+                        "category": "Sufijos Verbales (-chi, -ri, -pu)",
+                        "question": "Con el verbo \"riy\" (ir) + \"-pu\" (restitución al lugar de partida), ¿qué significa \"ripuy\"?",
+                        "options": [
+                                    "Retornar",
+                                    "Acercarse",
+                                    "Alejarse",
+                                    "Salir afuera"
+                        ],
+                        "correct": "Retornar"
+            },
+            {
+                        "category": "Sufijo Verbal -mu",
+                        "question": "¿Qué significa \"apamuy\" (apay + -mu)?",
+                        "options": [
+                                    "Traer aquí",
+                                    "Llevar rápidamente",
+                                    "Enviar allá",
+                                    "Colocar aquí"
+                        ],
+                        "correct": "Traer aquí"
+            },
+            {
+                        "category": "Sufijo Verbal -mu",
+                        "question": "¿Cuál es el significado de \"churamuy\"?",
+                        "options": [
+                                    "Poner aquí",
+                                    "Colocarse algo",
+                                    "Traer aquí",
+                                    "Salir aquí afuera"
+                        ],
+                        "correct": "Poner aquí"
+            },
+            {
+                        "category": "Sufijo Verbal -mu",
+                        "question": "¿Qué significa \"kachamuy\"?",
+                        "options": [
+                                    "Envíalo aquí",
+                                    "Traer aquí",
+                                    "Hacer prestar",
+                                    "Ir a ver"
+                        ],
+                        "correct": "Envíalo aquí"
+            },
+            {
+                        "category": "Sufijo Verbal -mu",
+                        "question": "¿Cuál es la traducción de \"lluqsimuy\"?",
+                        "options": [
+                                    "Salir aquí afuera",
+                                    "Ir adentro",
+                                    "Retornar",
+                                    "Ir a caminar"
+                        ],
+                        "correct": "Salir aquí afuera"
+            },
+            {
+                        "category": "Sufijo Verbal -mu",
+                        "question": "¿Qué significa \"mañamuy\"?",
+                        "options": [
+                                    "Hacer prestar",
+                                    "Ir a querer",
+                                    "Poner aquí",
+                                    "Envíalo aquí"
+                        ],
+                        "correct": "Hacer prestar"
+            },
+            {
+                        "category": "Sufijo Verbal -mu",
+                        "question": "¿Qué significa \"mikhumuy\"?",
+                        "options": [
+                                    "Ir a comer",
+                                    "Comer lentamente",
+                                    "Comer para otro",
+                                    "Hacer comer"
+                        ],
+                        "correct": "Ir a comer"
+            },
+            {
+                        "category": "Sufijo Verbal -mu",
+                        "question": "¿Cuál es el significado de \"munamuy\"?",
+                        "options": [
+                                    "Ir a querer",
+                                    "Hacer prestar",
+                                    "Ir a peinar",
+                                    "Ganas de querer"
+                        ],
+                        "correct": "Ir a querer"
+            },
+            {
+                        "category": "Sufijo Verbal -mu",
+                        "question": "¿Qué significa \"ñaqch'amuy\"?",
+                        "options": [
+                                    "Ir a peinar",
+                                    "Ir a jugar",
+                                    "Ir a dormir",
+                                    "Ir a caminar"
+                        ],
+                        "correct": "Ir a peinar"
+            },
+            {
+                        "category": "Sufijo Verbal -mu",
+                        "question": "¿Cuál es el significado de \"pukllamuy\"?",
+                        "options": [
+                                    "Ir a jugar",
+                                    "Jugar con frecuencia",
+                                    "Ir a dormir",
+                                    "Ir a caminar"
+                        ],
+                        "correct": "Ir a jugar"
+            },
+            {
+                        "category": "Sufijo Verbal -mu",
+                        "question": "¿Qué significa \"puñumuy\"?",
+                        "options": [
+                                    "Ir a dormir",
+                                    "Dormir más de lo normal",
+                                    "Ir a dormirse",
+                                    "Dormiremos"
+                        ],
+                        "correct": "Ir a dormir"
+            },
+            {
+                        "category": "Sufijo Verbal -mu",
+                        "question": "¿Qué significa \"qhawamuy\"?",
+                        "options": [
+                                    "Ir a ver",
+                                    "Ir mirando",
+                                    "Mirar con cariño",
+                                    "Mirar de un lado al otro"
+                        ],
+                        "correct": "Ir a ver"
+            },
+            {
+                        "category": "Sufijo Verbal -mu",
+                        "question": "¿Qué significa \"purimuy\"?",
+                        "options": [
+                                    "Ir a caminar",
+                                    "Está caminando",
+                                    "Caminemos",
+                                    "Retornar"
+                        ],
+                        "correct": "Ir a caminar"
+            },
+            {
+                        "category": "Sufijos Verbales (-ra, -rqu, -ysi, -yku, -chka)",
+                        "question": "¿Qué sentido tiene el sufijo \"-ra\" en el verbo \"qhawaray\"?",
+                        "options": [
+                                    "Sentido continuativo: ir mirando",
+                                    "Rapidez y cortesía: mirar rápido",
+                                    "Deseo: ganas de mirar",
+                                    "Reiteración: mirar de nuevo"
+                        ],
+                        "correct": "Sentido continuativo: ir mirando"
+            },
+            {
+                        "category": "Sufijos Verbales (-ra, -rqu, -ysi, -yku, -chka)",
+                        "question": "¿Qué expresa el sufijo \"-rqu\" en \"aparquy\"?",
+                        "options": [
+                                    "Cortesía, respeto y rapidez: llevar rápidamente",
+                                    "Traer aquí",
+                                    "Llevar con cólera",
+                                    "Ir a llevar"
+                        ],
+                        "correct": "Cortesía, respeto y rapidez: llevar rápidamente"
+            },
+            {
+                        "category": "Sufijos Verbales (-ra, -rqu, -ysi, -yku, -chka)",
+                        "question": "¿Qué indica el sufijo \"-ysi\" en \"llamk'aysiy\" y \"wayk'uysiy\"?",
+                        "options": [
+                                    "Cooperación y ayuda (ayudar a trabajar / ayudar a cocinar)",
+                                    "Mandato (hacer trabajar)",
+                                    "Beneficio exclusivo para otro",
+                                    "Persistencia"
+                        ],
+                        "correct": "Cooperación y ayuda (ayudar a trabajar / ayudar a cocinar)"
+            },
+            {
+                        "category": "Sufijos Verbales (-ra, -rqu, -ysi, -yku, -chka)",
+                        "question": "¿Qué significa \"mikhuykuy\" con el sufijo \"-yku\"?",
+                        "options": [
+                                    "Comer rápidamente (con prontitud y casi de una sola vez)",
+                                    "Comer lentamente",
+                                    "Comer bruscamente con cólera",
+                                    "Ir a comer"
+                        ],
+                        "correct": "Comer rápidamente (con prontitud y casi de una sola vez)"
+            },
+            {
+                        "category": "Sufijos Verbales (-ra, -rqu, -ysi, -yku, -chka)",
+                        "question": "¿Qué indica el sufijo \"-chka\" en \"purichkay\"?",
+                        "options": [
+                                    "Ir ejecutando la acción: está caminando",
+                                    "Ir a caminar",
+                                    "Caminemos",
+                                    "Caminar de nuevo"
+                        ],
+                        "correct": "Ir ejecutando la acción: está caminando"
+            },
+            {
+                        "category": "Sufijo Nominalizador y de Obligación -na",
+                        "question": "Como nominalizador, ¿qué sustantivos derivan de \"pichay\" y \"wisiy\" con \"-na\"?",
+                        "options": [
+                                    "pichana (escoba) y wisina (recipiente para transvasar)",
+                                    "pichana (limpiemos) y wisina (agua)",
+                                    "pichana (basura) y wisina (olla)",
+                                    "pichana (casa) y wisina (puerta)"
+                        ],
+                        "correct": "pichana (escoba) y wisina (recipiente para transvasar)"
+            },
+            {
+                        "category": "Sufijo Nominalizador y de Obligación -na",
+                        "question": "¿Qué expresan los verbos \"puñuna\", \"purina\", \"rantina\" y \"tusuna\" como orden/exhortación?",
+                        "options": [
+                                    "Dormiremos, caminemos, compremos, bailemos",
+                                    "Ir a dormir, ir a caminar, ir a comprar, ir a bailar",
+                                    "Tengo que dormir, caminar, comprar y bailar",
+                                    "Dormir, caminar, comprar y bailar rápido"
+                        ],
+                        "correct": "Dormiremos, caminemos, compremos, bailemos"
+            },
+            {
+                        "category": "Sufijo Nominalizador y de Obligación -na",
+                        "question": "¿Qué significa la expresión de obligación \"Rantinay tiyan\"?",
+                        "options": [
+                                    "Tengo que comprar",
+                                    "Tenía que comprar",
+                                    "Había tenido que comprar",
+                                    "Tendré que comprar"
+                        ],
+                        "correct": "Tengo que comprar"
+            },
+            {
+                        "category": "Sufijo Nominalizador y de Obligación -na",
+                        "question": "¿Cuál es la traducción de \"Rantinay karqa\"?",
+                        "options": [
+                                    "Tenía que comprar",
+                                    "Tengo que comprar",
+                                    "Había tenido que comprar",
+                                    "Tendré que comprar"
+                        ],
+                        "correct": "Tenía que comprar"
+            },
+            {
+                        "category": "Sufijo Nominalizador y de Obligación -na",
+                        "question": "¿Qué significa \"Rantinay kasqa\"?",
+                        "options": [
+                                    "Había tenido que comprar",
+                                    "Tendré que comprar",
+                                    "Tengo que comprar",
+                                    "Tenía que comprar"
+                        ],
+                        "correct": "Había tenido que comprar"
+            },
+            {
+                        "category": "Sufijo Nominalizador y de Obligación -na",
+                        "question": "¿Cuál es la traducción de \"Rantinay kanqa\"?",
+                        "options": [
+                                    "Tendré que comprar",
+                                    "Tengo que comprar",
+                                    "Tenía que comprar",
+                                    "Había tenido que comprar"
+                        ],
+                        "correct": "Tendré que comprar"
+            },
+            {
+                        "category": "Sufijos Verbales Compuestos",
+                        "question": "¿Qué significa \"takikamuy\" con el sufijo compuesto \"-kamu\"?",
+                        "options": [
+                                    "Ir a cantarse",
+                                    "Cantar de una vez",
+                                    "Cantar de nuevo",
+                                    "Ganas de cantar"
+                        ],
+                        "correct": "Ir a cantarse"
+            },
+            {
+                        "category": "Sufijos Verbales Compuestos",
+                        "question": "¿Qué significa \"qhawaykachay\" con el sufijo \"-ykacha\"?",
+                        "options": [
+                                    "Mirar de un lado al otro",
+                                    "Ir mirando continuamente",
+                                    "Mirar con cariño",
+                                    "Mirar rápidamente"
+                        ],
+                        "correct": "Mirar de un lado al otro"
+            },
+            {
+                        "category": "Sufijos Verbales Compuestos",
+                        "question": "¿Cuál es el significado de \"kuyuykachay\"?",
+                        "options": [
+                                    "Moverse constantemente",
+                                    "Moverse lentamente",
+                                    "Ir a moverse",
+                                    "Moverse de una vez"
+                        ],
+                        "correct": "Moverse constantemente"
+            },
+            {
+                        "category": "Sufijos Verbales Compuestos",
+                        "question": "¿Qué indica el sufijo \"-rpari\" en \"takirpariy\"?",
+                        "options": [
+                                    "Acción llevada a cabo hasta el final: cantar de una vez",
+                                    "Ir a cantarse",
+                                    "Cantar con deseo",
+                                    "Cantar con cólera"
+                        ],
+                        "correct": "Acción llevada a cabo hasta el final: cantar de una vez"
+            },
+            {
+                        "category": "Sufijos Verbales Compuestos",
+                        "question": "¿Qué significa \"puñurayay\" con el sufijo \"-raya\" (larga duración)?",
+                        "options": [
+                                    "Dormir más de lo normal",
+                                    "Ir a dormirse",
+                                    "Ganas o deseo de dormir",
+                                    "Dormir de nuevo"
+                        ],
+                        "correct": "Dormir más de lo normal"
+            },
+            {
+                        "category": "Sufijos Verbales Compuestos",
+                        "question": "¿Qué expresa el sufijo \"-naya\" en el verbo \"tusunayay\"?",
+                        "options": [
+                                    "Ganas o deseo de bailar",
+                                    "Bailar con frecuencia",
+                                    "Bailemos",
+                                    "Ir a bailar"
+                        ],
+                        "correct": "Ganas o deseo de bailar"
+            },
+            {
+                        "category": "Sufijos Verbales Compuestos",
+                        "question": "¿Qué significa \"mayllakipay\" con el sufijo \"-kipa\" (reiteración)?",
+                        "options": [
+                                    "Lavar de nuevo",
+                                    "Lavar para otro",
+                                    "Ir a lavarse",
+                                    "Lavar rápidamente"
+                        ],
+                        "correct": "Lavar de nuevo"
+            },
+            {
+                        "category": "Sufijos Verbales Compuestos",
+                        "question": "¿Cuál es el significado de \"puñukampuy\" (sufijo -kampu)?",
+                        "options": [
+                                    "Ir a dormirse",
+                                    "Dormir más de lo normal",
+                                    "Ir a dormir",
+                                    "Dormiremos"
+                        ],
+                        "correct": "Ir a dormirse"
+            },
+            {
+                        "category": "Sufijos Verbales Compuestos",
+                        "question": "¿Qué significa \"churakapuy\" con el sufijo \"-kapu\"?",
+                        "options": [
+                                    "Colocarse, ponerse algo (por uno mismo y casi de inmediato)",
+                                    "Poner aquí",
+                                    "Colocar en medio",
+                                    "Colocar arriba"
+                        ],
+                        "correct": "Colocarse, ponerse algo (por uno mismo y casi de inmediato)"
+            },
+            {
+                        "category": "Sufijos Verbales Compuestos",
+                        "question": "¿Qué expresa el sufijo \"-paya\" en \"pukllapayay\"?",
+                        "options": [
+                                    "Significación frecuentativa / persistencia: jugar con frecuencia",
+                                    "Ir a jugar",
+                                    "Jugar de una vez",
+                                    "Ayudar a jugar"
+                        ],
+                        "correct": "Significación frecuentativa / persistencia: jugar con frecuencia"
+            },
+            {
+                        "category": "Sufijos Verbales Compuestos",
+                        "question": "¿Qué expresa el sufijo \"-tata\" en \"mikhutatay\"?",
+                        "options": [
+                                    "Fuerza, violencia, cólera: comer bruscamente",
+                                    "Comer lentamente",
+                                    "Comer para otro",
+                                    "Comer rápidamente"
+                        ],
+                        "correct": "Fuerza, violencia, cólera: comer bruscamente"
+            },
+            {
+                        "category": "Sufijos Verbales Compuestos",
+                        "question": "¿Qué significa \"llamk'ampuy\" con el sufijo \"-mpu\"?",
+                        "options": [
+                                    "Ir a trabajárselo (realizar en provecho o beneficio de otro)",
+                                    "Ayudar a trabajar",
+                                    "Trabajar de nuevo",
+                                    "Trabajar con cólera"
+                        ],
+                        "correct": "Ir a trabajárselo (realizar en provecho o beneficio de otro)"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Cómo se traduce la oración \"Tatayta mikhuchiy\"?",
+                        "options": [
+                                    "Hacerle comer a mi papá",
+                                    "Hacerle comer a mi mamá",
+                                    "Ve a comer con tu padre",
+                                    "Tienes que hacer comer a tu papá"
+                        ],
+                        "correct": "Hacerle comer a mi papá"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Qué significa la oración \"Kayta qhawariy\"?",
+                        "options": [
+                                    "Por favor mira aquí / Mira esto por favor",
+                                    "Por favor mírame",
+                                    "Ve a cuidar a mi bebé",
+                                    "Ahora veo claro"
+                        ],
+                        "correct": "Por favor mira aquí / Mira esto por favor"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Qué significa \"Ñuqata qhawariway\"?",
+                        "options": [
+                                    "Por favor mírame / Mírame a mí por favor",
+                                    "Mira esto por favor",
+                                    "Siéntate aquí por favor",
+                                    "Aquí tienes que volver por favor"
+                        ],
+                        "correct": "Por favor mírame / Mírame a mí por favor"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Cómo se traduce \"Puñunapi puñuriy\"?",
+                        "options": [
+                                    "Por favor dormí en la cama",
+                                    "Ve a dormir con él/ella",
+                                    "Ir a dormirse",
+                                    "Dormir más de lo normal"
+                        ],
+                        "correct": "Por favor dormí en la cama"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Qué significa la oración \"Tataykipaq llamk'apuy\"?",
+                        "options": [
+                                    "Trabájaselo para tu padre",
+                                    "Lávaselo para mi madre",
+                                    "Ve a caminar con tu padre",
+                                    "Ayúdale a cocinar a mi esposa"
+                        ],
+                        "correct": "Trabájaselo para tu padre"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Qué significa \"Mamaypaq t'aqsapuy\"?",
+                        "options": [
+                                    "Lávaselo para mi madre",
+                                    "Anda a peinarle a mi mamá",
+                                    "Hacerle comer a mi mamá",
+                                    "Ve a comer con tu madre"
+                        ],
+                        "correct": "Lávaselo para mi madre"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Cuál es la traducción de \"Wasiykipi mikhumuy\"?",
+                        "options": [
+                                    "Ve / Anda a comer en tu casa",
+                                    "Ve a comer en Santa Cruz",
+                                    "Ve a comer con tu madre",
+                                    "Hacerle comer a mi bebé"
+                        ],
+                        "correct": "Ve / Anda a comer en tu casa"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Qué significa \"Jatun mamitaykita ñaqch'amuy\"?",
+                        "options": [
+                                    "Ve a peinar a tu abuela",
+                                    "Anda a peinarle a tu mamá",
+                                    "Ve a querer a tu amiguito/a",
+                                    "Ve a jugar con tu bebé"
+                        ],
+                        "correct": "Ve a peinar a tu abuela"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Cómo se traduce \"Warmiyta wayk'uysiy\"?",
+                        "options": [
+                                    "Ayúdale a cocinar a mi esposa",
+                                    "Trabájaselo para él/ella",
+                                    "Ve a cuidar a mi bebé",
+                                    "Anda a besar a tu amorcito"
+                        ],
+                        "correct": "Ayúdale a cocinar a mi esposa"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Qué significa \"Tataykiman mikhuchinayki tiyan\"?",
+                        "options": [
+                                    "Tienes que hacer comer a tu papá",
+                                    "Tienes que hacer comer a tu mamá",
+                                    "Tienes que colocarle a tu mamá",
+                                    "Aquí tienes que volver por favor"
+                        ],
+                        "correct": "Tienes que hacer comer a tu papá"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Cuál es la traducción de \"Kaypi tiyarikuy\"?",
+                        "options": [
+                                    "Siéntate aquí por favor",
+                                    "Por favor mira aquí",
+                                    "Sí, por favor",
+                                    "Ahora veo claro"
+                        ],
+                        "correct": "Siéntate aquí por favor"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Qué significa la expresión de cortesía \"Arí, ama jina kaychu\"?",
+                        "options": [
+                                    "Sí, por favor",
+                                    "Ahora veo claro",
+                                    "Aquí tienes que volver por favor",
+                                    "Anda a querer a tu amada/amado"
+                        ],
+                        "correct": "Sí, por favor"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Qué significa \"Kunanqa ch'uwata rikhuni\"?",
+                        "options": [
+                                    "Ahora veo claro",
+                                    "Mira esto por favor",
+                                    "Sí, por favor",
+                                    "Ve a ver"
+                        ],
+                        "correct": "Ahora veo claro"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Cómo se traduce \"Kayman kutirimunayki tiyan\"?",
+                        "options": [
+                                    "Aquí tienes que volver por favor",
+                                    "Tienes que hacer comer a tu papá",
+                                    "Siéntate aquí por favor",
+                                    "Ve a caminar con tu padre"
+                        ],
+                        "correct": "Aquí tienes que volver por favor"
+            },
+            {
+                        "category": "Oraciones en Quechua",
+                        "question": "¿Qué significa la oración \"Chunkituykita much'amuy\"?",
+                        "options": [
+                                    "Anda a besar a tu amorcito",
+                                    "Anda a querer a tu amada/amado",
+                                    "Ve a querer a tu amiguito/a",
+                                    "Ve a dormir con él/ella"
+                        ],
+                        "correct": "Anda a besar a tu amorcito"
+            }
+];
+
+        let questionCells = [];
+        let trapCells = [];
+        let bonusCells = [];
+
+        const diceDots = {
+            1: '<div class="dot" style="margin: auto;"></div>',
+            2: '<div class="dot-row"><div class="dot"></div></div><div class="dot-row" style="justify-content:flex-end;"><div class="dot"></div></div>',
+            3: '<div class="dot-row" style="justify-content:flex-start;"><div class="dot"></div></div><div class="dot-row" style="justify-content:center;"><div class="dot"></div></div><div class="dot-row" style="justify-content:flex-end;"><div class="dot"></div></div>',
+            4: '<div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div>',
+            5: '<div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row" style="justify-content:center;"><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div>',
+            6: '<div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div><div class="dot-row"><div class="dot"></div><div class="dot"></div></div>'
+        };
+
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function getNextQuestion() {
+            if (questionPool.length === 0) {
+                questionPool = shuffleArray(baseQuestions);
+            }
+            return questionPool.pop();
+        }
+
+        function getBoardDistribution(size) {
+            const playable = size - 2;
+            const qCount = Math.round(playable * 0.60);
+            const tCount = Math.max(3, Math.round(playable * 0.10));
+            const bCount = Math.max(2, Math.round(playable * 0.06));
+            return { qCount, tCount, bCount };
+        }
+
+        function updateBoardPreview() {
+            const size = parseInt(boardSizeSelect.value, 10);
+            const mode = circuitShapeSelect.value;
+            const { qCount, tCount, bCount } = getBoardDistribution(size);
+            const modeLabel = mode === 'random' ? 'Circuito Sorpresa (cambia cada vez)' : circuitShapeSelect.options[circuitShapeSelect.selectedIndex].text;
+            boardDistributionInfo.innerHTML = `📊 <strong>${modeLabel}</strong> • <strong>${size} casillas</strong> (0 → ${size - 1}) • ${qCount} Preguntas • ${tCount} Trampas • ${bCount} Impulsos`;
+        }
+
+        boardSizeSelect.addEventListener('change', updateBoardPreview);
+        circuitShapeSelect.addEventListener('change', updateBoardPreview);
+        updateBoardPreview();
+
+        numPlayersSelect.addEventListener('change', (event) => {
+            const numPlayers = parseInt(event.target.value, 10);
+            playerInputsContainer.innerHTML = '';
+            for (let i = 0; i < numPlayers; i++) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = `player-name-${i}`;
+                input.placeholder = `Nombre del Jugador ${i + 1}`;
+                input.value = `Jugador ${i + 1}`;
+                playerInputsContainer.appendChild(input);
+            }
+        });
+
+        // Generador de circuitos con formas variadas y espaciado limpio
+        function generateCircuitPath(count, requestedMode) {
+            const availableShapes = ['serpentine', 'spiral', 'u_turn', 'zigzag'];
+            const chosenShape = requestedMode === 'random'
+                ? availableShapes[Math.floor(Math.random() * availableShapes.length)]
+                : requestedMode;
+
+            const shapeNames = {
+                serpentine: 'Serpentina Andina',
+                spiral: 'Espiral',
+                u_turn: 'Gran Curva en U',
+                zigzag: 'Zigzag Diagonal'
+            };
+            activeShapeName = shapeNames[chosenShape] || 'Serpentina Andina';
+
+            const cols = count <= 41 ? 8 : 10;
+            const rows = Math.ceil(count / cols);
+            const cellStep = 72;
+            const padX = 56;
+            const padY = 56;
+
+            let gridOrder = [];
+
+            if (chosenShape === 'serpentine') {
+                for (let r = 0; r < rows; r++) {
+                    if (r % 2 === 0) {
+                        for (let c = 0; c < cols; c++) gridOrder.push({ r, c });
+                    } else {
+                        for (let c = cols - 1; c >= 0; c--) gridOrder.push({ r, c });
+                    }
+                }
+            } else if (chosenShape === 'spiral') {
+                let top = 0, bottom = rows - 1, left = 0, right = cols - 1;
+                while (top <= bottom && left <= right) {
+                    for (let c = left; c <= right; c++) gridOrder.push({ r: top, c });
+                    top++;
+                    for (let r = top; r <= bottom; r++) gridOrder.push({ r, c: right });
+                    right--;
+                    if (top <= bottom) {
+                        for (let c = right; c >= left; c--) gridOrder.push({ r: bottom, c });
+                        bottom--;
+                    }
+                    if (left <= right) {
+                        for (let r = bottom; r >= top; r--) gridOrder.push({ r, c: left });
+                        left++;
+                    }
+                }
+            } else if (chosenShape === 'u_turn') {
+                // Baja por el lado izquierdo, cruza abajo y sube por el lado derecho en zigzag interior
+                const leftLane = Math.floor(cols * 0.2);
+                const rightLane = Math.floor(cols * 0.8);
+                for (let r = 0; r < rows; r++) {
+                    gridOrder.push({ r, c: leftLane });
+                }
+                for (let c = leftLane + 1; c < rightLane; c++) {
+                    gridOrder.push({ r: rows - 1, c });
+                }
+                for (let r = rows - 1; r >= 0; r--) {
+                    gridOrder.push({ r, c: rightLane });
+                }
+                // Si faltan casillas, rellena por el centro en onda
+                for (let r = 0; r < rows; r++) {
+                    const startC = leftLane + 1;
+                    const endC = rightLane - 1;
+                    if (r % 2 === 0) {
+                        for (let c = startC; c <= endC; c++) gridOrder.push({ r, c });
+                    } else {
+                        for (let c = endC; c >= startC; c--) gridOrder.push({ r, c });
+                    }
+                }
+            } else if (chosenShape === 'zigzag') {
+                // Recorrido en ondas diagonales / escalonadas
+                let r = 0, c = 0, dirR = 1;
+                const visited = new Set();
+                while (gridOrder.length < rows * cols) {
+                    const key = `${r},${c}`;
+                    if (!visited.has(key)) {
+                        visited.add(key);
+                        gridOrder.push({ r, c });
+                    }
+                    if (c + 1 < cols && (r + dirR < 0 || r + dirR >= rows)) {
+                        c++;
+                        dirR *= -1;
+                    } else if (r + dirR >= 0 && r + dirR < rows) {
+                        r += dirR;
+                    } else if (c + 1 < cols) {
+                        c++;
+                    } else {
+                        break;
+                    }
+                }
+                // Garantizar suficientes celdas si el bucle termina antes
+                for (let rr = 0; rr < rows; rr++) {
+                    for (let cc = 0; cc < cols; cc++) {
+                        const key = `${rr},${cc}`;
+                        if (!visited.has(key)) {
+                            visited.add(key);
+                            gridOrder.push({ r: rr, c: cc });
+                        }
+                    }
+                }
+            }
+
+            const selectedCells = gridOrder.slice(0, count);
+            const width = padX * 2 + (cols - 1) * cellStep;
+            const height = padY * 2 + (rows - 1) * cellStep;
+
+            const coords = selectedCells.map(({ r, c }, idx) => {
+                let x = padX + c * cellStep;
+                let y = padY + r * cellStep;
+                // Pequeña ondulación orgánica en casillas intermedias para dar sensación de sendero vivo
+                if (idx > 0 && idx < count - 1) {
+                    x += Math.sin(idx * 0.85) * 6;
+                    y += Math.cos(idx * 0.85) * 5;
+                }
+                return { x: Math.round(x), y: Math.round(y) };
+            });
+
+            return { coords, width, height };
+        }
+
+        startGameBtn.addEventListener('click', () => {
+            const numPlayers = parseInt(numPlayersSelect.value, 10);
+            boardSize = parseInt(boardSizeSelect.value, 10);
+            circuitMode = circuitShapeSelect.value;
+
+            players = [];
+            for (let i = 0; i < numPlayers; i++) {
+                const nameInput = document.getElementById(`player-name-${i}`);
+                const name = nameInput && nameInput.value.trim() ? nameInput.value.trim() : `Jugador ${i + 1}`;
+                players.push({
+                    id: i,
+                    name: name,
+                    emoji: getPlayerEmoji(i),
+                    position: 0,
+                    score: 0,
+                    questionsAnswered: 0,
+                    streak: 0,
+                    bestStreak: 0,
+                    trapsHit: 0,
+                    bonusesHit: 0,
+                    history: [],
+                    dieContainer: `die-${i}-container`
+                });
+            }
+            startGameModal.style.display = 'none';
+            initGame();
+        });
+
+        function getPlayerEmoji(id) {
+            const emojis = ['🦙', '🦅', '🐆', '🐢'];
+            return emojis[id % emojis.length];
+        }
+
+        function updateScoreDisplays() {
+            players.forEach((player, index) => {
+                if (playerScores[index]) {
+                    const pct = player.questionsAnswered > 0
+                        ? Math.round((player.score / player.questionsAnswered) * 100)
+                        : 0;
+                    playerScores[index].textContent = `Aciertos: ${player.score}/${player.questionsAnswered} (${pct}%)`;
+                }
+                if (playerPositions[index]) {
+                    playerPositions[index].textContent = `Casilla: ${player.position} / ${boardSize - 1}`;
+                }
+                if (playerStreaks[index]) {
+                    if (player.streak >= 2) {
+                        playerStreaks[index].style.display = 'block';
+                        playerStreaks[index].textContent = `🔥 Racha: ${player.streak}`;
+                    } else {
+                        playerStreaks[index].style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        function highlightActivePlayer() {
+            playerColumns.forEach((col, index) => {
+                if (index === currentPlayerIndex) {
+                    col.classList.add('active-turn');
+                } else {
+                    col.classList.remove('active-turn');
+                }
+            });
+        }
+
+        function initGame() {
+            currentPlayerIndex = 0;
+            isQuestionActive = false;
+            isMoving = false;
+            questionPool = shuffleArray(baseQuestions);
+            generateRandomSpecialCells();
+            createBoard();
+            circuitBadge.textContent = `Circuito: ${activeShapeName} • ${boardSize} casillas`;
+            updateScoreDisplays();
+            showDie();
+            highlightActivePlayer();
+            statusEl.textContent = `🗺️ Circuito "${activeShapeName}" generado. Turno de ${players[currentPlayerIndex].name} (${players[currentPlayerIndex].emoji}): Haz clic en tu dado.`;
+            startTime = Date.now();
+        }
+
+        function generateRandomSpecialCells() {
+            const { qCount, tCount, bCount } = getBoardDistribution(boardSize);
+            const availableCells = [];
+            for (let i = 1; i < boardSize - 1; i++) {
+                availableCells.push(i);
+            }
+
+            const shuffled = shuffleArray(availableCells);
+            questionCells = shuffled.slice(0, qCount);
+            trapCells = shuffled.slice(qCount, qCount + tCount);
+            bonusCells = shuffled.slice(qCount + tCount, qCount + tCount + bCount);
+        }
+
+        function createBoard() {
+            boardEl.innerHTML = '';
+            const { coords, width, height } = generateCircuitPath(boardSize, circuitMode);
+            circuitCoords = coords;
+
+            boardEl.style.width = `${width}px`;
+            boardEl.style.height = `${height}px`;
+
+            // Dibujar sendero conectado con SVG
+            const svgNS = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(svgNS, 'svg');
+            svg.setAttribute('class', 'circuit-svg');
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+            if (coords.length > 1) {
+                const pathData = coords.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`).join(' ');
+
+                const outerLine = document.createElementNS(svgNS, 'path');
+                outerLine.setAttribute('d', pathData);
+                outerLine.setAttribute('fill', 'none');
+                outerLine.setAttribute('stroke', '#334155');
+                outerLine.setAttribute('stroke-width', '14');
+                outerLine.setAttribute('stroke-linecap', 'round');
+                outerLine.setAttribute('stroke-linejoin', 'round');
+                outerLine.setAttribute('opacity', '0.22');
+                svg.appendChild(outerLine);
+
+                const dashLine = document.createElementNS(svgNS, 'path');
+                dashLine.setAttribute('d', pathData);
+                dashLine.setAttribute('fill', 'none');
+                dashLine.setAttribute('stroke', '#0f766e');
+                dashLine.setAttribute('stroke-width', '4');
+                dashLine.setAttribute('stroke-dasharray', '8 8');
+                dashLine.setAttribute('stroke-linecap', 'round');
+                dashLine.setAttribute('stroke-linejoin', 'round');
+                dashLine.setAttribute('opacity', '0.65');
+                svg.appendChild(dashLine);
+            }
+
+            boardEl.appendChild(svg);
+
+            for (let i = 0; i < boardSize; i++) {
+                const pt = circuitCoords[i];
+                const cell = document.createElement('div');
+                cell.classList.add('board-cell');
+                cell.dataset.index = i;
+                cell.style.left = `${pt.x}px`;
+                cell.style.top = `${pt.y}px`;
+
+                const numberSpan = document.createElement('span');
+                numberSpan.classList.add('number');
+                numberSpan.textContent = i;
+
+                if (i === 0) {
+                    cell.classList.add('start');
+                    cell.innerHTML = '🚩<br>INICIO';
+                } else if (i === boardSize - 1) {
+                    cell.classList.add('end');
+                    cell.innerHTML = '🏆<br>META';
+                } else {
+                    cell.appendChild(numberSpan);
+                    const iconSpan = document.createElement('span');
+                    iconSpan.classList.add('cell-icon');
+
+                    if (questionCells.includes(i)) {
+                        cell.classList.add('special');
+                        iconSpan.textContent = '❓';
+                        cell.appendChild(iconSpan);
+                    } else if (trapCells.includes(i)) {
+                        cell.classList.add('trap');
+                        iconSpan.textContent = '⚠️';
+                        cell.appendChild(iconSpan);
+                    } else if (bonusCells.includes(i)) {
+                        cell.classList.add('bonus');
+                        iconSpan.textContent = '🚀';
+                        cell.appendChild(iconSpan);
+                    }
+                }
+
+                boardEl.appendChild(cell);
+            }
+            updatePlayerPosition();
+        }
+
+        function updatePlayerPosition() {
+            document.querySelectorAll('.player').forEach(p => p.remove());
+            players.forEach(player => {
+                const playerEl = document.createElement('span');
+                playerEl.classList.add('player');
+                playerEl.textContent = player.emoji;
+                playerEl.style.left = `${4 + (player.id * 18)}%`;
+                playerEl.style.bottom = `${2 + (player.id % 2) * 12}px`;
+                const targetCell = boardEl.querySelector(`.board-cell[data-index="${player.position}"]`);
+                if (targetCell) {
+                    targetCell.appendChild(playerEl);
+                }
+            });
+            updateScoreDisplays();
+        }
+
+        function setupDieEvents() {
+            players.forEach(player => {
+                const dieContainer = document.getElementById(player.dieContainer);
+                if (dieContainer && dieContainer.innerHTML) {
+                    const dieEl = dieContainer.querySelector('.die');
+                    if (dieEl) {
+                        dieEl.onclick = () => {
+                            if (currentPlayerIndex === player.id && !isQuestionActive && !isMoving) {
+                                rollDice(dieEl);
+                            }
+                        };
+                    }
+                }
+            });
+        }
+
+        function showDie() {
+            dieContainers.forEach(container => container.innerHTML = '');
+
+            const currentPlayer = players[currentPlayerIndex];
+            const dieEl = document.createElement('div');
+            dieEl.classList.add('die');
+            dieEl.title = 'Haz clic para lanzar el dado';
+            dieEl.innerHTML = diceDots[1];
+            document.getElementById(currentPlayer.dieContainer).appendChild(dieEl);
+            setupDieEvents();
+        }
+
+        function rollDice(dieEl) {
+            isMoving = true;
+            dieEl.classList.add('rolling');
+            statusEl.textContent = `🎲 ${players[currentPlayerIndex].name} está lanzando el dado...`;
+
+            let rollCount = 0;
+            const rollInterval = setInterval(() => {
+                const randomRoll = Math.floor(Math.random() * 6) + 1;
+                dieEl.innerHTML = diceDots[randomRoll];
+                playSound('dice');
+                rollCount++;
+                if (rollCount > 10) {
+                    clearInterval(rollInterval);
+                    dieEl.classList.remove('rolling');
+                    const finalRoll = Math.floor(Math.random() * 6) + 1;
+                    dieEl.innerHTML = diceDots[finalRoll];
+                    statusEl.textContent = `🎲 ${players[currentPlayerIndex].name} sacó ${finalRoll}. Avanzando...`;
+                    movePlayer(finalRoll);
+                }
+            }, 85);
+        }
+
+        function movePlayer(steps) {
+            const currentPlayer = players[currentPlayerIndex];
+            let currentPosition = currentPlayer.position;
+
+            const stepInterval = setInterval(() => {
+                if (steps === 0 || currentPosition >= boardSize - 1) {
+                    clearInterval(stepInterval);
+                    isMoving = false;
+
+                    if (currentPosition >= boardSize - 1) {
+                        currentPlayer.position = boardSize - 1;
+                        updatePlayerPosition();
+                        endGame();
+                        return;
+                    }
+
+                    checkSpecialCell(currentPlayer.position);
+                    return;
+                }
+
+                currentPosition++;
+                currentPlayer.position = currentPosition;
+                playSound('step');
+                updatePlayerPosition();
+                steps--;
+            }, 220);
+        }
+
+        function checkSpecialCell(position) {
+            const cell = boardEl.querySelector(`.board-cell[data-index="${position}"]`);
+            if (!cell) {
+                nextTurn();
+                return;
+            }
+            if (cell.classList.contains('special')) {
+                askQuestion();
+            } else if (cell.classList.contains('trap')) {
+                handleTrap();
+            } else if (cell.classList.contains('bonus')) {
+                handleBonus();
+            } else {
+                nextTurn();
+            }
+        }
+
+        function handleTrap() {
+            const currentPlayer = players[currentPlayerIndex];
+            const prevPos = currentPlayer.position;
+            const newPosition = Math.max(0, prevPos - 3);
+            currentPlayer.position = newPosition;
+            currentPlayer.trapsHit += 1;
+            currentPlayer.history.push({
+                type: 'event',
+                cell: prevPos,
+                text: `⚠️ Cayó en trampa en la casilla ${prevPos} y retrocedió a la casilla ${newPosition}.`
+            });
+            playSound('trap');
+            updatePlayerPosition();
+            statusEl.textContent = `⚠️ ¡Trampa! ${currentPlayer.name} (${currentPlayer.emoji}) retrocede 3 casillas (a la ${newPosition}).`;
+            setTimeout(() => {
+                nextTurn();
+            }, 1600);
+        }
+
+        function handleBonus() {
+            const currentPlayer = players[currentPlayerIndex];
+            const prevPos = currentPlayer.position;
+            const newPosition = Math.min(boardSize - 1, prevPos + 2);
+            currentPlayer.position = newPosition;
+            currentPlayer.bonusesHit += 1;
+            currentPlayer.history.push({
+                type: 'event',
+                cell: prevPos,
+                text: `🚀 Cayó en casilla de impulso en la ${prevPos} y avanzó a la casilla ${newPosition}.`
+            });
+            playSound('bonus');
+            updatePlayerPosition();
+            statusEl.textContent = `🚀 ¡Impulso! ${currentPlayer.name} (${currentPlayer.emoji}) avanza +2 casillas extra (a la ${newPosition}).`;
+            setTimeout(() => {
+                if (newPosition >= boardSize - 1) {
+                    endGame();
+                } else {
+                    nextTurn();
+                }
+            }, 1600);
+        }
+
+        function askQuestion() {
+            isQuestionActive = true;
+            const randomQuestion = getNextQuestion();
+
+            modalTitleEl.textContent = `❓ Pregunta para ${players[currentPlayerIndex].name} (Casilla ${players[currentPlayerIndex].position})`;
+            modalCategoryEl.textContent = randomQuestion.category;
+            modalCategoryEl.style.display = 'inline-block';
+            modalTextEl.textContent = randomQuestion.question;
+            optionsContainer.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            const shuffledOptions = shuffleArray(randomQuestion.options);
+
+            shuffledOptions.forEach((option, idx) => {
+                const optionBtn = document.createElement('button');
+                optionBtn.type = 'button';
+                optionBtn.classList.add('option-btn');
+
+                const letterBadge = document.createElement('span');
+                letterBadge.style.cssText = 'background:#e2e8f0; padding:2px 8px; border-radius:6px; font-weight:800; flex-shrink:0;';
+                letterBadge.textContent = letters[idx];
+
+                const textSpan = document.createElement('span');
+                textSpan.textContent = option;
+
+                optionBtn.appendChild(letterBadge);
+                optionBtn.appendChild(textSpan);
+                optionBtn.addEventListener('click', () => checkAnswer(option, randomQuestion));
+                optionsContainer.appendChild(optionBtn);
+            });
+
+            mainModal.style.display = 'flex';
+        }
+
+        function checkAnswer(selectedOption, questionObj) {
+            const correctAnswer = questionObj.correct;
+            const options = optionsContainer.children;
+            const isCorrect = selectedOption === correctAnswer;
+            const currentPlayer = players[currentPlayerIndex];
+
+            for (let i = 0; i < options.length; i++) {
+                const optionBtn = options[i];
+                optionBtn.disabled = true;
+                const btnText = optionBtn.querySelectorAll('span')[1].textContent;
+                if (btnText === correctAnswer) {
+                    optionBtn.classList.add('correct');
+                } else if (btnText === selectedOption) {
+                    optionBtn.classList.add('wrong');
+                }
+            }
+
+            currentPlayer.questionsAnswered += 1;
+
+            if (isCorrect) {
+                currentPlayer.score += 1;
+                currentPlayer.streak += 1;
+                if (currentPlayer.streak > currentPlayer.bestStreak) {
+                    currentPlayer.bestStreak = currentPlayer.streak;
+                }
+                playSound('correct');
+                statusEl.textContent = `✅ ¡Correcto! +1 punto para ${currentPlayer.name} (${currentPlayer.score}/${currentPlayer.questionsAnswered}).`;
+            } else {
+                currentPlayer.streak = 0;
+                playSound('wrong');
+                statusEl.textContent = `❌ ¡Incorrecto! La respuesta correcta era "${correctAnswer}".`;
+            }
+
+            currentPlayer.history.push({
+                type: isCorrect ? 'correct' : 'wrong',
+                cell: currentPlayer.position,
+                category: questionObj.category,
+                question: questionObj.question,
+                selected: selectedOption,
+                correct: correctAnswer,
+                isCorrect: isCorrect
+            });
+
+            updateScoreDisplays();
+
+            setTimeout(() => {
+                mainModal.style.display = 'none';
+                modalCategoryEl.style.display = 'none';
+                isQuestionActive = false;
+                nextTurn();
+            }, 2000);
+        }
+
+        function nextTurn() {
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+            highlightActivePlayer();
+            statusEl.textContent = `Turno de ${players[currentPlayerIndex].name} (${players[currentPlayerIndex].emoji}): Haz clic en tu dado.`;
+            showDie();
+        }
+
+        function getGradeBadge(percentage, totalQuestions) {
+            if (totalQuestions === 0) {
+                return { text: 'Sin preguntas (N/A)', cls: 'grade-neutral' };
+            }
+            if (percentage >= 90) return { text: `Nota: ${percentage}% — ¡Sumaj! (Excelente)`, cls: 'grade-excellent' };
+            if (percentage >= 70) return { text: `Nota: ${percentage}% — Allin (Bueno)`, cls: 'grade-good' };
+            if (percentage >= 51) return { text: `Nota: ${percentage}% — Regular`, cls: 'grade-regular' };
+            return { text: `Nota: ${percentage}% — Necesita repaso`, cls: 'grade-low' };
+        }
+
+        function toggleHistory(playerId) {
+            const listEl = document.getElementById(`history-list-${playerId}`);
+            const arrowEl = document.getElementById(`history-arrow-${playerId}`);
+            if (listEl && arrowEl) {
+                listEl.classList.toggle('open');
+                arrowEl.textContent = listEl.classList.contains('open') ? '▲ Ocultar historial' : '▼ Ver historial detallado';
+            }
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function endGame() {
+            playSound('win');
+            launchConfetti();
+
+            const totalTime = ((Date.now() - startTime) / 1000).toFixed(1);
+            const sortedPlayers = [...players].sort((a, b) => {
+                const pctA = a.questionsAnswered > 0 ? (a.score / a.questionsAnswered) : -1;
+                const pctB = b.questionsAnswered > 0 ? (b.score / b.questionsAnswered) : -1;
+                if (pctB !== pctA) return pctB - pctA;
+                return b.score - a.score;
+            });
+
+            modalTitleEl.textContent = '🏆 ¡Partida Finalizada!';
+            modalCategoryEl.style.display = 'none';
+
+            const reportsHtml = sortedPlayers.map((p, rankIndex) => {
+                const percentage = p.questionsAnswered > 0
+                    ? Math.round((p.score / p.questionsAnswered) * 100)
+                    : 0;
+                const grade = getGradeBadge(percentage, p.questionsAnswered);
+                const isWinner = rankIndex === 0;
+
+                let historyItemsHtml = '';
+                if (p.history.length === 0) {
+                    historyItemsHtml = `<div class="history-item item-event">No cayó en casillas especiales durante el recorrido.</div>`;
+                } else {
+                    historyItemsHtml = p.history.map((item, idx) => {
+                        if (item.type === 'event') {
+                            return `<div class="history-item item-event"><strong>#${idx + 1}:</strong> ${escapeHtml(item.text)}</div>`;
+                        }
+                        if (item.isCorrect) {
+                            return `
+                                <div class="history-item item-correct">
+                                    <strong>#${idx + 1} [Casilla ${item.cell} • ${escapeHtml(item.category)}] ✅ Correcta</strong><br>
+                                    <em>${escapeHtml(item.question)}</em><br>
+                                    Respuesta elegida: <strong>${escapeHtml(item.selected)}</strong>
+                                </div>`;
+                        } else {
+                            return `
+                                <div class="history-item item-wrong">
+                                    <strong>#${idx + 1} [Casilla ${item.cell} • ${escapeHtml(item.category)}] ❌ Incorrecta</strong><br>
+                                    <em>${escapeHtml(item.question)}</em><br>
+                                    Tu respuesta: <span style="text-decoration:line-through;">${escapeHtml(item.selected)}</span> • Correcta: <strong>${escapeHtml(item.correct)}</strong>
+                                </div>`;
+                        }
+                    }).join('');
+                }
+
+                return `
+                    <div class="player-report-card ${isWinner ? 'winner-card' : ''}">
+                        <div class="report-top">
+                            <div class="report-name">${isWinner ? '🥇' : (rankIndex === 1 ? '🥈' : (rankIndex === 2 ? '🥉' : '🎖️'))} ${p.emoji} ${escapeHtml(p.name)}</div>
+                            <div class="grade-pill ${grade.cls}">${grade.text}</div>
+                        </div>
+                        <div class="report-metrics">
+                            <span>✅ Aciertos: <strong>${p.score} de ${p.questionsAnswered}</strong></span>
+                            <span>📍 Casilla final: <strong>${p.position}/${boardSize - 1}</strong></span>
+                            <span>🔥 Mejor racha: <strong>${p.bestStreak}</strong></span>
+                            <span>⚠️ Trampas: <strong>${p.trapsHit}</strong></span>
+                        </div>
+                        <button type="button" class="history-toggle-btn" onclick="toggleHistory(${p.id})">
+                            <span>📋 Historial de preguntas y eventos (${p.history.length})</span>
+                            <span id="history-arrow-${p.id}">▼ Ver historial detallado</span>
+                        </button>
+                        <div id="history-list-${p.id}" class="history-list">
+                            ${historyItemsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            modalTextEl.innerHTML = `
+                <div class="final-summary-header">
+                    🎉 ¡<strong>${escapeHtml(players[currentPlayerIndex].name)}</strong> (${players[currentPlayerIndex].emoji}) llegó a la meta!<br>
+                    <span style="font-size: 0.9rem; color: #64748b;">
+                        Circuito: <strong>${activeShapeName}</strong> • <strong>${boardSize} casillas</strong> • Tiempo total: <strong>${totalTime} s</strong>
+                    </span>
+                </div>
+                ${reportsHtml}
+            `;
+
+            optionsContainer.innerHTML = '';
+            const modalRestartBtn = document.createElement('button');
+            modalRestartBtn.type = 'button';
+            modalRestartBtn.classList.add('btn-primary');
+            modalRestartBtn.style.width = '100%';
+            modalRestartBtn.style.marginTop = '8px';
+            modalRestartBtn.textContent = '🔄 Jugar Otra Partida';
+            modalRestartBtn.addEventListener('click', restartGame);
+            optionsContainer.appendChild(modalRestartBtn);
+
+            mainModal.style.display = 'flex';
+            restartBtn.style.display = 'inline-block';
+            dieContainers.forEach(container => container.innerHTML = '');
+            statusEl.textContent = `🏆 ¡${players[currentPlayerIndex].name} ha completado el circuito "${activeShapeName}"!`;
+        }
+
+        function restartGame() {
+            players = [];
+            currentPlayerIndex = 0;
+            isQuestionActive = false;
+            isMoving = false;
+            restartBtn.style.display = 'none';
+            mainModal.style.display = 'none';
+            playerColumns.forEach(col => col.classList.remove('active-turn'));
+            updateBoardPreview();
+            startGameModal.style.display = 'flex';
+        }
+
+        restartBtn.addEventListener('click', restartGame);
+        restartTopBtn.addEventListener('click', restartGame);
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#facc15', '#22c55e', '#3b82f6', '#ef4444', '#a855f7', '#f97316'];
+            const pieces = Array.from({ length: 120 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                r: Math.random() * 6 + 4,
+                d: Math.random() * 120,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                tilt: Math.random() * 10 - 5,
+                tiltAngle: 0,
+                tiltSpeed: Math.random() * 0.08 + 0.04
+            }));
+
+            let frame = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.tiltAngle += p.tiltSpeed;
+                    p.y += (Math.cos(p.d) + 3 + p.r / 2) * 0.8;
+                    p.x += Math.sin(p.tiltAngle) * 1.5;
+                    ctx.beginPath();
+                    ctx.lineWidth = p.r;
+                    ctx.strokeStyle = p.color;
+                    ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                    ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                    ctx.stroke();
+                });
+                frame++;
+                if (frame < 190) {
+                    requestAnimationFrame(draw);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            draw();
+        }
+    </script>
+</body>
+</html>
