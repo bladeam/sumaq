@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Yachay Sopa - Sufijos Nominales del Quechua</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --accent: #f59e0b;
+            --bg: #f0fdf4;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --error: #ef4444;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 {
+            margin: 5px 0;
+            text-align: center;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        textarea, input[type="number"], input[type="password"] {
+            padding: 10px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        textarea:focus, input[type="number"]:focus, input[type="password"]:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background-color: #0f766e;
+            padding: 9px 14px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .admin-box {
+            margin-top: 16px;
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 10px;
+        }
+
+        .admin-unlock-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .admin-unlock-row input[type="password"] {
+            flex: 1;
+            padding: 8px 10px;
+        }
+
+        .admin-status {
+            font-size: 12px;
+            margin-top: 6px;
+            min-height: 16px;
+            color: #475569;
+        }
+
+        #custom-db-panel {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #cbd5e1;
+        }
+
+        #custom-db-panel.open {
+            display: block;
+        }
+
+        .teacher-footer {
+            margin-top: 20px;
+            text-align: center;
+            font-weight: bold;
+            color: #475569;
+            font-size: 13px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+        }
+
+        .game-hud {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .hud-card {
+            background: white;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .hud-card.active-player {
+            border: 2px solid var(--accent);
+            background: #fef3c7;
+        }
+
+        /* Banner grande al encontrar una palabra correcta */
+        #match-banner {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+            color: #ffffff;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 6px 16px rgba(4, 120, 87, 0.28);
+            cursor: pointer;
+            animation: popIn 0.22s ease-out;
+        }
+
+        #match-banner.visible {
+            display: flex;
+        }
+
+        #match-banner .match-word {
+            font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            line-height: 1.1;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+        }
+
+        #match-banner .match-translation {
+            font-size: clamp(1.15rem, 3.2vw, 1.65rem);
+            font-weight: 700;
+            color: #fde68a;
+            margin-top: 4px;
+        }
+
+        .game-board-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 10px 0;
+            touch-action: none;
+        }
+
+        #grid-container {
+            display: grid;
+            gap: 2px;
+            background-color: #94a3b8;
+            border: 3px solid #334155;
+            border-radius: 8px;
+            padding: 2px;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .cell {
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 11px;
+            text-transform: uppercase;
+            border-radius: 2px;
+        }
+
+        .cell.selecting {
+            background-color: #fde047 !important;
+            color: #000;
+        }
+
+        #error-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(239, 68, 68, 0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: white;
+            animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #error-overlay h1 {
+            font-size: 42px;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        #error-overlay p {
+            font-size: 18px;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .words-target {
+            max-height: 90px;
+            overflow-y: auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 6px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-top: 5px;
+        }
+
+        .target-tag {
+            font-size: 11px;
+            background: #e2e8f0;
+            padding: 4px 7px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .target-tag:hover {
+            background: #dbeafe;
+            color: #1e3a8a;
+            transform: translateY(-1px);
+        }
+
+        .target-tag.found {
+            text-decoration: line-through;
+            opacity: 0.55;
+        }
+
+        .translation-preview {
+            margin-top: 6px;
+            padding: 7px 10px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #1e3a8a;
+            min-height: 32px;
+            display: flex;
+            align-items: center;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 13px;
+        }
+
+        .report-table th, .report-table td {
+            border: 1px solid #cbd5e1;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .report-table th {
+            background-color: #f1f5f9;
+        }
+
+        .info-group {
+            font-size: 12px;
+            color: #475569;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA 1: CONFIGURACIÓN -->
+    <div id="screen-setup" class="screen active">
+        <h1>Yachay Sopa</h1>
+        <p style="text-align:center; color:#64748b; font-size:13px;">Sufijos Nominales del Quechua</p>
+        
+        <div class="form-group">
+            <label for="players-input">Nombres de Integrantes (un integrante por fila):</label>
+            <textarea id="players-input" rows="4" placeholder="Juan Pérez&#10;María López&#10;Carlos Quispe"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="words-count">Número de Preguntas/Palabras (Máx 100):</label>
+            <input type="number" id="words-count" min="1" max="100" value="10">
+        </div>
+
+        <button class="btn" onclick="startGame()">¡Iniciar Juego!</button>
+
+        <!-- ACCESO PROTEGIDO PARA BASE DE DATOS PERSONALIZADA -->
+        <div class="admin-box">
+            <div class="admin-unlock-row">
+                <input type="password" id="access-code-input" placeholder="Código de acceso..." autocomplete="off" onkeydown="if(event.key==='Enter') unlockCustomWords()">
+                <button type="button" class="btn btn-secondary" onclick="unlockCustomWords()">Desbloquear</button>
+            </div>
+            <div id="admin-status" class="admin-status"></div>
+
+            <div id="custom-db-panel">
+                <div class="form-group" style="margin-bottom: 8px;">
+                    <label for="custom-words-input">Palabras personalizadas para la sopa de letras (una por fila):</label>
+                    <textarea id="custom-words-input" rows="5" placeholder="WASIMAN = Hacia la casa&#10;QAMMAN = Hacia ti&#10;LLAQTAPI = En el pueblo&#10;WAWAWAN = Con el bebé"></textarea>
+                </div>
+                <div style="font-size: 11px; color: #64748b;">
+                    Puedes escribir solo la palabra en quechua o usar <code>PALABRA = traducción</code>. Se incluirán en la partida actual.
+                </div>
+            </div>
+        </div>
+
+        <div class="teacher-footer">
+            Yachachiq: M.Sc. Bladimir Arias Mejia
+        </div>
+    </div>
+
+    <!-- PANTALLA 2: JUEGO -->
+    <div id="screen-game" class="screen">
+        <div class="game-hud">
+            <div class="hud-card active-player" id="turn-card">
+                Turno de: <br><strong id="current-player-name">-</strong>
+            </div>
+            <div class="hud-card">
+                Progreso: <br><strong id="game-progress">0/0</strong>
+            </div>
+            <div class="hud-card">
+                Tiempo: <br><strong id="game-timer">00:00</strong>
+            </div>
+            <div class="hud-card">
+                Intentos Fallidos: <br><strong id="failed-attempts" style="color:var(--error)">0</strong>
+            </div>
+        </div>
+
+        <!-- AVISO EN LETRAS GRANDES AL ENCONTRAR UNA PALABRA -->
+        <div id="match-banner" onclick="hideMatchBanner()" title="Haz clic para ocultar">
+            <div class="match-word" id="match-banner-word"></div>
+            <div class="match-translation" id="match-banner-translation"></div>
+        </div>
+
+        <div class="game-board-container">
+            <div id="grid-container"></div>
+        </div>
+
+        <div style="font-size: 11px; font-weight: bold; margin-top: 5px;">Palabras a buscar (pasa el mouse para ver la traducción):</div>
+        <div class="words-target" id="target-words-container"></div>
+        <div id="translation-preview" class="translation-preview">Pasa el mouse sobre una palabra para ver su traducción al español.</div>
+
+        <div class="teacher-footer">
+            Yachachiq: M.Sc. Bladimir Arias Mejia
+        </div>
+    </div>
+
+    <!-- PANTALLA 3: RESULTADOS -->
+    <div id="screen-results" class="screen">
+        <h2>Historial y Resultados</h2>
+        
+        <div class="info-group" id="session-info"></div>
+
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Participante</th>
+                    <th>Aciertos</th>
+                    <th>Errores</th>
+                    <th>Puntaje (%)</th>
+                </tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+        </table>
+
+        <button class="btn" onclick="location.reload()">Nuevo Juego</button>
+
+        <div class="teacher-footer">
+            Yachachiq: M.Sc. Bladimir Arias Mejia
+        </div>
+    </div>
+
+    <!-- OVERLAY DE ERROR -->
+    <div id="error-overlay">
+        <h1>MANA ALLINCHU</h1>
+        <p>¡Palabra incorrecta o selección inválida!</p>
+    </div>
+
+    <script>
+        const ACCESS_CODE = "cuchilla";
+        let customWordsUnlocked = false;
+        let matchBannerTimeout = null;
+
+        // Base de datos en quechua con su traducción al español
+        const DATABASE_WORDS = [
+            { q: "WASIMAN", es: "Hacia la casa" },
+            { q: "QAMMAN", es: "Hacia ti" },
+            { q: "JAQAYMAN", es: "Hacia allá" },
+            { q: "MAYMAN", es: "¿Hacia dónde?" },
+            { q: "YURAQMAN", es: "Hacia lo blanco" },
+            { q: "KIMSAMAN", es: "Hacia tres" },
+            { q: "MISIMAN", es: "Hacia el gato" },
+            { q: "WAWAMAN", es: "Hacia el bebé / hijo" },
+            { q: "PUNKUMAN", es: "Hacia la puerta" },
+            { q: "PUÑUNAMAN", es: "Hacia la cama" },
+
+            { q: "PUNATAMANTA", es: "Desde Punata" },
+            { q: "ÑUQAMANTA", es: "De mí / acerca de mí" },
+            { q: "KAYMANTA", es: "De aquí / desde esto" },
+            { q: "CLIZAMANTA", es: "Desde Cliza" },
+            { q: "YANAMANTA", es: "De lo negro" },
+            { q: "ISKAYMANTA", es: "De dos" },
+            { q: "YAWARMANTA", es: "De sangre" },
+            { q: "PUKAMANTA", es: "De lo rojo" },
+            { q: "RUMIMANTA", es: "De piedra" },
+            { q: "BOLIVIAMANTA", es: "De Bolivia" },
+
+            { q: "LLAQTAPI", es: "En el pueblo / ciudad" },
+            { q: "QAMPI", es: "En ti" },
+            { q: "CHAYPI", es: "Ahí / en eso" },
+            { q: "MAYPI", es: "¿Dónde? / ¿En dónde?" },
+            { q: "PUNATAPI", es: "En Punata" },
+            { q: "JUKPI", es: "En uno" },
+            { q: "PATANPI", es: "Encima de / arriba de" },
+            { q: "URANPI", es: "Debajo de" },
+            { q: "PUÑUNAPI", es: "En la cama" },
+            { q: "TUTAPI", es: "En la noche" },
+
+            { q: "WAWAWAN", es: "Con el bebé / hijo" },
+            { q: "ÑUQAWAN", es: "Conmigo" },
+            { q: "KAYWAN", es: "Con esto" },
+            { q: "PAYWAN", es: "Con él / con ella" },
+            { q: "YAWARWAN", es: "Con sangre" },
+            { q: "KIMSAWAN", es: "Con tres" },
+            { q: "LLAMAWAN", es: "Con la llama" },
+            { q: "WASIWAN", es: "Con la casa" },
+            { q: "TATAYWAN", es: "Con mi papá" },
+            { q: "MAMAYWAN", es: "Con mi mamá" },
+
+            { q: "WAWAPAQ", es: "Para el bebé / hijo" },
+            { q: "QAMPAQ", es: "Para ti" },
+            { q: "JAQAYPAQ", es: "Para aquello" },
+            { q: "MISIPAQ", es: "Para el gato" },
+            { q: "MAKIPAQ", es: "Para la mano" },
+            { q: "ISKAYPAQ", es: "Para dos" },
+            { q: "ALLQUPAQ", es: "Para el perro" },
+            { q: "ALLINLLANAPAQ", es: "Para estar bien nomás" },
+            { q: "JAMIPIQPAQ", es: "Para el médico / sanador" },
+            { q: "UMAPAQ", es: "Para la cabeza" },
+
+            { q: "WASIKAMA", es: "Hasta la casa" },
+            { q: "KAYKAMA", es: "Hasta aquí / hasta ahora" },
+            { q: "CHAKIKAMA", es: "Hasta el pie" },
+            { q: "PUNATAKAMA", es: "Hasta Punata" },
+            { q: "CLIZAKAMA", es: "Hasta Cliza" },
+            { q: "JUKKAMA", es: "Hasta uno" },
+            { q: "MAYUKAMA", es: "Hasta el río" },
+            { q: "WARMIKAMA", es: "Hasta la mujer / esposa" },
+            { q: "QHARIKAMA", es: "Hasta el varón / esposo" },
+            { q: "TINKUNAKAMA", es: "Hasta el encuentro / hasta vernos" },
+
+            { q: "WAWARAYKU", es: "Por el bebé / hijo" },
+            { q: "QAMRAYKU", es: "Por ti" },
+            { q: "TATAYRAYKU", es: "Por mi papá" },
+            { q: "MAMAYRAYKU", es: "Por mi mamá" },
+            { q: "CHAKIRAYKU", es: "Por el pie" },
+            { q: "MAKIRAYKU", es: "Por la mano" },
+            { q: "MARIARAYKU", es: "Por María" },
+            { q: "WASARAYKU", es: "Por la espalda" },
+            { q: "PAYRAYKU", es: "Por él / por ella" },
+            { q: "PUNATARAYKU", es: "Por Punata" },
+
+            { q: "JOSEJINA", es: "Como José" },
+            { q: "QAMJINA", es: "Como tú" },
+            { q: "PAYJINA", es: "Como él / como ella" },
+            { q: "TATAYJINA", es: "Como mi papá" },
+            { q: "MAMAYJINA", es: "Como mi mamá" },
+            { q: "UMAJINA", es: "Como la cabeza" },
+            { q: "WARMIJINA", es: "Como mujer" },
+            { q: "YACHACHIQJINA", es: "Como maestro / profesor" },
+            { q: "INTIJINA", es: "Como el sol" },
+
+            { q: "PUNKUNTA", es: "La puerta (objeto directo)" },
+            { q: "WASINTA", es: "Su casa (objeto directo)" },
+            { q: "UMANTA", es: "Su cabeza (objeto directo)" },
+            { q: "MAYUNTA", es: "El río (objeto directo)" },
+            { q: "CHAKINTA", es: "Su pie (objeto directo)" },
+            { q: "MAMANTA", es: "A su mamá (objeto directo)" },
+            { q: "TATANTA", es: "A su papá (objeto directo)" },
+            { q: "SIMINTA", es: "Su boca / su palabra (objeto directo)" },
+            { q: "MAKINTA", es: "Su mano (objeto directo)" },
+            { q: "KIRUNTA", es: "Su diente (objeto directo)" }
+        ];
+
+        const WORD_COLORS = [
+            "#ef4444", "#f97316", "#f59e0b", "#10b981", "#06b6d4", 
+            "#3b82f6", "#6366f1", "#8b5cf6", "#ec4899", "#14b8a6"
+        ];
+
+        let translationMap = {};
+        let players = [];
+        let currentPlayerIndex = 0;
+        let selectedWords = [];
+        let foundWords = [];
+        let gridSize = 15;
+        let grid = [];
+        let playerStats = {};
+
+        let startTime, endTime;
+        let timerInterval;
+        let totalErrors = 0;
+
+        let isSelecting = false;
+        let selectedCells = [];
+        let cellElements = [];
+
+        function speakSpanishTranslation(spanishText) {
+            if (!spanishText || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(spanishText);
+                utterance.lang = 'es-BO';
+                utterance.rate = 0.98;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                // Ignorar errores si el navegador no permite síntesis de voz
+            }
+        }
+
+        function showMatchBanner(word, translation) {
+            const banner = document.getElementById('match-banner');
+            const wordEl = document.getElementById('match-banner-word');
+            const transEl = document.getElementById('match-banner-translation');
+
+            wordEl.innerText = word;
+            transEl.innerText = translation;
+            banner.classList.add('visible');
+
+            speakSpanishTranslation(translation);
+
+            if (matchBannerTimeout) {
+                clearTimeout(matchBannerTimeout);
+            }
+            matchBannerTimeout = setTimeout(() => {
+                hideMatchBanner();
+            }, 3200);
+        }
+
+        function hideMatchBanner() {
+            const banner = document.getElementById('match-banner');
+            banner.classList.remove('visible');
+        }
+
+        function unlockCustomWords() {
+            const codeInput = document.getElementById('access-code-input');
+            const statusEl = document.getElementById('admin-status');
+            const panelEl = document.getElementById('custom-db-panel');
+
+            if (codeInput.value === ACCESS_CODE) {
+                customWordsUnlocked = true;
+                panelEl.classList.add('open');
+                statusEl.style.color = '#15803d';
+                statusEl.innerText = 'Acceso concedido. Ingresa las palabras que desees incluir.';
+                codeInput.value = '';
+                document.getElementById('custom-words-input').focus();
+            } else {
+                statusEl.style.color = '#dc2626';
+                statusEl.innerText = 'Código incorrecto.';
+            }
+        }
+
+        function parseCustomEntries() {
+            if (!customWordsUnlocked) return [];
+            const raw = document.getElementById('custom-words-input').value || '';
+            const entries = [];
+
+            raw.split('\n').forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+
+                let qPart = trimmed;
+                let esPart = "Palabra personalizada";
+
+                const sepMatch = trimmed.match(/^([^=|]+?)\s*(?:=|\|)\s*(.+)$/);
+                if (sepMatch) {
+                    qPart = sepMatch[1].trim();
+                    esPart = sepMatch[2].trim();
+                }
+
+                const cleanQ = qPart.replace(/\s+/g, '').toUpperCase();
+                if (cleanQ.length > 0) {
+                    entries.push({ q: cleanQ, es: esPart });
+                }
+            });
+
+            return entries;
+        }
+
+        function startGame() {
+            const playersText = document.getElementById('players-input').value.trim();
+            const countInput = parseInt(document.getElementById('words-count').value);
+
+            if (!playersText) {
+                alert("Por favor ingrese al menos un participante.");
+                return;
+            }
+
+            players = playersText.split('\n').map(p => p.trim()).filter(p => p.length > 0);
+            
+            if (players.length === 0) {
+                alert("Ingrese nombres válidos de participantes.");
+                return;
+            }
+
+            const wordCount = Math.min(Math.max(1, countInput || 10), 100);
+
+            players.forEach(p => {
+                playerStats[p] = { success: 0, errors: 0 };
+            });
+
+            translationMap = {};
+            DATABASE_WORDS.forEach(item => {
+                translationMap[item.q.toUpperCase()] = item.es;
+            });
+
+            const customEntries = parseCustomEntries();
+            customEntries.forEach(item => {
+                translationMap[item.q] = item.es;
+            });
+
+            const customList = [...new Set(customEntries.map(item => item.q))];
+            const remainingPool = DATABASE_WORDS
+                .map(item => item.q.toUpperCase())
+                .filter(w => !customList.includes(w))
+                .sort(() => 0.5 - Math.random());
+
+            const combinedPool = [...customList, ...remainingPool];
+            selectedWords = combinedPool.slice(0, wordCount);
+            foundWords = [];
+            totalErrors = 0;
+            hideMatchBanner();
+
+            const maxLen = Math.max(...selectedWords.map(w => w.length));
+            gridSize = Math.max(12, maxLen + 2);
+
+            buildBoard();
+            renderHUD();
+            
+            document.getElementById('screen-setup').classList.remove('active');
+            document.getElementById('screen-game').classList.add('active');
+
+            startTime = new Date();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function buildBoard() {
+            grid = Array(gridSize).fill(null).map(() => Array(gridSize).fill(''));
+
+            // Direcciones: Horizontal, Vertical y Diagonales (↘ ↙)
+            const directions = [
+                { x: 1, y: 0 },   // Horizontal derecha
+                { x: 0, y: 1 },   // Vertical abajo
+                { x: 1, y: 1 },   // Diagonal abajo-derecha
+                { x: -1, y: 1 }   // Diagonal abajo-izquierda
+            ];
+
+            selectedWords.forEach((word) => {
+                let placed = false;
+                let attempts = 0;
+
+                while (!placed && attempts < 400) {
+                    attempts++;
+                    const dir = directions[Math.floor(Math.random() * directions.length)];
+                    
+                    let minX = dir.x < 0 ? word.length - 1 : 0;
+                    let maxX = dir.x > 0 ? gridSize - word.length : (dir.x < 0 ? gridSize - 1 : gridSize - 1);
+                    let maxY = dir.y > 0 ? gridSize - word.length : gridSize - 1;
+
+                    const startX = Math.floor(Math.random() * (maxX - minX + 1)) + minX;
+                    const startY = Math.floor(Math.random() * (maxY + 1));
+
+                    let canPlace = true;
+                    for (let i = 0; i < word.length; i++) {
+                        const x = startX + i * dir.x;
+                        const y = startY + i * dir.y;
+                        if (x < 0 || x >= gridSize || y < 0 || y >= gridSize || (grid[y][x] !== '' && grid[y][x] !== word[i])) {
+                            canPlace = false;
+                            break;
+                        }
+                    }
+
+                    if (canPlace) {
+                        for (let i = 0; i < word.length; i++) {
+                            grid[startY + i * dir.y][startX + i * dir.x] = word[i];
+                        }
+                        placed = true;
+                    }
+                }
+            });
+
+            const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            for (let y = 0; y < gridSize; y++) {
+                for (let x = 0; x < gridSize; x++) {
+                    if (grid[y][x] === '') {
+                        grid[y][x] = alphabet[Math.floor(Math.random() * alphabet.length)];
+                    }
+                }
+            }
+
+            renderBoardHTML();
+        }
+
+        function renderBoardHTML() {
+            const container = document.getElementById('grid-container');
+            container.innerHTML = '';
+            
+            const screenWidth = Math.min(window.innerWidth - 60, 500);
+            const cellSize = Math.floor(screenWidth / gridSize);
+
+            container.style.gridTemplateColumns = `repeat(${gridSize}, ${cellSize}px)`;
+            container.style.gridTemplateRows = `repeat(${gridSize}, ${cellSize}px)`;
+
+            cellElements = [];
+
+            for (let r = 0; r < gridSize; r++) {
+                cellElements[r] = [];
+                for (let c = 0; c < gridSize; c++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell');
+                    cell.style.width = `${cellSize}px`;
+                    cell.style.height = `${cellSize}px`;
+                    cell.style.fontSize = `${Math.max(10, cellSize * 0.55)}px`;
+                    cell.innerText = grid[r][c];
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+                    
+                    container.appendChild(cell);
+                    cellElements[r][c] = cell;
+                }
+            }
+
+            container.addEventListener('pointerdown', handlePointerDown);
+            container.addEventListener('pointermove', handlePointerMove);
+            document.addEventListener('pointerup', handlePointerUp);
+
+            const targetContainer = document.getElementById('target-words-container');
+            const previewEl = document.getElementById('translation-preview');
+            targetContainer.innerHTML = '';
+            previewEl.innerText = 'Pasa el mouse sobre una palabra para ver su traducción al español.';
+
+            selectedWords.forEach(w => {
+                const meaning = translationMap[w] || 'Sin traducción registrada';
+                const tag = document.createElement('span');
+                tag.classList.add('target-tag');
+                tag.id = `target-${w}`;
+                tag.innerText = w;
+                tag.title = `${w}: ${meaning}`;
+
+                tag.addEventListener('mouseenter', () => {
+                    previewEl.innerHTML = `<strong>${w}</strong>: ${meaning}`;
+                });
+                tag.addEventListener('mouseleave', () => {
+                    previewEl.innerText = 'Pasa el mouse sobre una palabra para ver su traducción al español.';
+                });
+
+                targetContainer.appendChild(tag);
+            });
+        }
+
+        function handlePointerDown(e) {
+            const target = document.elementFromPoint(e.clientX, e.clientY);
+            if (target && target.classList.contains('cell')) {
+                isSelecting = true;
+                selectedCells = [target];
+                target.classList.add('selecting');
+            }
+        }
+
+        function handlePointerMove(e) {
+            if (!isSelecting) return;
+            
+            const target = document.elementFromPoint(e.clientX, e.clientY);
+            if (target && target.classList.contains('cell') && !selectedCells.includes(target)) {
+                const first = selectedCells[0];
+                const r1 = parseInt(first.dataset.row), c1 = parseInt(first.dataset.col);
+                const r2 = parseInt(target.dataset.row), c2 = parseInt(target.dataset.col);
+
+                const deltaR = r2 - r1;
+                const deltaC = c2 - c1;
+
+                if (r1 === r2 || c1 === c2 || Math.abs(deltaR) === Math.abs(deltaC)) {
+                    selectedCells.forEach(c => c.classList.remove('selecting'));
+                    
+                    selectedCells = [];
+                    const rowStep = deltaR === 0 ? 0 : (deltaR > 0 ? 1 : -1);
+                    const colStep = deltaC === 0 ? 0 : (deltaC > 0 ? 1 : -1);
+                    
+                    let currR = r1, currC = c1;
+                    while (true) {
+                        const cell = cellElements[currR][currC];
+                        cell.classList.add('selecting');
+                        selectedCells.push(cell);
+                        if (currR === r2 && currC === c2) break;
+                        currR += rowStep;
+                        currC += colStep;
+                    }
+                }
+            }
+        }
+
+        function handlePointerUp() {
+            if (!isSelecting) return;
+            isSelecting = false;
+
+            if (selectedCells.length > 0) {
+                checkWordSelection();
+            }
+
+            selectedCells.forEach(c => c.classList.remove('selecting'));
+            selectedCells = [];
+        }
+
+        function checkWordSelection() {
+            const word = selectedCells.map(c => c.innerText).join('');
+            const reversedWord = word.split('').reverse().join('');
+            
+            let matchedWord = null;
+            if (selectedWords.includes(word) && !foundWords.includes(word)) {
+                matchedWord = word;
+            } else if (selectedWords.includes(reversedWord) && !foundWords.includes(reversedWord)) {
+                matchedWord = reversedWord;
+            }
+
+            const activePlayer = players[currentPlayerIndex];
+
+            if (matchedWord) {
+                foundWords.push(matchedWord);
+                playerStats[activePlayer].success++;
+
+                const assignedColor = WORD_COLORS[foundWords.length % WORD_COLORS.length];
+                
+                selectedCells.forEach(c => {
+                    c.style.backgroundColor = assignedColor;
+                    c.style.color = '#ffffff';
+                });
+
+                document.getElementById(`target-${matchedWord}`).classList.add('found');
+
+                const meaning = translationMap[matchedWord] || 'Sin traducción registrada';
+                showMatchBanner(matchedWord, meaning);
+
+                if (foundWords.length === selectedWords.length) {
+                    finishGame();
+                    return;
+                }
+            } else {
+                playerStats[activePlayer].errors++;
+                totalErrors++;
+                showErrorOverlay();
+            }
+
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+            renderHUD();
+        }
+
+        function showErrorOverlay() {
+            const overlay = document.getElementById('error-overlay');
+            overlay.style.display = 'flex';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 1200);
+        }
+
+        function renderHUD() {
+            document.getElementById('current-player-name').innerText = players[currentPlayerIndex];
+            document.getElementById('game-progress').innerText = `${foundWords.length} / ${selectedWords.length}`;
+            document.getElementById('failed-attempts').innerText = totalErrors;
+        }
+
+        function updateTimer() {
+            const now = new Date();
+            const elapsedSeconds = Math.floor((now - startTime) / 1000);
+            const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+            const secs = String(elapsedSeconds % 60).padStart(2, '0');
+            document.getElementById('game-timer').innerText = `${mins}:${secs}`;
+        }
+
+        function finishGame() {
+            clearInterval(timerInterval);
+            endTime = new Date();
+
+            document.getElementById('screen-game').classList.remove('active');
+            document.getElementById('screen-results').classList.add('active');
+
+            const elapsed = Math.floor((endTime - startTime) / 1000);
+            const mins = Math.floor(elapsed / 60);
+            const secs = elapsed % 60;
+
+            const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+
+            document.getElementById('session-info').innerHTML = `
+                <strong>Fecha:</strong> ${startTime.toLocaleDateString('es-ES', options)}<br>
+                <strong>Hora Inicio:</strong> ${startTime.toLocaleTimeString('es-ES', timeOptions)}<br>
+                <strong>Hora Final:</strong> ${endTime.toLocaleTimeString('es-ES', timeOptions)}<br>
+                <strong>Tiempo Total de Juego:</strong> ${mins}m ${secs}s
+            `;
+
+            const tbody = document.getElementById('results-body');
+            tbody.innerHTML = '';
+
+            players.forEach(p => {
+                const stats = playerStats[p];
+                const totalAttempts = stats.success + stats.errors;
+                const percentage = totalAttempts > 0 
+                    ? ((stats.success / totalAttempts) * 100).toFixed(1) 
+                    : "0.0";
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${p}</strong></td>
+                    <td>${stats.success}</td>
+                    <td>${stats.errors}</td>
+                    <td><strong>${percentage}%</strong></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
