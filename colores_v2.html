@@ -110,7 +110,7 @@
         /* --- Paleta a la izquierda en una sola fila (1 columna vertical) --- */
         .color-palette-container {
             flex-shrink: 0;
-            width: clamp(118px, 16vw, 175px);
+            width: clamp(76px, 9.5vw, 112px);
             padding: 10px 8px;
             background-color: var(--panel);
             border-radius: 10px;
@@ -123,11 +123,11 @@
         #turn-indicator {
             width: 100%;
             text-align: center;
-            font-size: clamp(0.74rem, 1vw, 0.92rem);
+            font-size: clamp(0.68rem, 0.9vw, 0.85rem);
             font-weight: bold;
             color: white;
             background-color: var(--primary);
-            padding: 6px 6px;
+            padding: 6px 4px;
             border-radius: 7px;
             word-break: break-word;
         }
@@ -136,49 +136,33 @@
             margin: 2px 0 0;
             text-align: center;
             color: #444;
-            font-size: clamp(0.84rem, 1.1vw, 1rem);
+            font-size: clamp(0.8rem, 1vw, 0.95rem);
         }
 
-        .palette-tip {
-            font-size: 0.7rem;
-            color: var(--muted);
-            text-align: center;
-            line-height: 1.2;
-            margin-bottom: 2px;
-        }
-
-        /* Una sola fila vertical (1 columna x 11 colores) */
+        /* Una sola fila vertical (1 columna x 11 colores) sin texto */
         #color-palette {
             display: grid;
             grid-template-columns: 1fr;
-            gap: clamp(3px, 0.55vh, 7px);
+            gap: clamp(5px, 0.7vh, 10px);
             width: 100%;
+            justify-items: center;
             align-items: center;
-        }
-
-        .palette-item {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            padding: 2px 5px;
-            border-radius: 7px;
-            background: rgba(255, 255, 255, 0.65);
-            min-width: 0;
+            padding: 2px 0;
         }
 
         .color-circle {
-            width: clamp(20px, 2.7vw, 32px);
-            height: clamp(20px, 2.7vw, 32px);
+            width: clamp(32px, 4.2vw, 48px);
+            height: clamp(32px, 4.2vw, 48px);
             border-radius: 50%;
             cursor: grab;
-            border: 2px solid #95a5a6;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+            border: 2.5px solid #7f8c8d;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
             transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
             flex-shrink: 0;
         }
 
         .color-circle:hover {
-            transform: scale(1.08);
+            transform: scale(1.09);
         }
 
         .color-circle:active {
@@ -187,17 +171,8 @@
 
         .color-circle.selected-color {
             border-color: #2c3e50;
-            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.65);
-            transform: scale(1.1);
-        }
-
-        .palette-label {
-            font-size: clamp(0.68rem, 0.95vw, 0.85rem);
-            font-weight: bold;
-            color: #333;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            box-shadow: 0 0 0 3.5px rgba(52, 152, 219, 0.7);
+            transform: scale(1.12);
         }
 
         /* --- Tabla de palabras completa en cualquier pantalla --- */
@@ -607,23 +582,16 @@
                 gap: 8px;
             }
             .color-palette-container {
-                width: 88px;
+                width: 58px;
                 padding: 6px 4px;
                 gap: 4px;
             }
-            .palette-tip {
-                display: none;
-            }
-            .palette-item {
-                padding: 1px 3px;
-                gap: 4px;
+            #color-palette {
+                gap: 5px;
             }
             .color-circle {
-                width: 18px;
-                height: 18px;
-            }
-            .palette-label {
-                font-size: 0.62rem;
+                width: 30px;
+                height: 30px;
             }
             .quechua-words-container {
                 padding: 6px;
@@ -711,11 +679,10 @@
     </div>
 
     <div class="container" id="game-container" style="display: none;">
-        <!-- Paleta a la izquierda en una sola fila (1 columna vertical) -->
+        <!-- Paleta a la izquierda en una sola fila (1 columna vertical) sin palabras -->
         <div class="color-palette-container" id="palette-sidebar">
             <div id="turn-indicator">Turno: Jugador 1</div>
-            <h2>Paleta</h2>
-            <div class="palette-tip">Arrastra o toca</div>
+            <h2>Colores</h2>
             <div id="color-palette"></div>
         </div>
 
@@ -1009,16 +976,12 @@
             shuffleArray(shuffledColorData);
 
             shuffledColorData.forEach(color => {
-                const itemWrapper = document.createElement('div');
-                itemWrapper.classList.add('palette-item');
-
                 const circle = document.createElement('div');
                 circle.classList.add('color-circle');
                 circle.style.backgroundColor = color.hex;
                 circle.setAttribute('draggable', true);
                 circle.dataset.quechua = color.quechua;
                 circle.dataset.hex = color.hex;
-                circle.title = `${color.name} — Clic para seleccionar o arrastrar`;
 
                 circle.addEventListener('dragstart', (e) => {
                     draggedItem = color;
@@ -1030,13 +993,7 @@
                     selectColorCircle(circle, color);
                 });
 
-                const lbl = document.createElement('span');
-                lbl.classList.add('palette-label');
-                lbl.textContent = color.name;
-
-                itemWrapper.appendChild(circle);
-                itemWrapper.appendChild(lbl);
-                paletteContainer.appendChild(itemWrapper);
+                paletteContainer.appendChild(circle);
             });
 
             wordList.forEach(quechuaWord => {
@@ -1044,7 +1001,6 @@
                 cell.classList.add('word-cell', 'fillable');
                 cell.textContent = quechuaWord;
                 cell.dataset.quechua = quechuaWord;
-                cell.title = `Palabra en quechua: ${quechuaWord}`;
 
                 cell.addEventListener('dragover', (e) => {
                     if (cell.classList.contains('fillable')) {
