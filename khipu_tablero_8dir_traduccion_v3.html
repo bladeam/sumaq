@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Khipu Tablero — 8 Direcciones y Traducción</title>
+    <style>
+        :root {
+            --bg-dark: #091322;
+            --bg-mid: #10243e;
+            --card: #ffffff;
+            --card-soft: #f8fafc;
+            --ink: #0f172a;
+            --muted: #475569;
+            --primary: #1d4ed8;
+            --primary-dark: #1e3a8a;
+            --gold: #f59e0b;
+            --emerald: #059669;
+            --emerald-light: #10b981;
+            --rose: #dc2626;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 14%, rgba(245, 158, 11, 0.16), transparent 40%),
+                radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.16), transparent 42%),
+                linear-gradient(155deg, var(--bg-dark) 0%, var(--bg-mid) 58%, #0b172a 100%);
+            color: var(--ink);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1140px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .top-banner {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 18px;
+            padding: 12px 18px;
+            color: #ffffff;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .top-banner h1 {
+            margin: 0;
+            font-size: clamp(1.25rem, 2.8vw, 1.85rem);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pill {
+            background: linear-gradient(135deg, #fbbf24, var(--gold));
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .screen {
+            display: none;
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 45px rgba(2, 6, 23, 0.35);
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .setup-cols {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .box {
+            background: var(--card-soft);
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+
+        textarea, input[type="number"], select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: #fff;
+        }
+
+        textarea:focus, input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .rule-note {
+            margin-top: 10px;
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            color: #1e3a8a;
+            line-height: 1.45;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 12px;
+            padding: 11px 16px;
+            font-weight: 800;
+            font-size: 0.94rem;
+            cursor: pointer;
+            transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 1.05rem;
+            box-shadow: 0 8px 18px rgba(29, 78, 216, 0.28);
+        }
+
+        .btn-emerald {
+            background: linear-gradient(135deg, var(--emerald-light), var(--emerald));
+            color: #fff;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #fbbf24, var(--gold));
+            color: #0f172a;
+        }
+
+        .btn-rose {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn-soft {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .hud {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .hud-item {
+            background: var(--card-soft);
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 9px 12px;
+            text-align: center;
+        }
+
+        .hud-item.active-turn {
+            background: #fef3c7;
+            border: 2px solid var(--gold);
+        }
+
+        .hud-k {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 800;
+            color: var(--muted);
+            letter-spacing: 0.04em;
+        }
+
+        .hud-v {
+            font-size: 1.12rem;
+            font-weight: 900;
+            margin-top: 2px;
+        }
+
+        .board-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.85fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 860px) {
+            .board-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .board-panel {
+            background: #0f172a;
+            border: 3px solid #334155;
+            border-radius: 20px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .board-topbar {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+        }
+
+        .dir-pill {
+            background: rgba(56, 189, 248, 0.16);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #bae6fd;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 800;
+        }
+
+        .dir-toolbar {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(15, 23, 42, 0.78);
+            padding: 7px 10px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        .dir-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .dir-chip-btn {
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .dir-chip-btn:hover {
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        .dir-chip-btn.active-dir {
+            background: #f59e0b;
+            color: #0f172a;
+            border-color: #fbbf24;
+        }
+
+        .auto-dir-badge {
+            font-size: 0.74rem;
+            color: #6ee7b7;
+            font-weight: 700;
+        }
+
+        #letter-board {
+            display: grid;
+            gap: 3px;
+            background: #1e293b;
+            padding: 6px;
+            border-radius: 14px;
+            border: 2px solid #475569;
+            user-select: none;
+        }
+
+        .board-cell {
+            background: #f8fafc;
+            color: #0f172a;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 950;
+            text-transform: uppercase;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.1s ease;
+            border: 2px solid transparent;
+        }
+
+        .board-cell:hover {
+            transform: scale(1.04);
+            border-color: #38bdf8;
+        }
+
+        .board-cell.empty-cell {
+            background: rgba(255, 255, 255, 0.06);
+            color: transparent;
+            border: 1px dashed rgba(148, 163, 184, 0.25);
+        }
+
+        .board-cell.empty-cell:hover {
+            background: rgba(251, 191, 36, 0.16);
+            border-color: var(--gold);
+        }
+
+        .board-cell.cursor-cell {
+            box-shadow: 0 0 0 3px #fbbf24, inset 0 0 0 2px #0f172a;
+            z-index: 2;
+        }
+
+        .board-cell.draft-cell {
+            background: #fef08a !important;
+            color: #0f172a !important;
+            border-color: #ca8a04 !important;
+            box-shadow: 0 0 0 2px #f59e0b;
+            z-index: 3;
+        }
+
+        .board-cell.shared-anchor {
+            box-shadow: inset 0 0 0 3px #ffffff, 0 0 10px rgba(255, 255, 255, 0.65);
+        }
+
+        .builder-panel {
+            background: var(--card-soft);
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .builder-panel h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            color: var(--primary-dark);
+        }
+
+        .word-preview-box {
+            background: #0f172a;
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 12px;
+            min-height: 78px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .word-preview-letters {
+            font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+            font-weight: 950;
+            letter-spacing: 0.12em;
+            color: #fde047;
+            min-height: 38px;
+        }
+
+        .anchor-status {
+            margin-top: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .anchor-status.ok {
+            background: rgba(16, 185, 129, 0.22);
+            color: #6ee7b7;
+        }
+
+        .anchor-status.need {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fde68a;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        @media (max-width: 480px) {
+            .keypad {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        .key-btn {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 2px;
+            font-weight: 900;
+            font-size: 0.92rem;
+            color: var(--ink);
+            cursor: pointer;
+            transition: all 0.1s ease;
+        }
+
+        .key-btn:hover {
+            background: #dbeafe;
+            border-color: var(--primary);
+        }
+
+        .key-btn:active {
+            transform: scale(0.95);
+        }
+
+        .builder-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .builder-actions .span-2 {
+            grid-column: span 2;
+        }
+
+        .legend-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px;
+        }
+
+        .legend-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .color-word-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .color-chip {
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 4px 9px;
+            border-radius: 999px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+        }
+
+        .db-drawer {
+            display: none;
+            background: var(--card-soft);
+            border: 1px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 14px;
+            margin-top: 12px;
+        }
+
+        .db-drawer.open {
+            display: block;
+        }
+
+        .db-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .db-search {
+            flex: 1 1 200px;
+            padding: 8px 12px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+
+        .db-words-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-height: 210px;
+            overflow-y: auto;
+            padding: 8px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+
+        .db-word-tag {
+            background: #eff6ff;
+            color: #1e3a8a;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .db-word-tag:hover {
+            background: #dbeafe;
+        }
+
+        .db-word-tag.used-tag {
+            background: #dcfce7;
+            color: #166534;
+            border-color: #86efac;
+        }
+
+        .toast {
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: none;
+        }
+
+        .toast.ok {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .toast.err {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        /* 2-SECOND CENTER POPUP TRANSLATION */
+        .translation-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(2, 6, 23, 0.58);
+            backdrop-filter: blur(3px);
+            z-index: 9999;
+            padding: 16px;
+        }
+
+        .translation-modal.show {
+            display: flex;
+            animation: popFadeIn 0.18s ease-out;
+        }
+
+        @keyframes popFadeIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .translation-card {
+            background: linear-gradient(155deg, #0f172a 0%, #1e3a8a 100%);
+            color: #ffffff;
+            border: 3px solid #fbbf24;
+            border-radius: 22px;
+            padding: 24px 30px;
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
+
+        .tr-kicker {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #fde68a;
+            font-weight: 800;
+        }
+
+        .tr-quechua {
+            font-size: clamp(1.8rem, 5vw, 2.6rem);
+            font-weight: 950;
+            margin: 6px 0 4px;
+            color: #ffffff;
+        }
+
+        .tr-spanish {
+            font-size: clamp(1.25rem, 3.6vw, 1.75rem);
+            font-weight: 800;
+            color: #6ee7b7;
+            margin: 6px 0 8px;
+        }
+
+        .tr-morph {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0 18px;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 9px 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #1e3a8a;
+            color: #ffffff;
+        }
+
+        .history-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 340px;
+            overflow-y: auto;
+        }
+
+        .hist-row {
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #94a3b8;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.86rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hist-row.ok {
+            border-left-color: var(--emerald);
+            background: #f0fdf4;
+        }
+
+        .hist-row.err {
+            border-left-color: var(--rose);
+            background: #fef2f2;
+        }
+
+        .hist-row.pass {
+            border-left-color: var(--gold);
+            background: #fffbeb;
+        }
+
+        .footer {
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 0.8rem;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="top-banner">
+            <div>
+                <h1>Khipu Tablero <span class="pill">8 Direcciones · Traducción 2s</span></h1>
+            </div>
+            <div id="db-badge" class="pill">BD Nominales</div>
+        </header>
+
+        <section id="screen-setup" class="screen active">
+            <h2 style="margin:0 0 6px; text-align:center; color:var(--primary-dark);">Configurar Partida</h2>
+            <p style="margin:0 0 14px; text-align:center; color:var(--muted); font-size:0.9rem;">
+                Forma palabras en 8 direcciones; al ingresar la 2ª letra se fija automáticamente el rumbo hacia las siguientes letras.
+            </p>
+
+            <div class="setup-cols">
+                <div class="box">
+                    <label for="players-input">Participantes (uno por fila):</label>
+                    <textarea id="players-input" rows="5" placeholder="Inti Quispe&#10;Wayra Mamani&#10;Killa Condori"></textarea>
+                    <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">
+                        Si queda vacío, jugará <strong>Participante 1</strong>.
+                    </div>
+                </div>
+
+                <div class="box">
+                    <label for="words-goal">Número de palabras objetivo en el tablero (mín. 3, máx. 30):</label>
+                    <input type="number" id="words-goal" min="3" max="30" value="10">
+
+                    <div style="margin-top:12px;">
+                        <label for="board-size-select">Tamaño inicial del tablero de letras:</label>
+                        <select id="board-size-select">
+                            <option value="11" selected>11 × 11 casillas (letras amplias)</option>
+                            <option value="13">13 × 13 casillas (más espacio)</option>
+                        </select>
+                    </div>
+
+                    <div class="rule-note">
+                        <strong>Regla de enlace:</strong><br>
+                        Desde el segundo turno puedes iniciar en cualquier letra o casilla en blanco, pero <strong>al menos una letra</strong> de la palabra debe coincidir/cruzar con una letra ya existente en el tablero y pertenecer a <code>bd_nominales_sustantivos.txt</code>.
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top:16px;">
+                <button type="button" id="start-game-btn" class="btn btn-primary">¡Iniciar Juego en Tablero!</button>
+            </div>
+        </section>
+
+        <section id="screen-game" class="screen">
+            <div class="hud">
+                <div class="hud-item active-turn">
+                    <div class="hud-k">Turno de</div>
+                    <div class="hud-v" id="hud-turn">-</div>
+                </div>
+                <div class="hud-item">
+                    <div class="hud-k">Palabras en tablero</div>
+                    <div class="hud-v" id="hud-count">0 / 0</div>
+                </div>
+                <div class="hud-item">
+                    <div class="hud-k">Tiempo</div>
+                    <div class="hud-v" id="hud-time">00:00</div>
+                </div>
+                <div class="hud-item">
+                    <div class="hud-k">Aciertos / Errores</div>
+                    <div class="hud-v" id="hud-stats">0 / 0</div>
+                </div>
+            </div>
+
+            <div class="board-layout">
+                <div class="board-panel">
+                    <div class="board-topbar">
+                        <span id="board-dim-label">Tablero 11×11 · Clic en casilla y escribe</span>
+                        <button type="button" id="expand-board-btn" class="dir-pill" style="background:rgba(16,185,129,0.2); border-color:rgba(16,185,129,0.55); color:#a7f3d0;">+ Añadir filas y columnas</button>
+                    </div>
+                    <div class="dir-toolbar">
+                        <div class="dir-btns" id="dir-buttons-bar">
+                            <button type="button" class="dir-chip-btn active-dir" data-dir="E">➔ Der</button>
+                            <button type="button" class="dir-chip-btn" data-dir="W">⬅ Izq</button>
+                            <button type="button" class="dir-chip-btn" data-dir="S">⬇ Aba</button>
+                            <button type="button" class="dir-chip-btn" data-dir="N">⬆ Arri</button>
+                            <button type="button" class="dir-chip-btn" data-dir="NE">↗ Noreste</button>
+                            <button type="button" class="dir-chip-btn" data-dir="NW">↖ Noroeste</button>
+                            <button type="button" class="dir-chip-btn" data-dir="SE">↘ Sureste</button>
+                            <button type="button" class="dir-chip-btn" data-dir="SW">↙ Sudoeste</button>
+                        </div>
+                        <span class="auto-dir-badge" id="auto-dir-status">Ingresa 2 letras para fijar dirección</span>
+                    </div>
+                    <div id="letter-board"></div>
+                </div>
+
+                <div class="builder-panel">
+                    <h3>Formar Palabra Letra por Letra</h3>
+
+                    <div class="word-preview-box">
+                        <div class="word-preview-letters" id="draft-word-el">_</div>
+                        <div id="anchor-badge-el" class="anchor-status need">Falta enlazar con letra del tablero</div>
+                    </div>
+
+                    <div class="keypad" id="keypad-el"></div>
+
+                    <div class="builder-actions">
+                        <button type="button" id="backspace-btn" class="btn btn-soft">Borrar letra</button>
+                        <button type="button" id="clear-draft-btn" class="btn btn-rose">Limpiar</button>
+                        <button type="button" id="submit-word-btn" class="btn btn-emerald span-2">Confirmar Palabra</button>
+                        <button type="button" id="pass-turn-btn" class="btn btn-gold">Pasar turno</button>
+                        <button type="button" id="toggle-db-btn" class="btn btn-soft">Ver BD de palabras</button>
+                        <button type="button" id="end-game-btn" class="btn btn-soft span-2">Ver nota final</button>
+                    </div>
+
+                    <div class="legend-box">
+                        <div class="legend-title">Palabras colocadas (cada una con su color)</div>
+                        <div class="color-word-list" id="placed-colors-el">
+                            <span style="font-size:0.8rem; color:var(--muted);">Aún no hay palabras en el tablero.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="db-drawer" class="db-drawer">
+                <div class="db-controls">
+                    <strong style="color:var(--primary-dark); font-size:0.95rem;">Palabras disponibles en la base de datos (<span id="db-filtered-count">0</span>)</strong>
+                    <input type="text" id="db-search-input" class="db-search" placeholder="Filtrar en quechua o español (ej. misipi, gato, rayku, manta)...">
+                    <button type="button" id="close-db-btn" class="btn btn-soft" style="padding:6px 12px; font-size:0.82rem;">Ocultar</button>
+                </div>
+                <div id="db-words-grid" class="db-words-grid"></div>
+            </div>
+
+            <div id="game-toast" class="toast"></div>
+        </section>
+
+        <section id="screen-results" class="screen">
+            <h2 style="margin:0 0 6px; text-align:center; color:var(--primary-dark);">Nota Final e Historial de Respuestas</h2>
+            <p id="results-meta" style="margin:0 0 12px; text-align:center; color:var(--muted); font-size:0.88rem;"></p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Participante</th>
+                        <th>Aciertos</th>
+                        <th>Errores</th>
+                        <th>Pases</th>
+                        <th>Nota (%)</th>
+                    </tr>
+                </thead>
+                <tbody id="results-tbody"></tbody>
+            </table>
+
+            <h3 style="margin:10px 0 8px; font-size:1.02rem;">Historial de jugadas</h3>
+            <div class="history-box" id="results-history"></div>
+
+            <div style="margin-top:18px;">
+                <button type="button" id="play-again-btn" class="btn btn-primary">Nueva Partida</button>
+            </div>
+        </section>
+
+        <div class="footer">
+            Yachachiq: M.Sc. Bladimir Arias Mejia · Base de datos: bd_nominales_sustantivos.txt
+        </div>
+    </div>
+
+    <div id="translation-modal" class="translation-modal" aria-live="polite">
+        <div class="translation-card">
+            <div class="tr-kicker">Tradukuy · Traducción al español (2s)</div>
+            <div class="tr-quechua" id="tr-quechua-word">-</div>
+            <div class="tr-spanish" id="tr-spanish-meaning">-</div>
+            <div class="tr-morph" id="tr-morph-detail">-</div>
+        </div>
+    </div>
+
+    <script>
+        const DIRS = {
+            E:  { dr:  0, dc:  1, label: "Este (➔ Derecha)" },
+            W:  { dr:  0, dc: -1, label: "Oeste (⬅ Izquierda)" },
+            S:  { dr:  1, dc:  0, label: "Sur (⬇ Abajo)" },
+            N:  { dr: -1, dc:  0, label: "Norte (⬆ Arriba)" },
+            NE: { dr: -1, dc:  1, label: "Noreste (↗)" },
+            NW: { dr: -1, dc: -1, label: "Noroeste (↖)" },
+            SE: { dr:  1, dc:  1, label: "Sureste (↘)" },
+            SW: { dr:  1, dc: -1, label: "Sudoeste (↙)" }
+        };
+
+        const WORD_PALETTE = [
+            "#2563eb", "#059669", "#d97706", "#7c3aed", "#db2777",
+            "#0891b2", "#4f46e5", "#65a30d", "#ea580c", "#0d9488",
+            "#9333ea", "#16a34a", "#c026d3", "#0284c7", "#b45309"
+        ];
+
+        const KEYPAD_LETTERS = [
+            "A","B","C","D","E","F","G",
+            "H","I","J","K","L","M","N",
+            "Ñ","O","P","Q","R","S","T",
+            "U","V","W","X","Y","Z","'"
+        ];
+
+       const WORD_DB = {
+            "MISIPI": {"w": "misipi", "es": "en el gato", "stem": "misi", "stemEs": "gato", "sfx": "-pi (locativo)"},
+            "MISIMAN": {"w": "misiman", "es": "hacia el gato", "stem": "misi", "stemEs": "gato", "sfx": "-man (direccional / ilativo)"},
+            "MISIJINA": {"w": "misijina", "es": "como el gato", "stem": "misi", "stemEs": "gato", "sfx": "-jina (comparativo)"},
+            "MISIPAQ": {"w": "misipaq", "es": "para el gato", "stem": "misi", "stemEs": "gato", "sfx": "-paq (benefactivo / destinatario)"},
+            "MISIMANTA": {"w": "misimanta", "es": "desde / de el gato", "stem": "misi", "stemEs": "gato", "sfx": "-manta (ablativo / procedencia)"},
+            "MISIWAN": {"w": "misiwan", "es": "con el gato", "stem": "misi", "stemEs": "gato", "sfx": "-wan (instrumental / comitativo)"},
+            "MISIKAMA": {"w": "misikama", "es": "hasta el gato", "stem": "misi", "stemEs": "gato", "sfx": "-kama (limitativo)"},
+            "MISIRAYKU": {"w": "misirayku", "es": "por causa de el gato", "stem": "misi", "stemEs": "gato", "sfx": "-rayku (causal)"},
+            "WARMIPI": {"w": "warmipi", "es": "en la mujer", "stem": "warmi", "stemEs": "mujer", "sfx": "-pi (locativo)"},
+            "WARMIMAN": {"w": "warmiman", "es": "hacia la mujer", "stem": "warmi", "stemEs": "mujer", "sfx": "-man (direccional / ilativo)"},
+            "WARMIJINA": {"w": "warmijina", "es": "como la mujer", "stem": "warmi", "stemEs": "mujer", "sfx": "-jina (comparativo)"},
+            "WARMIPAQ": {"w": "warmipaq", "es": "para la mujer", "stem": "warmi", "stemEs": "mujer", "sfx": "-paq (benefactivo / destinatario)"},
+            "WARMIMANTA": {"w": "warmimanta", "es": "desde / de la mujer", "stem": "warmi", "stemEs": "mujer", "sfx": "-manta (ablativo / procedencia)"},
+            "WARMIWAN": {"w": "warmiwan", "es": "con la mujer", "stem": "warmi", "stemEs": "mujer", "sfx": "-wan (instrumental / comitativo)"},
+            "WARMIKAMA": {"w": "warmikama", "es": "hasta la mujer", "stem": "warmi", "stemEs": "mujer", "sfx": "-kama (limitativo)"},
+            "WARMIRAYKU": {"w": "warmirayku", "es": "por causa de la mujer", "stem": "warmi", "stemEs": "mujer", "sfx": "-rayku (causal)"},
+            "ALLQUPI": {"w": "allqupi", "es": "en el perro", "stem": "allqu", "stemEs": "perro", "sfx": "-pi (locativo)"},
+            "ALLQUMAN": {"w": "allquman", "es": "hacia el perro", "stem": "allqu", "stemEs": "perro", "sfx": "-man (direccional / ilativo)"},
+            "ALLQUJINA": {"w": "allqujina", "es": "como el perro", "stem": "allqu", "stemEs": "perro", "sfx": "-jina (comparativo)"},
+            "ALLQUPAQ": {"w": "allqupaq", "es": "para el perro", "stem": "allqu", "stemEs": "perro", "sfx": "-paq (benefactivo / destinatario)"},
+            "ALLQUMANTA": {"w": "allqumanta", "es": "desde / de el perro", "stem": "allqu", "stemEs": "perro", "sfx": "-manta (ablativo / procedencia)"},
+            "ALLQUWAN": {"w": "allquwan", "es": "con el perro", "stem": "allqu", "stemEs": "perro", "sfx": "-wan (instrumental / comitativo)"},
+            "ALLQUKAMA": {"w": "allqukama", "es": "hasta el perro", "stem": "allqu", "stemEs": "perro", "sfx": "-kama (limitativo)"},
+            "ALLQURAYKU": {"w": "allqurayku", "es": "por causa de el perro", "stem": "allqu", "stemEs": "perro", "sfx": "-rayku (causal)"},
+            "RUNTUPI": {"w": "runtupi", "es": "en el huevo", "stem": "runtu", "stemEs": "huevo", "sfx": "-pi (locativo)"},
+            "RUNTUMAN": {"w": "runtuman", "es": "hacia el huevo", "stem": "runtu", "stemEs": "huevo", "sfx": "-man (direccional / ilativo)"},
+            "RUNTUJINA": {"w": "runtujina", "es": "como el huevo", "stem": "runtu", "stemEs": "huevo", "sfx": "-jina (comparativo)"},
+            "RUNTUPAQ": {"w": "runtupaq", "es": "para el huevo", "stem": "runtu", "stemEs": "huevo", "sfx": "-paq (benefactivo / destinatario)"},
+            "RUNTUMANTA": {"w": "runtumanta", "es": "desde / de el huevo", "stem": "runtu", "stemEs": "huevo", "sfx": "-manta (ablativo / procedencia)"},
+            "RUNTUWAN": {"w": "runtuwan", "es": "con el huevo", "stem": "runtu", "stemEs": "huevo", "sfx": "-wan (instrumental / comitativo)"},
+            "RUNTUKAMA": {"w": "runtukama", "es": "hasta el huevo", "stem": "runtu", "stemEs": "huevo", "sfx": "-kama (limitativo)"},
+            "RUNTURAYKU": {"w": "runturayku", "es": "por causa de el huevo", "stem": "runtu", "stemEs": "huevo", "sfx": "-rayku (causal)"},
+            "SIK'IMIRAPI": {"w": "sik'imirapi", "es": "en la hormiga", "stem": "sik'imira", "stemEs": "hormiga", "sfx": "-pi (locativo)"},
+            "SIK'IMIRAMAN": {"w": "sik'imiraman", "es": "hacia la hormiga", "stem": "sik'imira", "stemEs": "hormiga", "sfx": "-man (direccional / ilativo)"},
+            "SIK'IMIRAJINA": {"w": "sik'imirajina", "es": "como la hormiga", "stem": "sik'imira", "stemEs": "hormiga", "sfx": "-jina (comparativo)"},
+            "SIK'IMIRAPAQ": {"w": "sik'imirapaq", "es": "para la hormiga", "stem": "sik'imira", "stemEs": "hormiga", "sfx": "-paq (benefactivo / destinatario)"},
+            "SIK'IMIRAMANTA": {"w": "sik'imiramanta", "es": "desde / de la hormiga", "stem": "sik'imira", "stemEs": "hormiga", "sfx": "-manta (ablativo / procedencia)"},
+            "SIK'IMIRAWAN": {"w": "sik'imirawan", "es": "con la hormiga", "stem": "sik'imira", "stemEs": "hormiga", "sfx": "-wan (instrumental / comitativo)"},
+            "SIK'IMIRAKAMA": {"w": "sik'imirakama", "es": "hasta la hormiga", "stem": "sik'imira", "stemEs": "hormiga", "sfx": "-kama (limitativo)"},
+            "SIK'IMIRARAYKU": {"w": "sik'imirarayku", "es": "por causa de la hormiga", "stem": "sik'imira", "stemEs": "hormiga", "sfx": "-rayku (causal)"},
+            "ATUQPI": {"w": "atuqpi", "es": "en el zorro", "stem": "atuq", "stemEs": "zorro", "sfx": "-pi (locativo)"},
+            "ATUQMAN": {"w": "atuqman", "es": "hacia el zorro", "stem": "atuq", "stemEs": "zorro", "sfx": "-man (direccional / ilativo)"},
+            "ATUQJINA": {"w": "atuqjina", "es": "como el zorro", "stem": "atuq", "stemEs": "zorro", "sfx": "-jina (comparativo)"},
+            "ATUQPAQ": {"w": "atuqpaq", "es": "para el zorro", "stem": "atuq", "stemEs": "zorro", "sfx": "-paq (benefactivo / destinatario)"},
+            "ATUQMANTA": {"w": "atuqmanta", "es": "desde / de el zorro", "stem": "atuq", "stemEs": "zorro", "sfx": "-manta (ablativo / procedencia)"},
+            "ATUQWAN": {"w": "atuqwan", "es": "con el zorro", "stem": "atuq", "stemEs": "zorro", "sfx": "-wan (instrumental / comitativo)"},
+            "ATUQKAMA": {"w": "atuqkama", "es": "hasta el zorro", "stem": "atuq", "stemEs": "zorro", "sfx": "-kama (limitativo)"},
+            "ATUQRAYKU": {"w": "atuqrayku", "es": "por causa de el zorro", "stem": "atuq", "stemEs": "zorro", "sfx": "-rayku (causal)"},
+            "WALLPAPI": {"w": "wallpapi", "es": "en la gallina", "stem": "wallpa", "stemEs": "gallina", "sfx": "-pi (locativo)"},
+            "WALLPAMAN": {"w": "wallpaman", "es": "hacia la gallina", "stem": "wallpa", "stemEs": "gallina", "sfx": "-man (direccional / ilativo)"},
+            "WALLPAJINA": {"w": "wallpajina", "es": "como la gallina", "stem": "wallpa", "stemEs": "gallina", "sfx": "-jina (comparativo)"},
+            "WALLPAPAQ": {"w": "wallpapaq", "es": "para la gallina", "stem": "wallpa", "stemEs": "gallina", "sfx": "-paq (benefactivo / destinatario)"},
+            "WALLPAMANTA": {"w": "wallpamanta", "es": "desde / de la gallina", "stem": "wallpa", "stemEs": "gallina", "sfx": "-manta (ablativo / procedencia)"},
+            "WALLPAWAN": {"w": "wallpawan", "es": "con la gallina", "stem": "wallpa", "stemEs": "gallina", "sfx": "-wan (instrumental / comitativo)"},
+            "WALLPAKAMA": {"w": "wallpakama", "es": "hasta la gallina", "stem": "wallpa", "stemEs": "gallina", "sfx": "-kama (limitativo)"},
+            "WALLPARAYKU": {"w": "wallparayku", "es": "por causa de la gallina", "stem": "wallpa", "stemEs": "gallina", "sfx": "-rayku (causal)"},
+            "CHAKIPI": {"w": "chakipi", "es": "en el pie", "stem": "chaki", "stemEs": "pie", "sfx": "-pi (locativo)"},
+            "CHAKIMAN": {"w": "chakiman", "es": "hacia el pie", "stem": "chaki", "stemEs": "pie", "sfx": "-man (direccional / ilativo)"},
+            "CHAKIJINA": {"w": "chakijina", "es": "como el pie", "stem": "chaki", "stemEs": "pie", "sfx": "-jina (comparativo)"},
+            "CHAKIPAQ": {"w": "chakipaq", "es": "para el pie", "stem": "chaki", "stemEs": "pie", "sfx": "-paq (benefactivo / destinatario)"},
+            "CHAKIMANTA": {"w": "chakimanta", "es": "desde / de el pie", "stem": "chaki", "stemEs": "pie", "sfx": "-manta (ablativo / procedencia)"},
+            "CHAKIWAN": {"w": "chakiwan", "es": "con el pie", "stem": "chaki", "stemEs": "pie", "sfx": "-wan (instrumental / comitativo)"},
+            "CHAKIKAMA": {"w": "chakikama", "es": "hasta el pie", "stem": "chaki", "stemEs": "pie", "sfx": "-kama (limitativo)"},
+            "CHAKIRAYKU": {"w": "chakirayku", "es": "por causa de el pie", "stem": "chaki", "stemEs": "pie", "sfx": "-rayku (causal)"},
+            "MAKIPI": {"w": "makipi", "es": "en la mano", "stem": "maki", "stemEs": "mano", "sfx": "-pi (locativo)"},
+            "MAKIMAN": {"w": "makiman", "es": "hacia la mano", "stem": "maki", "stemEs": "mano", "sfx": "-man (direccional / ilativo)"},
+            "MAKIJINA": {"w": "makijina", "es": "como la mano", "stem": "maki", "stemEs": "mano", "sfx": "-jina (comparativo)"},
+            "MAKIPAQ": {"w": "makipaq", "es": "para la mano", "stem": "maki", "stemEs": "mano", "sfx": "-paq (benefactivo / destinatario)"},
+            "MAKIMANTA": {"w": "makimanta", "es": "desde / de la mano", "stem": "maki", "stemEs": "mano", "sfx": "-manta (ablativo / procedencia)"},
+            "MAKIWAN": {"w": "makiwan", "es": "con la mano", "stem": "maki", "stemEs": "mano", "sfx": "-wan (instrumental / comitativo)"},
+            "MAKIKAMA": {"w": "makikama", "es": "hasta la mano", "stem": "maki", "stemEs": "mano", "sfx": "-kama (limitativo)"},
+            "MAKIRAYKU": {"w": "makirayku", "es": "por causa de la mano", "stem": "maki", "stemEs": "mano", "sfx": "-rayku (causal)"},
+            "KATARIPI": {"w": "kataripi", "es": "en la víbora / la culebra", "stem": "katari", "stemEs": "víbora / culebra", "sfx": "-pi (locativo)"},
+            "KATARIMAN": {"w": "katariman", "es": "hacia la víbora / la culebra", "stem": "katari", "stemEs": "víbora / culebra", "sfx": "-man (direccional / ilativo)"},
+            "KATARIJINA": {"w": "katarijina", "es": "como la víbora / la culebra", "stem": "katari", "stemEs": "víbora / culebra", "sfx": "-jina (comparativo)"},
+            "KATARIPAQ": {"w": "kataripaq", "es": "para la víbora / la culebra", "stem": "katari", "stemEs": "víbora / culebra", "sfx": "-paq (benefactivo / destinatario)"},
+            "KATARIMANTA": {"w": "katarimanta", "es": "desde / de la víbora / la culebra", "stem": "katari", "stemEs": "víbora / culebra", "sfx": "-manta (ablativo / procedencia)"},
+            "KATARIWAN": {"w": "katariwan", "es": "con la víbora / la culebra", "stem": "katari", "stemEs": "víbora / culebra", "sfx": "-wan (instrumental / comitativo)"},
+            "KATARIKAMA": {"w": "katarikama", "es": "hasta la víbora / la culebra", "stem": "katari", "stemEs": "víbora / culebra", "sfx": "-kama (limitativo)"},
+            "KATARIRAYKU": {"w": "katarirayku", "es": "por causa de la víbora / la culebra", "stem": "katari", "stemEs": "víbora / culebra", "sfx": "-rayku (causal)"},
+            "LACHIWANAPI": {"w": "lachiwanapi", "es": "en la abeja / la avispa", "stem": "lachiwana", "stemEs": "abeja / avispa", "sfx": "-pi (locativo)"},
+            "LACHIWANAMAN": {"w": "lachiwanaman", "es": "hacia la abeja / la avispa", "stem": "lachiwana", "stemEs": "abeja / avispa", "sfx": "-man (direccional / ilativo)"},
+            "LACHIWANAJINA": {"w": "lachiwanajina", "es": "como la abeja / la avispa", "stem": "lachiwana", "stemEs": "abeja / avispa", "sfx": "-jina (comparativo)"},
+            "LACHIWANAPAQ": {"w": "lachiwanapaq", "es": "para la abeja / la avispa", "stem": "lachiwana", "stemEs": "abeja / avispa", "sfx": "-paq (benefactivo / destinatario)"},
+            "LACHIWANAMANTA": {"w": "lachiwanamanta", "es": "desde / de la abeja / la avispa", "stem": "lachiwana", "stemEs": "abeja / avispa", "sfx": "-manta (ablativo / procedencia)"},
+            "LACHIWANAWAN": {"w": "lachiwanawan", "es": "con la abeja / la avispa", "stem": "lachiwana", "stemEs": "abeja / avispa", "sfx": "-wan (instrumental / comitativo)"},
+            "LACHIWANAKAMA": {"w": "lachiwanakama", "es": "hasta la abeja / la avispa", "stem": "lachiwana", "stemEs": "abeja / avispa", "sfx": "-kama (limitativo)"},
+            "LACHIWANARAYKU": {"w": "lachiwanarayku", "es": "por causa de la abeja / la avispa", "stem": "lachiwana", "stemEs": "abeja / avispa", "sfx": "-rayku (causal)"},
+            "PUNKUPI": {"w": "punkupi", "es": "en la puerta", "stem": "punku", "stemEs": "puerta", "sfx": "-pi (locativo)"},
+            "PUNKUMAN": {"w": "punkuman", "es": "hacia la puerta", "stem": "punku", "stemEs": "puerta", "sfx": "-man (direccional / ilativo)"},
+            "PUNKUJINA": {"w": "punkujina", "es": "como la puerta", "stem": "punku", "stemEs": "puerta", "sfx": "-jina (comparativo)"},
+            "PUNKUPAQ": {"w": "punkupaq", "es": "para la puerta", "stem": "punku", "stemEs": "puerta", "sfx": "-paq (benefactivo / destinatario)"},
+            "PUNKUMANTA": {"w": "punkumanta", "es": "desde / de la puerta", "stem": "punku", "stemEs": "puerta", "sfx": "-manta (ablativo / procedencia)"},
+            "PUNKUWAN": {"w": "punkuwan", "es": "con la puerta", "stem": "punku", "stemEs": "puerta", "sfx": "-wan (instrumental / comitativo)"},
+            "PUNKUKAMA": {"w": "punkukama", "es": "hasta la puerta", "stem": "punku", "stemEs": "puerta", "sfx": "-kama (limitativo)"},
+            "PUNKURAYKU": {"w": "punkurayku", "es": "por causa de la puerta", "stem": "punku", "stemEs": "puerta", "sfx": "-rayku (causal)"},
+            "MANKAPI": {"w": "mankapi", "es": "en la olla", "stem": "manka", "stemEs": "olla", "sfx": "-pi (locativo)"},
+            "MANKAMAN": {"w": "mankaman", "es": "hacia la olla", "stem": "manka", "stemEs": "olla", "sfx": "-man (direccional / ilativo)"},
+            "MANKAJINA": {"w": "mankajina", "es": "como la olla", "stem": "manka", "stemEs": "olla", "sfx": "-jina (comparativo)"},
+            "MANKAPAQ": {"w": "mankapaq", "es": "para la olla", "stem": "manka", "stemEs": "olla", "sfx": "-paq (benefactivo / destinatario)"},
+            "MANKAMANTA": {"w": "mankamanta", "es": "desde / de la olla", "stem": "manka", "stemEs": "olla", "sfx": "-manta (ablativo / procedencia)"},
+            "MANKAWAN": {"w": "mankawan", "es": "con la olla", "stem": "manka", "stemEs": "olla", "sfx": "-wan (instrumental / comitativo)"},
+            "MANKAKAMA": {"w": "mankakama", "es": "hasta la olla", "stem": "manka", "stemEs": "olla", "sfx": "-kama (limitativo)"},
+            "MANKARAYKU": {"w": "mankarayku", "es": "por causa de la olla", "stem": "manka", "stemEs": "olla", "sfx": "-rayku (causal)"},
+            "INTIPI": {"w": "intipi", "es": "en el sol", "stem": "inti", "stemEs": "sol", "sfx": "-pi (locativo)"},
+            "INTIMAN": {"w": "intiman", "es": "hacia el sol", "stem": "inti", "stemEs": "sol", "sfx": "-man (direccional / ilativo)"},
+            "INTIJINA": {"w": "intijina", "es": "como el sol", "stem": "inti", "stemEs": "sol", "sfx": "-jina (comparativo)"},
+            "INTIPAQ": {"w": "intipaq", "es": "para el sol", "stem": "inti", "stemEs": "sol", "sfx": "-paq (benefactivo / destinatario)"},
+            "INTIMANTA": {"w": "intimanta", "es": "desde / de el sol", "stem": "inti", "stemEs": "sol", "sfx": "-manta (ablativo / procedencia)"},
+            "INTIWAN": {"w": "intiwan", "es": "con el sol", "stem": "inti", "stemEs": "sol", "sfx": "-wan (instrumental / comitativo)"},
+            "INTIKAMA": {"w": "intikama", "es": "hasta el sol", "stem": "inti", "stemEs": "sol", "sfx": "-kama (limitativo)"},
+            "INTIRAYKU": {"w": "intirayku", "es": "por causa de el sol", "stem": "inti", "stemEs": "sol", "sfx": "-rayku (causal)"},
+            "KILLAPI": {"w": "killapi", "es": "en la luna / el mes", "stem": "killa", "stemEs": "luna / mes", "sfx": "-pi (locativo)"},
+            "KILLAMAN": {"w": "killaman", "es": "hacia la luna / el mes", "stem": "killa", "stemEs": "luna / mes", "sfx": "-man (direccional / ilativo)"},
+            "KILLAJINA": {"w": "killajina", "es": "como la luna / el mes", "stem": "killa", "stemEs": "luna / mes", "sfx": "-jina (comparativo)"},
+            "KILLAPAQ": {"w": "killapaq", "es": "para la luna / el mes", "stem": "killa", "stemEs": "luna / mes", "sfx": "-paq (benefactivo / destinatario)"},
+            "KILLAMANTA": {"w": "killamanta", "es": "desde / de la luna / el mes", "stem": "killa", "stemEs": "luna / mes", "sfx": "-manta (ablativo / procedencia)"},
+            "KILLAWAN": {"w": "killawan", "es": "con la luna / el mes", "stem": "killa", "stemEs": "luna / mes", "sfx": "-wan (instrumental / comitativo)"},
+            "KILLAKAMA": {"w": "killakama", "es": "hasta la luna / el mes", "stem": "killa", "stemEs": "luna / mes", "sfx": "-kama (limitativo)"},
+            "KILLARAYKU": {"w": "killarayku", "es": "por causa de la luna / el mes", "stem": "killa", "stemEs": "luna / mes", "sfx": "-rayku (causal)"},
+            "QHARIPI": {"w": "qharipi", "es": "en el varón / el hombre", "stem": "qhari", "stemEs": "varón / hombre", "sfx": "-pi (locativo)"},
+            "QHARIMAN": {"w": "qhariman", "es": "hacia el varón / el hombre", "stem": "qhari", "stemEs": "varón / hombre", "sfx": "-man (direccional / ilativo)"},
+            "QHARIJINA": {"w": "qharijina", "es": "como el varón / el hombre", "stem": "qhari", "stemEs": "varón / hombre", "sfx": "-jina (comparativo)"},
+            "QHARIPAQ": {"w": "qharipaq", "es": "para el varón / el hombre", "stem": "qhari", "stemEs": "varón / hombre", "sfx": "-paq (benefactivo / destinatario)"},
+            "QHARIMANTA": {"w": "qharimanta", "es": "desde / de el varón / el hombre", "stem": "qhari", "stemEs": "varón / hombre", "sfx": "-manta (ablativo / procedencia)"},
+            "QHARIWAN": {"w": "qhariwan", "es": "con el varón / el hombre", "stem": "qhari", "stemEs": "varón / hombre", "sfx": "-wan (instrumental / comitativo)"},
+            "QHARIKAMA": {"w": "qharikama", "es": "hasta el varón / el hombre", "stem": "qhari", "stemEs": "varón / hombre", "sfx": "-kama (limitativo)"},
+            "QHARIRAYKU": {"w": "qharirayku", "es": "por causa de el varón / el hombre", "stem": "qhari", "stemEs": "varón / hombre", "sfx": "-rayku (causal)"},
+            "ÑAWIPI": {"w": "ñawipi", "es": "en el ojo", "stem": "ñawi", "stemEs": "ojo", "sfx": "-pi (locativo)"},
+            "ÑAWIMAN": {"w": "ñawiman", "es": "hacia el ojo", "stem": "ñawi", "stemEs": "ojo", "sfx": "-man (direccional / ilativo)"},
+            "ÑAWIJINA": {"w": "ñawijina", "es": "como el ojo", "stem": "ñawi", "stemEs": "ojo", "sfx": "-jina (comparativo)"},
+            "ÑAWIPAQ": {"w": "ñawipaq", "es": "para el ojo", "stem": "ñawi", "stemEs": "ojo", "sfx": "-paq (benefactivo / destinatario)"},
+            "ÑAWIMANTA": {"w": "ñawimanta", "es": "desde / de el ojo", "stem": "ñawi", "stemEs": "ojo", "sfx": "-manta (ablativo / procedencia)"},
+            "ÑAWIWAN": {"w": "ñawiwan", "es": "con el ojo", "stem": "ñawi", "stemEs": "ojo", "sfx": "-wan (instrumental / comitativo)"},
+            "ÑAWIKAMA": {"w": "ñawikama", "es": "hasta el ojo", "stem": "ñawi", "stemEs": "ojo", "sfx": "-kama (limitativo)"},
+            "ÑAWIRAYKU": {"w": "ñawirayku", "es": "por causa de el ojo", "stem": "ñawi", "stemEs": "ojo", "sfx": "-rayku (causal)"},
+            "NINRIPI": {"w": "ninripi", "es": "en la oreja", "stem": "ninri", "stemEs": "oreja", "sfx": "-pi (locativo)"},
+            "NINRIMAN": {"w": "ninriman", "es": "hacia la oreja", "stem": "ninri", "stemEs": "oreja", "sfx": "-man (direccional / ilativo)"},
+            "NINRIJINA": {"w": "ninrijina", "es": "como la oreja", "stem": "ninri", "stemEs": "oreja", "sfx": "-jina (comparativo)"},
+            "NINRIPAQ": {"w": "ninripaq", "es": "para la oreja", "stem": "ninri", "stemEs": "oreja", "sfx": "-paq (benefactivo / destinatario)"},
+            "NINRIMANTA": {"w": "ninrimanta", "es": "desde / de la oreja", "stem": "ninri", "stemEs": "oreja", "sfx": "-manta (ablativo / procedencia)"},
+            "NINRIWAN": {"w": "ninriwan", "es": "con la oreja", "stem": "ninri", "stemEs": "oreja", "sfx": "-wan (instrumental / comitativo)"},
+            "NINRIKAMA": {"w": "ninrikama", "es": "hasta la oreja", "stem": "ninri", "stemEs": "oreja", "sfx": "-kama (limitativo)"},
+            "NINRIRAYKU": {"w": "ninrirayku", "es": "por causa de la oreja", "stem": "ninri", "stemEs": "oreja", "sfx": "-rayku (causal)"},
+            "SINQAPI": {"w": "sinqapi", "es": "en la nariz", "stem": "sinqa", "stemEs": "nariz", "sfx": "-pi (locativo)"},
+            "SINQAMAN": {"w": "sinqaman", "es": "hacia la nariz", "stem": "sinqa", "stemEs": "nariz", "sfx": "-man (direccional / ilativo)"},
+            "SINQAJINA": {"w": "sinqajina", "es": "como la nariz", "stem": "sinqa", "stemEs": "nariz", "sfx": "-jina (comparativo)"},
+            "SINQAPAQ": {"w": "sinqapaq", "es": "para la nariz", "stem": "sinqa", "stemEs": "nariz", "sfx": "-paq (benefactivo / destinatario)"},
+            "SINQAMANTA": {"w": "sinqamanta", "es": "desde / de la nariz", "stem": "sinqa", "stemEs": "nariz", "sfx": "-manta (ablativo / procedencia)"},
+            "SINQAWAN": {"w": "sinqawan", "es": "con la nariz", "stem": "sinqa", "stemEs": "nariz", "sfx": "-wan (instrumental / comitativo)"},
+            "SINQAKAMA": {"w": "sinqakama", "es": "hasta la nariz", "stem": "sinqa", "stemEs": "nariz", "sfx": "-kama (limitativo)"},
+            "SINQARAYKU": {"w": "sinqarayku", "es": "por causa de la nariz", "stem": "sinqa", "stemEs": "nariz", "sfx": "-rayku (causal)"},
+            "KIRUPI": {"w": "kirupi", "es": "en el diente", "stem": "kiru", "stemEs": "diente", "sfx": "-pi (locativo)"},
+            "KIRUMAN": {"w": "kiruman", "es": "hacia el diente", "stem": "kiru", "stemEs": "diente", "sfx": "-man (direccional / ilativo)"},
+            "KIRUJINA": {"w": "kirujina", "es": "como el diente", "stem": "kiru", "stemEs": "diente", "sfx": "-jina (comparativo)"},
+            "KIRUPAQ": {"w": "kirupaq", "es": "para el diente", "stem": "kiru", "stemEs": "diente", "sfx": "-paq (benefactivo / destinatario)"},
+            "KIRUMANTA": {"w": "kirumanta", "es": "desde / de el diente", "stem": "kiru", "stemEs": "diente", "sfx": "-manta (ablativo / procedencia)"},
+            "KIRUWAN": {"w": "kiruwan", "es": "con el diente", "stem": "kiru", "stemEs": "diente", "sfx": "-wan (instrumental / comitativo)"},
+            "KIRUKAMA": {"w": "kirukama", "es": "hasta el diente", "stem": "kiru", "stemEs": "diente", "sfx": "-kama (limitativo)"},
+            "KIRURAYKU": {"w": "kirurayku", "es": "por causa de el diente", "stem": "kiru", "stemEs": "diente", "sfx": "-rayku (causal)"},
+            "T'ANTAPI": {"w": "t'antapi", "es": "en el pan", "stem": "t'anta", "stemEs": "pan", "sfx": "-pi (locativo)"},
+            "T'ANTAMAN": {"w": "t'antaman", "es": "hacia el pan", "stem": "t'anta", "stemEs": "pan", "sfx": "-man (direccional / ilativo)"},
+            "T'ANTAJINA": {"w": "t'antajina", "es": "como el pan", "stem": "t'anta", "stemEs": "pan", "sfx": "-jina (comparativo)"},
+            "T'ANTAPAQ": {"w": "t'antapaq", "es": "para el pan", "stem": "t'anta", "stemEs": "pan", "sfx": "-paq (benefactivo / destinatario)"},
+            "T'ANTAMANTA": {"w": "t'antamanta", "es": "desde / de el pan", "stem": "t'anta", "stemEs": "pan", "sfx": "-manta (ablativo / procedencia)"},
+            "T'ANTAWAN": {"w": "t'antawan", "es": "con el pan", "stem": "t'anta", "stemEs": "pan", "sfx": "-wan (instrumental / comitativo)"},
+            "T'ANTAKAMA": {"w": "t'antakama", "es": "hasta el pan", "stem": "t'anta", "stemEs": "pan", "sfx": "-kama (limitativo)"},
+            "T'ANTARAYKU": {"w": "t'antarayku", "es": "por causa de el pan", "stem": "t'anta", "stemEs": "pan", "sfx": "-rayku (causal)"},
+            "WAWAPI": {"w": "wawapi", "es": "en el bebé / el niño", "stem": "wawa", "stemEs": "bebé / niño", "sfx": "-pi (locativo)"},
+            "WAWAMAN": {"w": "wawaman", "es": "hacia el bebé / el niño", "stem": "wawa", "stemEs": "bebé / niño", "sfx": "-man (direccional / ilativo)"},
+            "WAWAJINA": {"w": "wawajina", "es": "como el bebé / el niño", "stem": "wawa", "stemEs": "bebé / niño", "sfx": "-jina (comparativo)"},
+            "WAWAPAQ": {"w": "wawapaq", "es": "para el bebé / el niño", "stem": "wawa", "stemEs": "bebé / niño", "sfx": "-paq (benefactivo / destinatario)"},
+            "WAWAMANTA": {"w": "wawamanta", "es": "desde / de el bebé / el niño", "stem": "wawa", "stemEs": "bebé / niño", "sfx": "-manta (ablativo / procedencia)"},
+            "WAWAWAN": {"w": "wawawan", "es": "con el bebé / el niño", "stem": "wawa", "stemEs": "bebé / niño", "sfx": "-wan (instrumental / comitativo)"},
+            "WAWAKAMA": {"w": "wawakama", "es": "hasta el bebé / el niño", "stem": "wawa", "stemEs": "bebé / niño", "sfx": "-kama (limitativo)"},
+            "WAWARAYKU": {"w": "wawarayku", "es": "por causa de el bebé / el niño", "stem": "wawa", "stemEs": "bebé / niño", "sfx": "-rayku (causal)"},
+            "PAPAPI": {"w": "papapi", "es": "en la papa", "stem": "papa", "stemEs": "papa", "sfx": "-pi (locativo)"},
+            "PAPAMAN": {"w": "papaman", "es": "hacia la papa", "stem": "papa", "stemEs": "papa", "sfx": "-man (direccional / ilativo)"},
+            "PAPAJINA": {"w": "papajina", "es": "como la papa", "stem": "papa", "stemEs": "papa", "sfx": "-jina (comparativo)"},
+            "PAPAPAQ": {"w": "papapaq", "es": "para la papa", "stem": "papa", "stemEs": "papa", "sfx": "-paq (benefactivo / destinatario)"},
+            "PAPAMANTA": {"w": "papamanta", "es": "desde / de la papa", "stem": "papa", "stemEs": "papa", "sfx": "-manta (ablativo / procedencia)"},
+            "PAPAWAN": {"w": "papawan", "es": "con la papa", "stem": "papa", "stemEs": "papa", "sfx": "-wan (instrumental / comitativo)"},
+            "PAPAKAMA": {"w": "papakama", "es": "hasta la papa", "stem": "papa", "stemEs": "papa", "sfx": "-kama (limitativo)"},
+            "PAPARAYKU": {"w": "paparayku", "es": "por causa de la papa", "stem": "papa", "stemEs": "papa", "sfx": "-rayku (causal)"},
+            "JUK'UCHAPI": {"w": "Juk'uchapi", "es": "en el ratón", "stem": "juk'ucha", "stemEs": "ratón", "sfx": "-pi (locativo)"},
+            "JUK'UCHAMAN": {"w": "Juk'uchaman", "es": "hacia el ratón", "stem": "juk'ucha", "stemEs": "ratón", "sfx": "-man (direccional / ilativo)"},
+            "JUK'UCHAJINA": {"w": "Juk'uchajina", "es": "como el ratón", "stem": "juk'ucha", "stemEs": "ratón", "sfx": "-jina (comparativo)"},
+            "JUK'UCHAPAQ": {"w": "Juk'uchapaq", "es": "para el ratón", "stem": "juk'ucha", "stemEs": "ratón", "sfx": "-paq (benefactivo / destinatario)"},
+            "JUK'UCHAMANTA": {"w": "Juk'uchamanta", "es": "desde / de el ratón", "stem": "juk'ucha", "stemEs": "ratón", "sfx": "-manta (ablativo / procedencia)"},
+            "JUK'UCHAWAN": {"w": "Juk'uchawan", "es": "con el ratón", "stem": "juk'ucha", "stemEs": "ratón", "sfx": "-wan (instrumental / comitativo)"},
+            "JUK'UCHAKAMA": {"w": "Juk'uchakama", "es": "hasta el ratón", "stem": "juk'ucha", "stemEs": "ratón", "sfx": "-kama (limitativo)"},
+            "JUK'UCHARAYKU": {"w": "Juk'ucharayku", "es": "por causa de el ratón", "stem": "juk'ucha", "stemEs": "ratón", "sfx": "-rayku (causal)"},
+            "KHUCHIPI": {"w": "khuchipi", "es": "en el cerdo", "stem": "khuchi", "stemEs": "cerdo", "sfx": "-pi (locativo)"},
+            "KHUCHIMAN": {"w": "khuchiman", "es": "hacia el cerdo", "stem": "khuchi", "stemEs": "cerdo", "sfx": "-man (direccional / ilativo)"},
+            "KHUCHIJINA": {"w": "khuchijina", "es": "como el cerdo", "stem": "khuchi", "stemEs": "cerdo", "sfx": "-jina (comparativo)"},
+            "KHUCHIPAQ": {"w": "khuchipaq", "es": "para el cerdo", "stem": "khuchi", "stemEs": "cerdo", "sfx": "-paq (benefactivo / destinatario)"},
+            "KHUCHIMANTA": {"w": "khuchimanta", "es": "desde / de el cerdo", "stem": "khuchi", "stemEs": "cerdo", "sfx": "-manta (ablativo / procedencia)"},
+            "KHUCHIWAN": {"w": "khuchiwan", "es": "con el cerdo", "stem": "khuchi", "stemEs": "cerdo", "sfx": "-wan (instrumental / comitativo)"},
+            "KHUCHIKAMA": {"w": "khuchikama", "es": "hasta el cerdo", "stem": "khuchi", "stemEs": "cerdo", "sfx": "-kama (limitativo)"},
+            "KHUCHIRAYKU": {"w": "khuchirayku", "es": "por causa de el cerdo", "stem": "khuchi", "stemEs": "cerdo", "sfx": "-rayku (causal)"},
+            "YUTHUPI": {"w": "Yuthupi", "es": "en la perdiz", "stem": "yuthu", "stemEs": "perdiz", "sfx": "-pi (locativo)"},
+            "YUTHUMAN": {"w": "Yuthuman", "es": "hacia la perdiz", "stem": "yuthu", "stemEs": "perdiz", "sfx": "-man (direccional / ilativo)"},
+            "YUTHUJINA": {"w": "Yuthujina", "es": "como la perdiz", "stem": "yuthu", "stemEs": "perdiz", "sfx": "-jina (comparativo)"},
+            "YUTHUPAQ": {"w": "Yuthupaq", "es": "para la perdiz", "stem": "yuthu", "stemEs": "perdiz", "sfx": "-paq (benefactivo / destinatario)"},
+            "YUTHUMANTA": {"w": "Yuthumanta", "es": "desde / de la perdiz", "stem": "yuthu", "stemEs": "perdiz", "sfx": "-manta (ablativo / procedencia)"},
+            "YUTHUWAN": {"w": "Yuthuwan", "es": "con la perdiz", "stem": "yuthu", "stemEs": "perdiz", "sfx": "-wan (instrumental / comitativo)"},
+            "YUTHUKAMA": {"w": "Yuthukama", "es": "hasta la perdiz", "stem": "yuthu", "stemEs": "perdiz", "sfx": "-kama (limitativo)"},
+            "YUTHURAYKU": {"w": "Yuthurayku", "es": "por causa de la perdiz", "stem": "yuthu", "stemEs": "perdiz", "sfx": "-rayku (causal)"},
+            "CHILLWIPI": {"w": "chillwipi", "es": "en el polluelo", "stem": "chillwi", "stemEs": "polluelo", "sfx": "-pi (locativo)"},
+            "CHILLWIMAN": {"w": "chillwiman", "es": "hacia el polluelo", "stem": "chillwi", "stemEs": "polluelo", "sfx": "-man (direccional / ilativo)"},
+            "CHILLWIJINA": {"w": "chillwijina", "es": "como el polluelo", "stem": "chillwi", "stemEs": "polluelo", "sfx": "-jina (comparativo)"},
+            "CHILLWIPAQ": {"w": "chillwipaq", "es": "para el polluelo", "stem": "chillwi", "stemEs": "polluelo", "sfx": "-paq (benefactivo / destinatario)"},
+            "CHILLWIMANTA": {"w": "chillwimanta", "es": "desde / de el polluelo", "stem": "chillwi", "stemEs": "polluelo", "sfx": "-manta (ablativo / procedencia)"},
+            "CHILLWIWAN": {"w": "chillwiwan", "es": "con el polluelo", "stem": "chillwi", "stemEs": "polluelo", "sfx": "-wan (instrumental / comitativo)"},
+            "CHILLWIKAMA": {"w": "chillwikama", "es": "hasta el polluelo", "stem": "chillwi", "stemEs": "polluelo", "sfx": "-kama (limitativo)"},
+            "CHILLWIRAYKU": {"w": "chillwirayku", "es": "por causa de el polluelo", "stem": "chillwi", "stemEs": "polluelo", "sfx": "-rayku (causal)"},
+            "JAMP'ATUPI": {"w": "jamp'atupi", "es": "en el sapo", "stem": "jamp'atu", "stemEs": "sapo", "sfx": "-pi (locativo)"},
+            "JAMP'ATUMAN": {"w": "jamp'atuman", "es": "hacia el sapo", "stem": "jamp'atu", "stemEs": "sapo", "sfx": "-man (direccional / ilativo)"},
+            "JAMP'ATUJINA": {"w": "jamp'atujina", "es": "como el sapo", "stem": "jamp'atu", "stemEs": "sapo", "sfx": "-jina (comparativo)"},
+            "JAMP'ATUPAQ": {"w": "jamp'atupaq", "es": "para el sapo", "stem": "jamp'atu", "stemEs": "sapo", "sfx": "-paq (benefactivo / destinatario)"},
+            "JAMP'ATUMANTA": {"w": "jamp'atumanta", "es": "desde / de el sapo", "stem": "jamp'atu", "stemEs": "sapo", "sfx": "-manta (ablativo / procedencia)"},
+            "JAMP'ATUWAN": {"w": "jamp'atuwan", "es": "con el sapo", "stem": "jamp'atu", "stemEs": "sapo", "sfx": "-wan (instrumental / comitativo)"},
+            "JAMP'ATUKAMA": {"w": "jamp'atukama", "es": "hasta el sapo", "stem": "jamp'atu", "stemEs": "sapo", "sfx": "-kama (limitativo)"},
+            "JAMP'ATURAYKU": {"w": "jamp'aturayku", "es": "por causa de el sapo", "stem": "jamp'atu", "stemEs": "sapo", "sfx": "-rayku (causal)"},
+            "CHAWLLAPI": {"w": "chawllapi", "es": "en el pescado", "stem": "chawlla", "stemEs": "pescado", "sfx": "-pi (locativo)"},
+            "CHAWLLAMAN": {"w": "chawllaman", "es": "hacia el pescado", "stem": "chawlla", "stemEs": "pescado", "sfx": "-man (direccional / ilativo)"},
+            "CHAWLLAJINA": {"w": "chawllajina", "es": "como el pescado", "stem": "chawlla", "stemEs": "pescado", "sfx": "-jina (comparativo)"},
+            "CHAWLLAPAQ": {"w": "chawllapaq", "es": "para el pescado", "stem": "chawlla", "stemEs": "pescado", "sfx": "-paq (benefactivo / destinatario)"},
+            "CHAWLLAMANTA": {"w": "chawllamanta", "es": "desde / de el pescado", "stem": "chawlla", "stemEs": "pescado", "sfx": "-manta (ablativo / procedencia)"},
+            "CHAWLLAWAN": {"w": "chawllawan", "es": "con el pescado", "stem": "chawlla", "stemEs": "pescado", "sfx": "-wan (instrumental / comitativo)"},
+            "CHAWLLAKAMA": {"w": "chawllakama", "es": "hasta el pescado", "stem": "chawlla", "stemEs": "pescado", "sfx": "-kama (limitativo)"},
+            "CHAWLLARAYKU": {"w": "chawllarayku", "es": "por causa de el pescado", "stem": "chawlla", "stemEs": "pescado", "sfx": "-rayku (causal)"},
+            "WAKAPI": {"w": "wakapi", "es": "en la vaca", "stem": "waka", "stemEs": "vaca", "sfx": "-pi (locativo)"},
+            "WAKAMAN": {"w": "wakaman", "es": "hacia la vaca", "stem": "waka", "stemEs": "vaca", "sfx": "-man (direccional / ilativo)"},
+            "WAKAJINA": {"w": "wakajina", "es": "como la vaca", "stem": "waka", "stemEs": "vaca", "sfx": "-jina (comparativo)"},
+            "WAKAPAQ": {"w": "wakapaq", "es": "para la vaca", "stem": "waka", "stemEs": "vaca", "sfx": "-paq (benefactivo / destinatario)"},
+            "WAKAMANTA": {"w": "wakamanta", "es": "desde / de la vaca", "stem": "waka", "stemEs": "vaca", "sfx": "-manta (ablativo / procedencia)"},
+            "WAKAWAN": {"w": "wakawan", "es": "con la vaca", "stem": "waka", "stemEs": "vaca", "sfx": "-wan (instrumental / comitativo)"},
+            "WAKAKAMA": {"w": "wakakama", "es": "hasta la vaca", "stem": "waka", "stemEs": "vaca", "sfx": "-kama (limitativo)"},
+            "WAKARAYKU": {"w": "wakarayku", "es": "por causa de la vaca", "stem": "waka", "stemEs": "vaca", "sfx": "-rayku (causal)"},
+            "UWIJAPI": {"w": "uwijapi", "es": "en la oveja", "stem": "uwija", "stemEs": "oveja", "sfx": "-pi (locativo)"},
+            "UWIJAMAN": {"w": "uwijaman", "es": "hacia la oveja", "stem": "uwija", "stemEs": "oveja", "sfx": "-man (direccional / ilativo)"},
+            "UWIJAJINA": {"w": "uwijajina", "es": "como la oveja", "stem": "uwija", "stemEs": "oveja", "sfx": "-jina (comparativo)"},
+            "UWIJAPAQ": {"w": "uwijapaq", "es": "para la oveja", "stem": "uwija", "stemEs": "oveja", "sfx": "-paq (benefactivo / destinatario)"},
+            "UWIJAMANTA": {"w": "uwijamanta", "es": "desde / de la oveja", "stem": "uwija", "stemEs": "oveja", "sfx": "-manta (ablativo / procedencia)"},
+            "UWIJAWAN": {"w": "uwijawan", "es": "con la oveja", "stem": "uwija", "stemEs": "oveja", "sfx": "-wan (instrumental / comitativo)"},
+            "UWIJAKAMA": {"w": "uwijakama", "es": "hasta la oveja", "stem": "uwija", "stemEs": "oveja", "sfx": "-kama (limitativo)"},
+            "UWIJARAYKU": {"w": "uwijarayku", "es": "por causa de la oveja", "stem": "uwija", "stemEs": "oveja", "sfx": "-rayku (causal)"},
+            "PILIPI": {"w": "pilipi", "es": "en el pato", "stem": "pili", "stemEs": "pato", "sfx": "-pi (locativo)"},
+            "PILIMAN": {"w": "piliman", "es": "hacia el pato", "stem": "pili", "stemEs": "pato", "sfx": "-man (direccional / ilativo)"},
+            "PILIJINA": {"w": "pilijina", "es": "como el pato", "stem": "pili", "stemEs": "pato", "sfx": "-jina (comparativo)"},
+            "PILIPAQ": {"w": "pilipaq", "es": "para el pato", "stem": "pili", "stemEs": "pato", "sfx": "-paq (benefactivo / destinatario)"},
+            "PILIMANTA": {"w": "pilimanta", "es": "desde / de el pato", "stem": "pili", "stemEs": "pato", "sfx": "-manta (ablativo / procedencia)"},
+            "PILIWAN": {"w": "piliwan", "es": "con el pato", "stem": "pili", "stemEs": "pato", "sfx": "-wan (instrumental / comitativo)"},
+            "PILIKAMA": {"w": "pilikama", "es": "hasta el pato", "stem": "pili", "stemEs": "pato", "sfx": "-kama (limitativo)"},
+            "PILIRAYKU": {"w": "pilirayku", "es": "por causa de el pato", "stem": "pili", "stemEs": "pato", "sfx": "-rayku (causal)"},
+            "LLAMAPI": {"w": "llamapi", "es": "en la llama", "stem": "llama", "stemEs": "llama", "sfx": "-pi (locativo)"},
+            "LLAMAMAN": {"w": "llamaman", "es": "hacia la llama", "stem": "llama", "stemEs": "llama", "sfx": "-man (direccional / ilativo)"},
+            "LLAMAJINA": {"w": "llamajina", "es": "como la llama", "stem": "llama", "stemEs": "llama", "sfx": "-jina (comparativo)"},
+            "LLAMAPAQ": {"w": "llamapaq", "es": "para la llama", "stem": "llama", "stemEs": "llama", "sfx": "-paq (benefactivo / destinatario)"},
+            "LLAMAMANTA": {"w": "llamamanta", "es": "desde / de la llama", "stem": "llama", "stemEs": "llama", "sfx": "-manta (ablativo / procedencia)"},
+            "LLAMAWAN": {"w": "llamawan", "es": "con la llama", "stem": "llama", "stemEs": "llama", "sfx": "-wan (instrumental / comitativo)"},
+            "LLAMAKAMA": {"w": "llamakama", "es": "hasta la llama", "stem": "llama", "stemEs": "llama", "sfx": "-kama (limitativo)"},
+            "LLAMARAYKU": {"w": "llamarayku", "es": "por causa de la llama", "stem": "llama", "stemEs": "llama", "sfx": "-rayku (causal)"},
+            "KUNTURPI": {"w": "kunturpi", "es": "en el cóndor", "stem": "kuntur", "stemEs": "cóndor", "sfx": "-pi (locativo)"},
+            "KUNTURMAN": {"w": "kunturman", "es": "hacia el cóndor", "stem": "kuntur", "stemEs": "cóndor", "sfx": "-man (direccional / ilativo)"},
+            "KUNTURJINA": {"w": "kunturjina", "es": "como el cóndor", "stem": "kuntur", "stemEs": "cóndor", "sfx": "-jina (comparativo)"},
+            "KUNTURPAQ": {"w": "kunturpaq", "es": "para el cóndor", "stem": "kuntur", "stemEs": "cóndor", "sfx": "-paq (benefactivo / destinatario)"},
+            "KUNTURMANTA": {"w": "kunturmanta", "es": "desde / de el cóndor", "stem": "kuntur", "stemEs": "cóndor", "sfx": "-manta (ablativo / procedencia)"},
+            "KUNTURWAN": {"w": "kunturwan", "es": "con el cóndor", "stem": "kuntur", "stemEs": "cóndor", "sfx": "-wan (instrumental / comitativo)"},
+            "KUNTURKAMA": {"w": "kunturkama", "es": "hasta el cóndor", "stem": "kuntur", "stemEs": "cóndor", "sfx": "-kama (limitativo)"},
+            "KUNTURRAYKU": {"w": "kunturrayku", "es": "por causa de el cóndor", "stem": "kuntur", "stemEs": "cóndor", "sfx": "-rayku (causal)"},
+            "JUKUMARIPI": {"w": "jukumaripi", "es": "en el oso andino / el jucumari", "stem": "jukumari", "stemEs": "oso andino / jucumari", "sfx": "-pi (locativo)"},
+            "JUKUMARIMAN": {"w": "jukumariman", "es": "hacia el oso andino / el jucumari", "stem": "jukumari", "stemEs": "oso andino / jucumari", "sfx": "-man (direccional / ilativo)"},
+            "JUKUMARIJINA": {"w": "jukumarijina", "es": "como el oso andino / el jucumari", "stem": "jukumari", "stemEs": "oso andino / jucumari", "sfx": "-jina (comparativo)"},
+            "JUKUMARIPAQ": {"w": "jukumaripaq", "es": "para el oso andino / el jucumari", "stem": "jukumari", "stemEs": "oso andino / jucumari", "sfx": "-paq (benefactivo / destinatario)"},
+            "JUKUMARIMANTA": {"w": "jukumarimanta", "es": "desde / de el oso andino / el jucumari", "stem": "jukumari", "stemEs": "oso andino / jucumari", "sfx": "-manta (ablativo / procedencia)"},
+            "JUKUMARIWAN": {"w": "jukumariwan", "es": "con el oso andino / el jucumari", "stem": "jukumari", "stemEs": "oso andino / jucumari", "sfx": "-wan (instrumental / comitativo)"},
+            "JUKUMARIKAMA": {"w": "jukumarikama", "es": "hasta el oso andino / el jucumari", "stem": "jukumari", "stemEs": "oso andino / jucumari", "sfx": "-kama (limitativo)"},
+            "JUKUMARIRAYKU": {"w": "jukumarirayku", "es": "por causa de el oso andino / el jucumari", "stem": "jukumari", "stemEs": "oso andino / jucumari", "sfx": "-rayku (causal)"},
+            "CHARAPAPI": {"w": "charapapi", "es": "en la tortuga de río", "stem": "charapa", "stemEs": "tortuga de río", "sfx": "-pi (locativo)"},
+            "CHARAPAMAN": {"w": "charapaman", "es": "hacia la tortuga de río", "stem": "charapa", "stemEs": "tortuga de río", "sfx": "-man (direccional / ilativo)"},
+            "CHARAPAJINA": {"w": "charapajina", "es": "como la tortuga de río", "stem": "charapa", "stemEs": "tortuga de río", "sfx": "-jina (comparativo)"},
+            "CHARAPAPAQ": {"w": "charapapaq", "es": "para la tortuga de río", "stem": "charapa", "stemEs": "tortuga de río", "sfx": "-paq (benefactivo / destinatario)"},
+            "CHARAPAMANTA": {"w": "charapamanta", "es": "desde / de la tortuga de río", "stem": "charapa", "stemEs": "tortuga de río", "sfx": "-manta (ablativo / procedencia)"},
+            "CHARAPAWAN": {"w": "charapawan", "es": "con la tortuga de río", "stem": "charapa", "stemEs": "tortuga de río", "sfx": "-wan (instrumental / comitativo)"},
+            "CHARAPAKAMA": {"w": "charapakama", "es": "hasta la tortuga de río", "stem": "charapa", "stemEs": "tortuga de río", "sfx": "-kama (limitativo)"},
+            "CHARAPARAYKU": {"w": "charaparayku", "es": "por causa de la tortuga de río", "stem": "charapa", "stemEs": "tortuga de río", "sfx": "-rayku (causal)"},
+            "K'USILLUPI": {"w": "k'usillupi", "es": "en el mono", "stem": "k'usillu", "stemEs": "mono", "sfx": "-pi (locativo)"},
+            "K'USILLUMAN": {"w": "k'usilluman", "es": "hacia el mono", "stem": "k'usillu", "stemEs": "mono", "sfx": "-man (direccional / ilativo)"},
+            "K'USILLUJINA": {"w": "k'usillujina", "es": "como el mono", "stem": "k'usillu", "stemEs": "mono", "sfx": "-jina (comparativo)"},
+            "K'USILLUPAQ": {"w": "k'usillupaq", "es": "para el mono", "stem": "k'usillu", "stemEs": "mono", "sfx": "-paq (benefactivo / destinatario)"},
+            "K'USILLUMANTA": {"w": "k'usillumanta", "es": "desde / de el mono", "stem": "k'usillu", "stemEs": "mono", "sfx": "-manta (ablativo / procedencia)"},
+            "K'USILLUWAN": {"w": "k'usilluwan", "es": "con el mono", "stem": "k'usillu", "stemEs": "mono", "sfx": "-wan (instrumental / comitativo)"},
+            "K'USILLUKAMA": {"w": "k'usillukama", "es": "hasta el mono", "stem": "k'usillu", "stemEs": "mono", "sfx": "-kama (limitativo)"},
+            "K'USILLURAYKU": {"w": "k'usillurayku", "es": "por causa de el mono", "stem": "k'usillu", "stemEs": "mono", "sfx": "-rayku (causal)"},
+            "KIRKINCHUPI": {"w": "kirkinchupi", "es": "en el quirquincho / el armadillo", "stem": "kirkinchu", "stemEs": "quirquincho / armadillo", "sfx": "-pi (locativo)"},
+            "KIRKINCHUMAN": {"w": "kirkinchuman", "es": "hacia el quirquincho / el armadillo", "stem": "kirkinchu", "stemEs": "quirquincho / armadillo", "sfx": "-man (direccional / ilativo)"},
+            "KIRKINCHUJINA": {"w": "kirkinchujina", "es": "como el quirquincho / el armadillo", "stem": "kirkinchu", "stemEs": "quirquincho / armadillo", "sfx": "-jina (comparativo)"},
+            "KIRKINCHUPAQ": {"w": "kirkinchupaq", "es": "para el quirquincho / el armadillo", "stem": "kirkinchu", "stemEs": "quirquincho / armadillo", "sfx": "-paq (benefactivo / destinatario)"},
+            "KIRKINCHUMANTA": {"w": "kirkinchumanta", "es": "desde / de el quirquincho / el armadillo", "stem": "kirkinchu", "stemEs": "quirquincho / armadillo", "sfx": "-manta (ablativo / procedencia)"},
+            "KIRKINCHUWAN": {"w": "kirkinchuwan", "es": "con el quirquincho / el armadillo", "stem": "kirkinchu", "stemEs": "quirquincho / armadillo", "sfx": "-wan (instrumental / comitativo)"},
+            "KIRKINCHUKAMA": {"w": "kirkinchukama", "es": "hasta el quirquincho / el armadillo", "stem": "kirkinchu", "stemEs": "quirquincho / armadillo", "sfx": "-kama (limitativo)"},
+            "KIRKINCHURAYKU": {"w": "kirkinchurayku", "es": "por causa de el quirquincho / el armadillo", "stem": "kirkinchu", "stemEs": "quirquincho / armadillo", "sfx": "-rayku (causal)"},
+            "P'ISQUPI": {"w": "p'isqupi", "es": "en el pájaro", "stem": "p'isqu", "stemEs": "pájaro", "sfx": "-pi (locativo)"},
+            "P'ISQUMAN": {"w": "p'isquman", "es": "hacia el pájaro", "stem": "p'isqu", "stemEs": "pájaro", "sfx": "-man (direccional / ilativo)"},
+            "P'ISQUJINA": {"w": "p'isqujina", "es": "como el pájaro", "stem": "p'isqu", "stemEs": "pájaro", "sfx": "-jina (comparativo)"},
+            "P'ISQUPAQ": {"w": "p'isqupaq", "es": "para el pájaro", "stem": "p'isqu", "stemEs": "pájaro", "sfx": "-paq (benefactivo / destinatario)"},
+            "P'ISQUMANTA": {"w": "p'isqumanta", "es": "desde / de el pájaro", "stem": "p'isqu", "stemEs": "pájaro", "sfx": "-manta (ablativo / procedencia)"},
+            "P'ISQUWAN": {"w": "p'isquwan", "es": "con el pájaro", "stem": "p'isqu", "stemEs": "pájaro", "sfx": "-wan (instrumental / comitativo)"},
+            "P'ISQUKAMA": {"w": "p'isqukama", "es": "hasta el pájaro", "stem": "p'isqu", "stemEs": "pájaro", "sfx": "-kama (limitativo)"},
+            "P'ISQURAYKU": {"w": "p'isqurayku", "es": "por causa de el pájaro", "stem": "p'isqu", "stemEs": "pájaro", "sfx": "-rayku (causal)"},
+            "URPIPI": {"w": "urpipi", "es": "en la paloma", "stem": "urpi", "stemEs": "paloma", "sfx": "-pi (locativo)"},
+            "URPIMAN": {"w": "urpiman", "es": "hacia la paloma", "stem": "urpi", "stemEs": "paloma", "sfx": "-man (direccional / ilativo)"},
+            "URPIJINA": {"w": "urpijina", "es": "como la paloma", "stem": "urpi", "stemEs": "paloma", "sfx": "-jina (comparativo)"},
+            "URPIPAQ": {"w": "urpipaq", "es": "para la paloma", "stem": "urpi", "stemEs": "paloma", "sfx": "-paq (benefactivo / destinatario)"},
+            "URPIMANTA": {"w": "urpimanta", "es": "desde / de la paloma", "stem": "urpi", "stemEs": "paloma", "sfx": "-manta (ablativo / procedencia)"},
+            "URPIWAN": {"w": "urpiwan", "es": "con la paloma", "stem": "urpi", "stemEs": "paloma", "sfx": "-wan (instrumental / comitativo)"},
+            "URPIKAMA": {"w": "urpikama", "es": "hasta la paloma", "stem": "urpi", "stemEs": "paloma", "sfx": "-kama (limitativo)"},
+            "URPIRAYKU": {"w": "urpirayku", "es": "por causa de la paloma", "stem": "urpi", "stemEs": "paloma", "sfx": "-rayku (causal)"},
+            "ARARANKHAPI": {"w": "ararankhapi", "es": "en la araña", "stem": "ararankha", "stemEs": "araña", "sfx": "-pi (locativo)"},
+            "ARARANKHAMAN": {"w": "ararankhaman", "es": "hacia la araña", "stem": "ararankha", "stemEs": "araña", "sfx": "-man (direccional / ilativo)"},
+            "ARARANKHAJINA": {"w": "ararankhajina", "es": "como la araña", "stem": "ararankha", "stemEs": "araña", "sfx": "-jina (comparativo)"},
+            "ARARANKHAPAQ": {"w": "ararankhapaq", "es": "para la araña", "stem": "ararankha", "stemEs": "araña", "sfx": "-paq (benefactivo / destinatario)"},
+            "ARARANKHAMANTA": {"w": "ararankhamanta", "es": "desde / de la araña", "stem": "ararankha", "stemEs": "araña", "sfx": "-manta (ablativo / procedencia)"},
+            "ARARANKHAWAN": {"w": "ararankhawan", "es": "con la araña", "stem": "ararankha", "stemEs": "araña", "sfx": "-wan (instrumental / comitativo)"},
+            "ARARANKHAKAMA": {"w": "ararankhakama", "es": "hasta la araña", "stem": "ararankha", "stemEs": "araña", "sfx": "-kama (limitativo)"},
+            "ARARANKHARAYKU": {"w": "ararankharayku", "es": "por causa de la araña", "stem": "ararankha", "stemEs": "araña", "sfx": "-rayku (causal)"},
+            "CH'USPIPI": {"w": "ch'uspipi", "es": "en la mosca", "stem": "ch'uspi", "stemEs": "mosca", "sfx": "-pi (locativo)"},
+            "CH'USPIMAN": {"w": "ch'uspiman", "es": "hacia la mosca", "stem": "ch'uspi", "stemEs": "mosca", "sfx": "-man (direccional / ilativo)"},
+            "CH'USPIJINA": {"w": "ch'uspijina", "es": "como la mosca", "stem": "ch'uspi", "stemEs": "mosca", "sfx": "-jina (comparativo)"},
+            "CH'USPIPAQ": {"w": "ch'uspipaq", "es": "para la mosca", "stem": "ch'uspi", "stemEs": "mosca", "sfx": "-paq (benefactivo / destinatario)"},
+            "CH'USPIMANTA": {"w": "ch'uspimanta", "es": "desde / de la mosca", "stem": "ch'uspi", "stemEs": "mosca", "sfx": "-manta (ablativo / procedencia)"},
+            "CH'USPIWAN": {"w": "ch'uspiwan", "es": "con la mosca", "stem": "ch'uspi", "stemEs": "mosca", "sfx": "-wan (instrumental / comitativo)"},
+            "CH'USPIKAMA": {"w": "ch'uspikama", "es": "hasta la mosca", "stem": "ch'uspi", "stemEs": "mosca", "sfx": "-kama (limitativo)"},
+            "CH'USPIRAYKU": {"w": "ch'uspirayku", "es": "por causa de la mosca", "stem": "ch'uspi", "stemEs": "mosca", "sfx": "-rayku (causal)"},
+            "WAYRURUPI": {"w": "wayrurupi", "es": "en el wayruru (semilla roja y negra)", "stem": "wayruru", "stemEs": "wayruru (semilla roja y negra)", "sfx": "-pi (locativo)"},
+            "WAYRURUMAN": {"w": "wayruruman", "es": "hacia el wayruru (semilla roja y negra)", "stem": "wayruru", "stemEs": "wayruru (semilla roja y negra)", "sfx": "-man (direccional / ilativo)"},
+            "WAYRURUJINA": {"w": "wayrurujina", "es": "como el wayruru (semilla roja y negra)", "stem": "wayruru", "stemEs": "wayruru (semilla roja y negra)", "sfx": "-jina (comparativo)"},
+            "WAYRURUPAQ": {"w": "wayrurupaq", "es": "para el wayruru (semilla roja y negra)", "stem": "wayruru", "stemEs": "wayruru (semilla roja y negra)", "sfx": "-paq (benefactivo / destinatario)"},
+            "WAYRURUMANTA": {"w": "wayrurumanta", "es": "desde / de el wayruru (semilla roja y negra)", "stem": "wayruru", "stemEs": "wayruru (semilla roja y negra)", "sfx": "-manta (ablativo / procedencia)"},
+            "WAYRURUWAN": {"w": "wayruruwan", "es": "con el wayruru (semilla roja y negra)", "stem": "wayruru", "stemEs": "wayruru (semilla roja y negra)", "sfx": "-wan (instrumental / comitativo)"},
+            "WAYRURUKAMA": {"w": "wayrurukama", "es": "hasta el wayruru (semilla roja y negra)", "stem": "wayruru", "stemEs": "wayruru (semilla roja y negra)", "sfx": "-kama (limitativo)"},
+            "WAYRURURAYKU": {"w": "wayrururayku", "es": "por causa de el wayruru (semilla roja y negra)", "stem": "wayruru", "stemEs": "wayruru (semilla roja y negra)", "sfx": "-rayku (causal)"},
+            "PIKIPI": {"w": "pikipi", "es": "en la pulga", "stem": "piki", "stemEs": "pulga", "sfx": "-pi (locativo)"},
+            "PIKIMAN": {"w": "pikiman", "es": "hacia la pulga", "stem": "piki", "stemEs": "pulga", "sfx": "-man (direccional / ilativo)"},
+            "PIKIJINA": {"w": "pikijina", "es": "como la pulga", "stem": "piki", "stemEs": "pulga", "sfx": "-jina (comparativo)"},
+            "PIKIPAQ": {"w": "pikipaq", "es": "para la pulga", "stem": "piki", "stemEs": "pulga", "sfx": "-paq (benefactivo / destinatario)"},
+            "PIKIMANTA": {"w": "pikimanta", "es": "desde / de la pulga", "stem": "piki", "stemEs": "pulga", "sfx": "-manta (ablativo / procedencia)"},
+            "PIKIWAN": {"w": "pikiwan", "es": "con la pulga", "stem": "piki", "stemEs": "pulga", "sfx": "-wan (instrumental / comitativo)"},
+            "PIKIKAMA": {"w": "pikikama", "es": "hasta la pulga", "stem": "piki", "stemEs": "pulga", "sfx": "-kama (limitativo)"},
+            "PIKIRAYKU": {"w": "pikirayku", "es": "por causa de la pulga", "stem": "piki", "stemEs": "pulga", "sfx": "-rayku (causal)"},
+            "ÑUQTUPI": {"w": "ñuqtupi", "es": "en el seso / el cerebro", "stem": "ñuqtu", "stemEs": "seso / cerebro", "sfx": "-pi (locativo)"},
+            "ÑUQTUMAN": {"w": "ñuqtuman", "es": "hacia el seso / el cerebro", "stem": "ñuqtu", "stemEs": "seso / cerebro", "sfx": "-man (direccional / ilativo)"},
+            "ÑUQTUJINA": {"w": "ñuqtujina", "es": "como el seso / el cerebro", "stem": "ñuqtu", "stemEs": "seso / cerebro", "sfx": "-jina (comparativo)"},
+            "ÑUQTUWAN": {"w": "ñuqtuwan", "es": "con el seso / el cerebro", "stem": "ñuqtu", "stemEs": "seso / cerebro", "sfx": "-wan (instrumental / comitativo)"},
+            "ÑUQTUPAQ": {"w": "ñuqtupaq", "es": "para el seso / el cerebro", "stem": "ñuqtu", "stemEs": "seso / cerebro", "sfx": "-paq (benefactivo / destinatario)"},
+            "ÑUQTUMANTA": {"w": "ñuqtumanta", "es": "desde / de el seso / el cerebro", "stem": "ñuqtu", "stemEs": "seso / cerebro", "sfx": "-manta (ablativo / procedencia)"},
+            "ÑUQTUKAMA": {"w": "ñuqtukama", "es": "hasta el seso / el cerebro", "stem": "ñuqtu", "stemEs": "seso / cerebro", "sfx": "-kama (limitativo)"},
+            "ÑUQTURAYKU": {"w": "ñuqturayku", "es": "por causa de el seso / el cerebro", "stem": "ñuqtu", "stemEs": "seso / cerebro", "sfx": "-rayku (causal)"},
+            "TULLUPI": {"w": "tullupi", "es": "en el hueso", "stem": "tullu", "stemEs": "hueso", "sfx": "-pi (locativo)"},
+            "TULLUMAN": {"w": "tulluman", "es": "hacia el hueso", "stem": "tullu", "stemEs": "hueso", "sfx": "-man (direccional / ilativo)"},
+            "TULLUJINA": {"w": "tullujina", "es": "como el hueso", "stem": "tullu", "stemEs": "hueso", "sfx": "-jina (comparativo)"},
+            "TULLUPAQ": {"w": "tullupaq", "es": "para el hueso", "stem": "tullu", "stemEs": "hueso", "sfx": "-paq (benefactivo / destinatario)"},
+            "TULLUMANTA": {"w": "tullumanta", "es": "desde / de el hueso", "stem": "tullu", "stemEs": "hueso", "sfx": "-manta (ablativo / procedencia)"},
+            "TULLUWAN": {"w": "tulluwan", "es": "con el hueso", "stem": "tullu", "stemEs": "hueso", "sfx": "-wan (instrumental / comitativo)"},
+            "TULLUKAMA": {"w": "tullukama", "es": "hasta el hueso", "stem": "tullu", "stemEs": "hueso", "sfx": "-kama (limitativo)"},
+            "TULLURAYKU": {"w": "tullurayku", "es": "por causa de el hueso", "stem": "tullu", "stemEs": "hueso", "sfx": "-rayku (causal)"},
+            "ANGULAPI": {"w": "angulapi", "es": "en la anguila", "stem": "angula", "stemEs": "anguila", "sfx": "-pi (locativo)"},
+            "ANGULAMAN": {"w": "angulaman", "es": "hacia la anguila", "stem": "angula", "stemEs": "anguila", "sfx": "-man (direccional / ilativo)"},
+            "ANGULAJINA": {"w": "angulajina", "es": "como la anguila", "stem": "angula", "stemEs": "anguila", "sfx": "-jina (comparativo)"},
+            "ANGULAPAQ": {"w": "angulapaq", "es": "para la anguila", "stem": "angula", "stemEs": "anguila", "sfx": "-paq (benefactivo / destinatario)"},
+            "ANGULAMANTA": {"w": "angulamanta", "es": "desde / de la anguila", "stem": "angula", "stemEs": "anguila", "sfx": "-manta (ablativo / procedencia)"},
+            "ANGULAWAN": {"w": "angulawan", "es": "con la anguila", "stem": "angula", "stemEs": "anguila", "sfx": "-wan (instrumental / comitativo)"},
+            "ANGULAKAMA": {"w": "angulakama", "es": "hasta la anguila", "stem": "angula", "stemEs": "anguila", "sfx": "-kama (limitativo)"},
+            "ANGULARAYKU": {"w": "angularayku", "es": "por causa de la anguila", "stem": "angula", "stemEs": "anguila", "sfx": "-rayku (causal)"},
+            "KHURUPI": {"w": "khurupi", "es": "en el gusano / el insecto", "stem": "khuru", "stemEs": "gusano / insecto", "sfx": "-pi (locativo)"},
+            "KHURUMAN": {"w": "khuruman", "es": "hacia el gusano / el insecto", "stem": "khuru", "stemEs": "gusano / insecto", "sfx": "-man (direccional / ilativo)"},
+            "KHURUJINA": {"w": "khurujina", "es": "como el gusano / el insecto", "stem": "khuru", "stemEs": "gusano / insecto", "sfx": "-jina (comparativo)"},
+            "KHURUPAQ": {"w": "khurupaq", "es": "para el gusano / el insecto", "stem": "khuru", "stemEs": "gusano / insecto", "sfx": "-paq (benefactivo / destinatario)"},
+            "KHURUMANTA": {"w": "khurumanta", "es": "desde / de el gusano / el insecto", "stem": "khuru", "stemEs": "gusano / insecto", "sfx": "-manta (ablativo / procedencia)"},
+            "KHURUWAN": {"w": "khuruwan", "es": "con el gusano / el insecto", "stem": "khuru", "stemEs": "gusano / insecto", "sfx": "-wan (instrumental / comitativo)"},
+            "KHURUKAMA": {"w": "khurukama", "es": "hasta el gusano / el insecto", "stem": "khuru", "stemEs": "gusano / insecto", "sfx": "-kama (limitativo)"},
+            "KHURURAYKU": {"w": "khururayku", "es": "por causa de el gusano / el insecto", "stem": "khuru", "stemEs": "gusano / insecto", "sfx": "-rayku (causal)"},
+            "CH'URUPI": {"w": "ch'urupi", "es": "en el caracol", "stem": "ch'uru", "stemEs": "caracol", "sfx": "-pi (locativo)"},
+            "CH'URUMAN": {"w": "ch'uruman", "es": "hacia el caracol", "stem": "ch'uru", "stemEs": "caracol", "sfx": "-man (direccional / ilativo)"},
+            "CH'URUJINA": {"w": "ch'urujina", "es": "como el caracol", "stem": "ch'uru", "stemEs": "caracol", "sfx": "-jina (comparativo)"},
+            "CH'URUPAQ": {"w": "ch'urupaq", "es": "para el caracol", "stem": "ch'uru", "stemEs": "caracol", "sfx": "-paq (benefactivo / destinatario)"},
+            "CH'URUMANTA": {"w": "ch'urumanta", "es": "desde / de el caracol", "stem": "ch'uru", "stemEs": "caracol", "sfx": "-manta (ablativo / procedencia)"},
+            "CH'URUWAN": {"w": "ch'uruwan", "es": "con el caracol", "stem": "ch'uru", "stemEs": "caracol", "sfx": "-wan (instrumental / comitativo)"},
+            "CH'URUKAMA": {"w": "ch'urukama", "es": "hasta el caracol", "stem": "ch'uru", "stemEs": "caracol", "sfx": "-kama (limitativo)"},
+            "CH'URURAYKU": {"w": "ch'ururayku", "es": "por causa de el caracol", "stem": "ch'uru", "stemEs": "caracol", "sfx": "-rayku (causal)"},
+            "KAWALLUPI": {"w": "kawallupi", "es": "en el caballo", "stem": "kawallu", "stemEs": "caballo", "sfx": "-pi (locativo)"},
+            "KAWALLUMAN": {"w": "kawalluman", "es": "hacia el caballo", "stem": "kawallu", "stemEs": "caballo", "sfx": "-man (direccional / ilativo)"},
+            "KAWALLUJINA": {"w": "kawallujina", "es": "como el caballo", "stem": "kawallu", "stemEs": "caballo", "sfx": "-jina (comparativo)"},
+            "KAWALLUPAQ": {"w": "kawallupaq", "es": "para el caballo", "stem": "kawallu", "stemEs": "caballo", "sfx": "-paq (benefactivo / destinatario)"},
+            "KAWALLUMANTA": {"w": "kawallumanta", "es": "desde / de el caballo", "stem": "kawallu", "stemEs": "caballo", "sfx": "-manta (ablativo / procedencia)"},
+            "KAWALLUWAN": {"w": "kawalluwan", "es": "con el caballo", "stem": "kawallu", "stemEs": "caballo", "sfx": "-wan (instrumental / comitativo)"},
+            "KAWALLUKAMA": {"w": "kawallukama", "es": "hasta el caballo", "stem": "kawallu", "stemEs": "caballo", "sfx": "-kama (limitativo)"},
+            "KAWALLURAYKU": {"w": "kawallurayku", "es": "por causa de el caballo", "stem": "kawallu", "stemEs": "caballo", "sfx": "-rayku (causal)"},
+            "KARWAPI": {"w": "karwapi", "es": "en el camélido / la llama clara", "stem": "karwa", "stemEs": "camélido / llama clara", "sfx": "-pi (locativo)"},
+            "KARWAMAN": {"w": "karwaman", "es": "hacia el camélido / la llama clara", "stem": "karwa", "stemEs": "camélido / llama clara", "sfx": "-man (direccional / ilativo)"},
+            "KARWAJINA": {"w": "karwajina", "es": "como el camélido / la llama clara", "stem": "karwa", "stemEs": "camélido / llama clara", "sfx": "-jina (comparativo)"},
+            "KARWAPAQ": {"w": "karwapaq", "es": "para el camélido / la llama clara", "stem": "karwa", "stemEs": "camélido / llama clara", "sfx": "-paq (benefactivo / destinatario)"},
+            "KARWAMANTA": {"w": "karwamanta", "es": "desde / de el camélido / la llama clara", "stem": "karwa", "stemEs": "camélido / llama clara", "sfx": "-manta (ablativo / procedencia)"},
+            "KARWAWAN": {"w": "karwawan", "es": "con el camélido / la llama clara", "stem": "karwa", "stemEs": "camélido / llama clara", "sfx": "-wan (instrumental / comitativo)"},
+            "KARWAKAMA": {"w": "karwakama", "es": "hasta el camélido / la llama clara", "stem": "karwa", "stemEs": "camélido / llama clara", "sfx": "-kama (limitativo)"},
+            "KARWARAYKU": {"w": "karwarayku", "es": "por causa de el camélido / la llama clara", "stem": "karwa", "stemEs": "camélido / llama clara", "sfx": "-rayku (causal)"},
+            "SACH'API": {"w": "sach'api", "es": "en el árbol", "stem": "sach'a", "stemEs": "árbol", "sfx": "-pi (locativo)"},
+            "SACH'AMAN": {"w": "sach'aman", "es": "hacia el árbol", "stem": "sach'a", "stemEs": "árbol", "sfx": "-man (direccional / ilativo)"},
+            "SACH'AJINA": {"w": "sach'ajina", "es": "como el árbol", "stem": "sach'a", "stemEs": "árbol", "sfx": "-jina (comparativo)"},
+            "SACH'APAQ": {"w": "sach'apaq", "es": "para el árbol", "stem": "sach'a", "stemEs": "árbol", "sfx": "-paq (benefactivo / destinatario)"},
+            "SACH'AMANTA": {"w": "sach'amanta", "es": "desde / de el árbol", "stem": "sach'a", "stemEs": "árbol", "sfx": "-manta (ablativo / procedencia)"},
+            "SACH'AWAN": {"w": "sach'awan", "es": "con el árbol", "stem": "sach'a", "stemEs": "árbol", "sfx": "-wan (instrumental / comitativo)"},
+            "SACH'AKAMA": {"w": "sach'akama", "es": "hasta el árbol", "stem": "sach'a", "stemEs": "árbol", "sfx": "-kama (limitativo)"},
+            "SACH'ARAYKU": {"w": "sach'arayku", "es": "por causa de el árbol", "stem": "sach'a", "stemEs": "árbol", "sfx": "-rayku (causal)"},
+            "MANSANAPI": {"w": "mansanapi", "es": "en la manzana", "stem": "mansana", "stemEs": "manzana", "sfx": "-pi (locativo)"},
+            "MANSANAMAN": {"w": "mansanaman", "es": "hacia la manzana", "stem": "mansana", "stemEs": "manzana", "sfx": "-man (direccional / ilativo)"},
+            "MANSANAJINA": {"w": "mansanajina", "es": "como la manzana", "stem": "mansana", "stemEs": "manzana", "sfx": "-jina (comparativo)"},
+            "MANSANAPAQ": {"w": "mansanapaq", "es": "para la manzana", "stem": "mansana", "stemEs": "manzana", "sfx": "-paq (benefactivo / destinatario)"},
+            "MANSANAMANTA": {"w": "mansanamanta", "es": "desde / de la manzana", "stem": "mansana", "stemEs": "manzana", "sfx": "-manta (ablativo / procedencia)"},
+            "MANSANAWAN": {"w": "mansanawan", "es": "con la manzana", "stem": "mansana", "stemEs": "manzana", "sfx": "-wan (instrumental / comitativo)"},
+            "MANSANAKAMA": {"w": "mansanakama", "es": "hasta la manzana", "stem": "mansana", "stemEs": "manzana", "sfx": "-kama (limitativo)"},
+            "MANSANARAYSU": {"w": "mansanaraysu", "es": "por causa de la manzana", "stem": "mansana", "stemEs": "manzana", "sfx": "-raysu (causal (variante))"},
+            "PLATANUPI": {"w": "platanupi", "es": "en el plátano", "stem": "platanu", "stemEs": "plátano", "sfx": "-pi (locativo)"},
+            "PLATANUMAN": {"w": "platanuman", "es": "hacia el plátano", "stem": "platanu", "stemEs": "plátano", "sfx": "-man (direccional / ilativo)"},
+            "PLATANUJINA": {"w": "platanujina", "es": "como el plátano", "stem": "platanu", "stemEs": "plátano", "sfx": "-jina (comparativo)"},
+            "PLATANUPAQ": {"w": "platanupaq", "es": "para el plátano", "stem": "platanu", "stemEs": "plátano", "sfx": "-paq (benefactivo / destinatario)"},
+            "PLATANUMANTA": {"w": "platanumanta", "es": "desde / de el plátano", "stem": "platanu", "stemEs": "plátano", "sfx": "-manta (ablativo / procedencia)"},
+            "PLATANUWAN": {"w": "platanuwan", "es": "con el plátano", "stem": "platanu", "stemEs": "plátano", "sfx": "-wan (instrumental / comitativo)"},
+            "PLATANUKAMA": {"w": "platanukama", "es": "hasta el plátano", "stem": "platanu", "stemEs": "plátano", "sfx": "-kama (limitativo)"},
+            "PLATANURAYKU": {"w": "platanurayku", "es": "por causa de el plátano", "stem": "platanu", "stemEs": "plátano", "sfx": "-rayku (causal)"},
+            "AWARANKUPI": {"w": "awarankupi", "es": "en el algarrobo", "stem": "awaranku", "stemEs": "algarrobo", "sfx": "-pi (locativo)"},
+            "AWARANKUMAN": {"w": "awarankuman", "es": "hacia el algarrobo", "stem": "awaranku", "stemEs": "algarrobo", "sfx": "-man (direccional / ilativo)"},
+            "AWARANKUJINA": {"w": "awarankujina", "es": "como el algarrobo", "stem": "awaranku", "stemEs": "algarrobo", "sfx": "-jina (comparativo)"},
+            "AWARANKUPAQ": {"w": "awarankupaq", "es": "para el algarrobo", "stem": "awaranku", "stemEs": "algarrobo", "sfx": "-paq (benefactivo / destinatario)"},
+            "AWARANKUMANTA": {"w": "awarankumanta", "es": "desde / de el algarrobo", "stem": "awaranku", "stemEs": "algarrobo", "sfx": "-manta (ablativo / procedencia)"},
+            "AWARANKUWAN": {"w": "awarankuwan", "es": "con el algarrobo", "stem": "awaranku", "stemEs": "algarrobo", "sfx": "-wan (instrumental / comitativo)"},
+            "AWARANKUKAMA": {"w": "awarankukama", "es": "hasta el algarrobo", "stem": "awaranku", "stemEs": "algarrobo", "sfx": "-kama (limitativo)"},
+            "AWARANKURAYKU": {"w": "awarankurayku", "es": "por causa de el algarrobo", "stem": "awaranku", "stemEs": "algarrobo", "sfx": "-rayku (causal)"},
+            "SARAPI": {"w": "sarapi", "es": "en el maíz", "stem": "sara", "stemEs": "maíz", "sfx": "-pi (locativo)"},
+            "SARAMAN": {"w": "saraman", "es": "hacia el maíz", "stem": "sara", "stemEs": "maíz", "sfx": "-man (direccional / ilativo)"},
+            "SARAJINA": {"w": "sarajina", "es": "como el maíz", "stem": "sara", "stemEs": "maíz", "sfx": "-jina (comparativo)"},
+            "SARAPAQ": {"w": "sarapaq", "es": "para el maíz", "stem": "sara", "stemEs": "maíz", "sfx": "-paq (benefactivo / destinatario)"},
+            "SARAMANTA": {"w": "saramanta", "es": "desde / de el maíz", "stem": "sara", "stemEs": "maíz", "sfx": "-manta (ablativo / procedencia)"},
+            "SARAWAN": {"w": "sarawan", "es": "con el maíz", "stem": "sara", "stemEs": "maíz", "sfx": "-wan (instrumental / comitativo)"},
+            "SARAKAMA": {"w": "sarakama", "es": "hasta el maíz", "stem": "sara", "stemEs": "maíz", "sfx": "-kama (limitativo)"},
+            "SARARAYKU": {"w": "sararayku", "es": "por causa de el maíz", "stem": "sara", "stemEs": "maíz", "sfx": "-rayku (causal)"},
+            "SANAWRYAPI": {"w": "sanawryapi", "es": "en la zanahoria", "stem": "sanawrya", "stemEs": "zanahoria", "sfx": "-pi (locativo)"},
+            "SANAWRYAMAN": {"w": "sanawryaman", "es": "hacia la zanahoria", "stem": "sanawrya", "stemEs": "zanahoria", "sfx": "-man (direccional / ilativo)"},
+            "SANAWRYAJINA": {"w": "sanawryajina", "es": "como la zanahoria", "stem": "sanawrya", "stemEs": "zanahoria", "sfx": "-jina (comparativo)"},
+            "SANAWRYAPAQ": {"w": "sanawryapaq", "es": "para la zanahoria", "stem": "sanawrya", "stemEs": "zanahoria", "sfx": "-paq (benefactivo / destinatario)"},
+            "SANAWRYAMANTA": {"w": "sanawryamanta", "es": "desde / de la zanahoria", "stem": "sanawrya", "stemEs": "zanahoria", "sfx": "-manta (ablativo / procedencia)"},
+            "SANAWRYAWAN": {"w": "sanawryawan", "es": "con la zanahoria", "stem": "sanawrya", "stemEs": "zanahoria", "sfx": "-wan (instrumental / comitativo)"},
+            "SANAWRYAKAMA": {"w": "sanawryakama", "es": "hasta la zanahoria", "stem": "sanawrya", "stemEs": "zanahoria", "sfx": "-kama (limitativo)"},
+            "SANAWRYARAYKU": {"w": "sanawryarayku", "es": "por causa de la zanahoria", "stem": "sanawrya", "stemEs": "zanahoria", "sfx": "-rayku (causal)"},
+            "KUMPUTARURAPI": {"w": "kumputarurapi", "es": "en la computadora", "stem": "kumputarura", "stemEs": "computadora", "sfx": "-pi (locativo)"},
+            "KUMPUTARURAMAN": {"w": "kumputaruraman", "es": "hacia la computadora", "stem": "kumputarura", "stemEs": "computadora", "sfx": "-man (direccional / ilativo)"},
+            "KUMPUTARURAJINA": {"w": "kumputarurajina", "es": "como la computadora", "stem": "kumputarura", "stemEs": "computadora", "sfx": "-jina (comparativo)"},
+            "KUMPUTARURAPAQ": {"w": "kumputarurapaq", "es": "para la computadora", "stem": "kumputarura", "stemEs": "computadora", "sfx": "-paq (benefactivo / destinatario)"},
+            "KUMPUTARURAMANTA": {"w": "kumputaruramanta", "es": "desde / de la computadora", "stem": "kumputarura", "stemEs": "computadora", "sfx": "-manta (ablativo / procedencia)"},
+            "KUMPUTARURAWAN": {"w": "kumputarurawan", "es": "con la computadora", "stem": "kumputarura", "stemEs": "computadora", "sfx": "-wan (instrumental / comitativo)"},
+            "KUMPUTARURAKAMA": {"w": "kumputarurakama", "es": "hasta la computadora", "stem": "kumputarura", "stemEs": "computadora", "sfx": "-kama (limitativo)"},
+            "KUMPUTARURARAYKU": {"w": "kumputarurarayku", "es": "por causa de la computadora", "stem": "kumputarura", "stemEs": "computadora", "sfx": "-rayku (causal)"},
+            "INTI WATANAPI": {"w": "inti watanapi", "es": "en la intiwatana (reloj solar)", "stem": "inti watana", "stemEs": "intiwatana (reloj solar)", "sfx": "-pi (locativo)"},
+            "INTI WATANAMAN": {"w": "inti watanaman", "es": "hacia la intiwatana (reloj solar)", "stem": "inti watana", "stemEs": "intiwatana (reloj solar)", "sfx": "-man (direccional / ilativo)"},
+            "INTI WATANAJINA": {"w": "inti watanajina", "es": "como la intiwatana (reloj solar)", "stem": "inti watana", "stemEs": "intiwatana (reloj solar)", "sfx": "-jina (comparativo)"},
+            "INTI WATANAPAQ": {"w": "inti watanapaq", "es": "para la intiwatana (reloj solar)", "stem": "inti watana", "stemEs": "intiwatana (reloj solar)", "sfx": "-paq (benefactivo / destinatario)"},
+            "INTI WATANAMANTA": {"w": "inti watanamanta", "es": "desde / de la intiwatana (reloj solar)", "stem": "inti watana", "stemEs": "intiwatana (reloj solar)", "sfx": "-manta (ablativo / procedencia)"},
+            "INTI WATANAWAN": {"w": "inti watanawan", "es": "con la intiwatana (reloj solar)", "stem": "inti watana", "stemEs": "intiwatana (reloj solar)", "sfx": "-wan (instrumental / comitativo)"},
+            "INTI WATANAKAMA": {"w": "inti watanakama", "es": "hasta la intiwatana (reloj solar)", "stem": "inti watana", "stemEs": "intiwatana (reloj solar)", "sfx": "-kama (limitativo)"},
+            "INTI WATANARAYKU": {"w": "inti watanarayku", "es": "por causa de la intiwatana (reloj solar)", "stem": "inti watana", "stemEs": "intiwatana (reloj solar)", "sfx": "-rayku (causal)"},
+            "TIYANAPI": {"w": "tiyanapi", "es": "en la silla / el asiento", "stem": "tiyana", "stemEs": "silla / asiento", "sfx": "-pi (locativo)"},
+            "TIYANAMAN": {"w": "tiyanaman", "es": "hacia la silla / el asiento", "stem": "tiyana", "stemEs": "silla / asiento", "sfx": "-man (direccional / ilativo)"},
+            "TIYANAJINA": {"w": "tiyanajina", "es": "como la silla / el asiento", "stem": "tiyana", "stemEs": "silla / asiento", "sfx": "-jina (comparativo)"},
+            "TIYANAPAQ": {"w": "tiyanapaq", "es": "para la silla / el asiento", "stem": "tiyana", "stemEs": "silla / asiento", "sfx": "-paq (benefactivo / destinatario)"},
+            "TIYANAMANTA": {"w": "tiyanamanta", "es": "desde / de la silla / el asiento", "stem": "tiyana", "stemEs": "silla / asiento", "sfx": "-manta (ablativo / procedencia)"},
+            "TIYANAWAN": {"w": "tiyanawan", "es": "con la silla / el asiento", "stem": "tiyana", "stemEs": "silla / asiento", "sfx": "-wan (instrumental / comitativo)"},
+            "TIYANAKAMA": {"w": "tiyanakama", "es": "hasta la silla / el asiento", "stem": "tiyana", "stemEs": "silla / asiento", "sfx": "-kama (limitativo)"},
+            "TIYANARAYKU": {"w": "tiyanarayku", "es": "por causa de la silla / el asiento", "stem": "tiyana", "stemEs": "silla / asiento", "sfx": "-rayku (causal)"},
+            "PUÑUNAPI": {"w": "puñunapi", "es": "en la cama", "stem": "puñuna", "stemEs": "cama", "sfx": "-pi (locativo)"},
+            "PUÑUNAMAN": {"w": "puñunaman", "es": "hacia la cama", "stem": "puñuna", "stemEs": "cama", "sfx": "-man (direccional / ilativo)"},
+            "PUÑUNAJINA": {"w": "puñunajina", "es": "como la cama", "stem": "puñuna", "stemEs": "cama", "sfx": "-jina (comparativo)"},
+            "PUÑUNAPAQ": {"w": "puñunapaq", "es": "para la cama", "stem": "puñuna", "stemEs": "cama", "sfx": "-paq (benefactivo / destinatario)"},
+            "PUÑUNAMANTA": {"w": "puñunamanta", "es": "desde / de la cama", "stem": "puñuna", "stemEs": "cama", "sfx": "-manta (ablativo / procedencia)"},
+            "PUÑUNAWAN": {"w": "puñunawan", "es": "con la cama", "stem": "puñuna", "stemEs": "cama", "sfx": "-wan (instrumental / comitativo)"},
+            "PUÑUNAKAMA": {"w": "puñunakama", "es": "hasta la cama", "stem": "puñuna", "stemEs": "cama", "sfx": "-kama (limitativo)"},
+            "PUÑUNARAYKU": {"w": "puñunarayku", "es": "por causa de la cama", "stem": "puñuna", "stemEs": "cama", "sfx": "-rayku (causal)"},
+            "AWTUPI": {"w": "awtupi", "es": "en el auto", "stem": "awtu", "stemEs": "auto", "sfx": "-pi (locativo)"},
+            "AWTUMAN": {"w": "awtuman", "es": "hacia el auto", "stem": "awtu", "stemEs": "auto", "sfx": "-man (direccional / ilativo)"},
+            "AWTUJINA": {"w": "awtujina", "es": "como el auto", "stem": "awtu", "stemEs": "auto", "sfx": "-jina (comparativo)"},
+            "AWTUPAQ": {"w": "awtupaq", "es": "para el auto", "stem": "awtu", "stemEs": "auto", "sfx": "-paq (benefactivo / destinatario)"},
+            "AWTUMANTA": {"w": "awtumanta", "es": "desde / de el auto", "stem": "awtu", "stemEs": "auto", "sfx": "-manta (ablativo / procedencia)"},
+            "AWTUWAN": {"w": "awtuwan", "es": "con el auto", "stem": "awtu", "stemEs": "auto", "sfx": "-wan (instrumental / comitativo)"},
+            "AWTUKAMA": {"w": "awtukama", "es": "hasta el auto", "stem": "awtu", "stemEs": "auto", "sfx": "-kama (limitativo)"},
+            "AWTURAYKU": {"w": "awturayku", "es": "por causa de el auto", "stem": "awtu", "stemEs": "auto", "sfx": "-rayku (causal)"},
+            "ABIYONPI": {"w": "abiyonpi", "es": "en el avión", "stem": "abiyon", "stemEs": "avión", "sfx": "-pi (locativo)"},
+            "ABIYONMAN": {"w": "abiyonman", "es": "hacia el avión", "stem": "abiyon", "stemEs": "avión", "sfx": "-man (direccional / ilativo)"},
+            "ABIYONJINA": {"w": "abiyonjina", "es": "como el avión", "stem": "abiyon", "stemEs": "avión", "sfx": "-jina (comparativo)"},
+            "ABIYONPAQ": {"w": "abiyonpaq", "es": "para el avión", "stem": "abiyon", "stemEs": "avión", "sfx": "-paq (benefactivo / destinatario)"},
+            "ABIYONMANTA": {"w": "abiyonmanta", "es": "desde / de el avión", "stem": "abiyon", "stemEs": "avión", "sfx": "-manta (ablativo / procedencia)"},
+            "ABIYONWAN": {"w": "abiyonwan", "es": "con el avión", "stem": "abiyon", "stemEs": "avión", "sfx": "-wan (instrumental / comitativo)"},
+            "ABIYONKAMA": {"w": "abiyonkama", "es": "hasta el avión", "stem": "abiyon", "stemEs": "avión", "sfx": "-kama (limitativo)"},
+            "ABIYONRAYKU": {"w": "abiyonrayku", "es": "por causa de el avión", "stem": "abiyon", "stemEs": "avión", "sfx": "-rayku (causal)"},
+            "WIKSILITAPI": {"w": "wiksilitapi", "es": "en la bicicleta", "stem": "wiksilita", "stemEs": "bicicleta", "sfx": "-pi (locativo)"},
+            "WIKSILITAMAN": {"w": "wiksilitaman", "es": "hacia la bicicleta", "stem": "wiksilita", "stemEs": "bicicleta", "sfx": "-man (direccional / ilativo)"},
+            "WIKSILITAJINA": {"w": "wiksilitajina", "es": "como la bicicleta", "stem": "wiksilita", "stemEs": "bicicleta", "sfx": "-jina (comparativo)"},
+            "WIKSILITAPAQ": {"w": "wiksilitapaq", "es": "para la bicicleta", "stem": "wiksilita", "stemEs": "bicicleta", "sfx": "-paq (benefactivo / destinatario)"},
+            "WIKSILITAMANTA": {"w": "wiksilitamanta", "es": "desde / de la bicicleta", "stem": "wiksilita", "stemEs": "bicicleta", "sfx": "-manta (ablativo / procedencia)"},
+            "WIKSILITAWAN": {"w": "wiksilitawan", "es": "con la bicicleta", "stem": "wiksilita", "stemEs": "bicicleta", "sfx": "-wan (instrumental / comitativo)"},
+            "WIKSILITAKAMA": {"w": "wiksilitakama", "es": "hasta la bicicleta", "stem": "wiksilita", "stemEs": "bicicleta", "sfx": "-kama (limitativo)"},
+            "WIKSILITARAYKU": {"w": "wiksilitarayku", "es": "por causa de la bicicleta", "stem": "wiksilita", "stemEs": "bicicleta", "sfx": "-rayku (causal)"},
+            "PHUYUPI": {"w": "phuyupi", "es": "en la nube", "stem": "phuyu", "stemEs": "nube", "sfx": "-pi (locativo)"},
+            "PHUYUMAN": {"w": "phuyuman", "es": "hacia la nube", "stem": "phuyu", "stemEs": "nube", "sfx": "-man (direccional / ilativo)"},
+            "PHUYUJINA": {"w": "phuyujina", "es": "como la nube", "stem": "phuyu", "stemEs": "nube", "sfx": "-jina (comparativo)"},
+            "PHUYUPAQ": {"w": "phuyupaq", "es": "para la nube", "stem": "phuyu", "stemEs": "nube", "sfx": "-paq (benefactivo / destinatario)"},
+            "PHUYUMANTA": {"w": "phuyumanta", "es": "desde / de la nube", "stem": "phuyu", "stemEs": "nube", "sfx": "-manta (ablativo / procedencia)"},
+            "PHUYUWAN": {"w": "phuyuwan", "es": "con la nube", "stem": "phuyu", "stemEs": "nube", "sfx": "-wan (instrumental / comitativo)"},
+            "PHUYUKAMA": {"w": "phuyukama", "es": "hasta la nube", "stem": "phuyu", "stemEs": "nube", "sfx": "-kama (limitativo)"},
+            "PHUYURAYKU": {"w": "phuyurayku", "es": "por causa de la nube", "stem": "phuyu", "stemEs": "nube", "sfx": "-rayku (causal)"},
+            "CH'ASKAPI": {"w": "ch'askapi", "es": "en la estrella", "stem": "ch'aska", "stemEs": "estrella", "sfx": "-pi (locativo)"},
+            "CH'ASKAMAN": {"w": "ch'askaman", "es": "hacia la estrella", "stem": "ch'aska", "stemEs": "estrella", "sfx": "-man (direccional / ilativo)"},
+            "CH'ASKAJINA": {"w": "ch'askajina", "es": "como la estrella", "stem": "ch'aska", "stemEs": "estrella", "sfx": "-jina (comparativo)"},
+            "CH'ASKAPAQ": {"w": "ch'askapaq", "es": "para la estrella", "stem": "ch'aska", "stemEs": "estrella", "sfx": "-paq (benefactivo / destinatario)"},
+            "CH'ASKAMANTA": {"w": "ch'askamanta", "es": "desde / de la estrella", "stem": "ch'aska", "stemEs": "estrella", "sfx": "-manta (ablativo / procedencia)"},
+            "CH'ASKAWAN": {"w": "ch'askawan", "es": "con la estrella", "stem": "ch'aska", "stemEs": "estrella", "sfx": "-wan (instrumental / comitativo)"},
+            "CH'ASKAKAMA": {"w": "ch'askakama", "es": "hasta la estrella", "stem": "ch'aska", "stemEs": "estrella", "sfx": "-kama (limitativo)"},
+            "CH'ASKARAYKU": {"w": "ch'askarayku", "es": "por causa de la estrella", "stem": "ch'aska", "stemEs": "estrella", "sfx": "-rayku (causal)"},
+            "WASIPI": {"w": "wasipi", "es": "en la casa", "stem": "wasi", "stemEs": "casa", "sfx": "-pi (locativo)"},
+            "WASIMAN": {"w": "wasiman", "es": "hacia la casa", "stem": "wasi", "stemEs": "casa", "sfx": "-man (direccional / ilativo)"},
+            "WASIJINA": {"w": "wasijina", "es": "como la casa", "stem": "wasi", "stemEs": "casa", "sfx": "-jina (comparativo)"},
+            "WASIPAQ": {"w": "wasipaq", "es": "para la casa", "stem": "wasi", "stemEs": "casa", "sfx": "-paq (benefactivo / destinatario)"},
+            "WASIMANTA": {"w": "wasimanta", "es": "desde / de la casa", "stem": "wasi", "stemEs": "casa", "sfx": "-manta (ablativo / procedencia)"},
+            "WASIWAN": {"w": "wasiwan", "es": "con la casa", "stem": "wasi", "stemEs": "casa", "sfx": "-wan (instrumental / comitativo)"},
+            "WASIKAMA": {"w": "wasikama", "es": "hasta la casa", "stem": "wasi", "stemEs": "casa", "sfx": "-kama (limitativo)"},
+            "WASIRAYKU": {"w": "wasirayku", "es": "por causa de la casa", "stem": "wasi", "stemEs": "casa", "sfx": "-rayku (causal)"},
+            "IGLISIAPI": {"w": "iglisiapi", "es": "en la iglesia", "stem": "iglisia", "stemEs": "iglesia", "sfx": "-pi (locativo)"},
+            "IGLISIAMAN": {"w": "iglisiaman", "es": "hacia la iglesia", "stem": "iglisia", "stemEs": "iglesia", "sfx": "-man (direccional / ilativo)"},
+            "IGLISIAJINA": {"w": "iglisiajina", "es": "como la iglesia", "stem": "iglisia", "stemEs": "iglesia", "sfx": "-jina (comparativo)"},
+            "IGLISIAPAQ": {"w": "iglisiapaq", "es": "para la iglesia", "stem": "iglisia", "stemEs": "iglesia", "sfx": "-paq (benefactivo / destinatario)"},
+            "IGLISIAMANTA": {"w": "iglisiamanta", "es": "desde / de la iglesia", "stem": "iglisia", "stemEs": "iglesia", "sfx": "-manta (ablativo / procedencia)"},
+            "IGLISIAWAN": {"w": "iglisiawan", "es": "con la iglesia", "stem": "iglisia", "stemEs": "iglesia", "sfx": "-wan (instrumental / comitativo)"},
+            "IGLISIAKAMA": {"w": "iglisiakama", "es": "hasta la iglesia", "stem": "iglisia", "stemEs": "iglesia", "sfx": "-kama (limitativo)"},
+            "IGLISIARAYKU": {"w": "iglisiarayku", "es": "por causa de la iglesia", "stem": "iglisia", "stemEs": "iglesia", "sfx": "-rayku (causal)"}
+        };
+
+
+        const DB_SET = new Set(Object.keys(WORD_DB));
+        const DB_LIST = Object.values(WORD_DB).map(x => x.w);
+
+        function normLetter(ch) {
+            return (ch || "").toLocaleUpperCase("es");
+        }
+
+        let boardSize = 11;
+        let boardGrid = [];
+        let placedWords = [];
+        let usedWordSet = new Set();
+
+        let cursor = { r: 5, c: 5 };
+        let direction = "E";
+        let draftLetters = [];
+        let popupTimeoutId = null;
+
+        let players = [];
+        let stats = {};
+        let turnIdx = 0;
+        let goalCount = 10;
+        let historyLog = [];
+        let startTime = null;
+        let timerId = null;
+
+        function showMsg(kind, text) {
+            const el = document.getElementById("game-toast");
+            el.className = "toast " + kind;
+            el.innerText = text;
+        }
+
+        function clearMsg() {
+            const el = document.getElementById("game-toast");
+            el.className = "toast";
+            el.innerText = "";
+        }
+
+        function setDirection(newDir, reasonText = "") {
+            if (!DIRS[newDir]) return;
+            direction = newDir;
+            document.querySelectorAll(".dir-chip-btn").forEach(btn => {
+                btn.classList.toggle("active-dir", btn.dataset.dir === newDir);
+            });
+            if (reasonText) {
+                document.getElementById("auto-dir-status").innerText = reasonText;
+            }
+        }
+
+        function autoAdaptDirectionAfterTwoWords() {
+            if (placedWords.length < 2) return;
+
+            const orderCycle = ["N", "S", "E", "SE", "NE", "SW", "NW", "W"];
+            let bestDir = direction;
+            let bestFreeSteps = -1;
+
+            for (const dKey of orderCycle) {
+                const vec = DIRS[dKey];
+                let r = cursor.r;
+                let c = cursor.c;
+                let free = 0;
+                for (let step = 0; step < 8; step++) {
+                    if (r < 0 || r >= boardSize || c < 0 || c >= boardSize) break;
+                    if (!boardGrid[r][c].letter) free += 1;
+                    r += vec.dr;
+                    c += vec.dc;
+                }
+                if (free > bestFreeSteps) {
+                    bestFreeSteps = free;
+                    bestDir = dKey;
+                }
+            }
+
+            if (bestFreeSteps >= 2) {
+                setDirection(bestDir, `Auto: ${DIRS[bestDir].label}`);
+            }
+        }
+
+        function translateQuechuaWord(word) {
+            const key = (word || "").trim().toUpperCase();
+            const rec = WORD_DB[key];
+            if (rec) {
+                return {
+                    spanish: rec.es,
+                    morph: `Raíz: ${rec.stem} (${rec.stemEs}) · ${rec.sfx}`
+                };
+            }
+            return {
+                spanish: "Sustantivo nominal quechua",
+                morph: "Palabra nominal de la base de datos"
+            };
+        }
+
+        function showTranslationPopup(word) {
+            const info = translateQuechuaWord(word);
+            document.getElementById("tr-quechua-word").innerText = word;
+            document.getElementById("tr-spanish-meaning").innerText = info.spanish;
+            document.getElementById("tr-morph-detail").innerText = info.morph;
+
+            const modal = document.getElementById("translation-modal");
+            modal.classList.add("show");
+
+            if (popupTimeoutId) clearTimeout(popupTimeoutId);
+            popupTimeoutId = setTimeout(() => {
+                modal.classList.remove("show");
+            }, 2000);
+        }
+
+        function initEmptyBoard(size) {
+            boardSize = size;
+            boardGrid = Array.from({ length: size }, () =>
+                Array.from({ length: size }, () => ({ letter: "", color: null, words: [] }))
+            );
+            placedWords = [];
+            usedWordSet = new Set();
+        }
+
+        function seedInitialWord() {
+            const mid = Math.floor(boardSize / 2);
+            const candidates = DB_LIST.filter(w => w.length <= Math.max(5, boardSize - 2));
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)] || "misipi";
+            const startC = Math.max(0, mid - Math.floor(chosen.length / 2));
+            const color = WORD_PALETTE[0];
+            const cells = [];
+
+            for (let i = 0; i < chosen.length; i++) {
+                const c = startC + i;
+                const ch = normLetter(chosen[i]);
+                boardGrid[mid][c] = { letter: ch, color, words: [chosen] };
+                cells.push({ r: mid, c });
+            }
+
+            placedWords.push({ word: chosen, color, cells, player: "Tablero inicial" });
+            usedWordSet.add(chosen.toUpperCase());
+
+            cursor = { r: mid, c: Math.min(boardSize - 1, startC + chosen.length - 1) };
+            setDirection("N", "Ingresa 2 letras para fijar dirección");
+        }
+
+        function clearDraft() {
+            draftLetters = [];
+            document.getElementById("auto-dir-status").innerText = "Ingresa 2 letras para fijar dirección";
+            renderBoard();
+            renderDraftBox();
+        }
+
+        function getDraftCellMap() {
+            const map = new Map();
+            draftLetters.forEach((item, idx) => {
+                map.set(`${item.r},${item.c}`, { ...item, idx });
+            });
+            return map;
+        }
+
+        function detectDirectionFromTwoCells(firstCell, secondCell) {
+            const drRaw = secondCell.r - firstCell.r;
+            const dcRaw = secondCell.c - firstCell.c;
+            if (drRaw === 0 && dcRaw === 0) return null;
+
+            const stepR = drRaw === 0 ? 0 : (drRaw > 0 ? 1 : -1);
+            const stepC = dcRaw === 0 ? 0 : (dcRaw > 0 ? 1 : -1);
+
+            for (const [key, vec] of Object.entries(DIRS)) {
+                if (vec.dr === stepR && vec.dc === stepC) {
+                    return key;
+                }
+            }
+            return null;
+        }
+
+        function appendLetterToDraft(rawCh) {
+            const ch = normLetter(rawCh);
+            if (!ch) return;
+
+            let targetR = cursor.r;
+            let targetC = cursor.c;
+
+            const draftMap = getDraftCellMap();
+            if (draftMap.has(`${targetR},${targetC}`)) {
+                const vec = DIRS[direction] || DIRS.E;
+                const nextR = targetR + vec.dr;
+                const nextC = targetC + vec.dc;
+                if (nextR >= 0 && nextR < boardSize && nextC >= 0 && nextC < boardSize) {
+                    targetR = nextR;
+                    targetC = nextC;
+                } else {
+                    showMsg("err", "Has alcanzado el borde del tablero. Usa '+ Añadir filas y columnas' o cambia de dirección.");
+                    return;
+                }
+            }
+
+            const existingCell = boardGrid[targetR][targetC];
+            let finalChar = ch;
+            let fromBoard = false;
+
+            if (existingCell.letter) {
+                finalChar = existingCell.letter;
+                fromBoard = true;
+            }
+
+            const prevCount = draftLetters.length;
+            const firstLetterCell = prevCount >= 1 ? draftLetters[0] : null;
+
+            const seq = draftLetters.length;
+            draftLetters = draftLetters.filter(d => !(d.r === targetR && d.c === targetC));
+            draftLetters.push({ r: targetR, c: targetC, ch: finalChar, seq, fromBoard });
+
+            // Cuando se ingresa la segunda letra, se determina automáticamente la dirección a partir de las dos primeras
+            if (firstLetterCell && !(firstLetterCell.r === targetR && firstLetterCell.c === targetC)) {
+                const inferredDir = detectDirectionFromTwoCells(firstLetterCell, { r: targetR, c: targetC });
+                if (inferredDir) {
+                    setDirection(inferredDir, `Dirección fijada: ${DIRS[inferredDir].label}`);
+                }
+            } else if (draftLetters.length === 1) {
+                document.getElementById("auto-dir-status").innerText = "1ª letra lista · Elige 2ª casilla o letra";
+            }
+
+            const vec = DIRS[direction] || DIRS.E;
+            const advR = Math.min(boardSize - 1, Math.max(0, targetR + vec.dr));
+            const advC = Math.min(boardSize - 1, Math.max(0, targetC + vec.dc));
+            cursor = { r: advR, c: advC };
+
+            renderBoard();
+            renderDraftBox();
+        }
+
+        function handleBackspace() {
+            if (draftLetters.length === 0) return;
+            const removed = draftLetters.pop();
+            cursor = { r: removed.r, c: removed.c };
+            renderBoard();
+            renderDraftBox();
+        }
+
+        function inspectDraftWord() {
+            if (draftLetters.length === 0) {
+                return { word: "", anchors: 0, cells: [] };
+            }
+
+            const ordered = [...draftLetters].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
+
+            let anchors = 0;
+            const cells = [];
+            let wordStr = "";
+
+            for (const item of ordered) {
+                const bCell = boardGrid[item.r][item.c];
+                if (bCell.letter && bCell.letter === item.ch) {
+                    anchors += 1;
+                }
+                wordStr += item.ch;
+                cells.push({ r: item.r, c: item.c, ch: item.ch });
+            }
+
+            return { word: wordStr, anchors, cells };
+        }
+
+        function renderDraftBox() {
+            const info = inspectDraftWord();
+            const wordEl = document.getElementById("draft-word-el");
+            const anchorEl = document.getElementById("anchor-badge-el");
+            const submitBtn = document.getElementById("submit-word-btn");
+
+            wordEl.innerText = info.word || "_";
+            submitBtn.disabled = info.word.length < 2;
+
+            if (placedWords.length === 0) {
+                anchorEl.className = "anchor-status ok";
+                anchorEl.innerText = "Primera palabra del tablero";
+            } else if (info.anchors >= 1) {
+                anchorEl.className = "anchor-status ok";
+                anchorEl.innerText = `Enlazada con ${info.anchors} letra(s) del tablero`;
+            } else {
+                anchorEl.className = "anchor-status need";
+                anchorEl.innerText = "Falta enlazar al menos 1 letra del tablero";
+            }
+        }
+
+        function renderBoard() {
+            const boardEl = document.getElementById("letter-board");
+            boardEl.innerHTML = "";
+
+            const maxDim = Math.min(window.innerWidth - 56, 560);
+            const cellPx = Math.max(20, Math.floor((maxDim - 16) / boardSize));
+            boardEl.style.gridTemplateColumns = `repeat(${boardSize}, ${cellPx}px)`;
+            boardEl.style.gridTemplateRows = `repeat(${boardSize}, ${cellPx}px)`;
+
+            const draftMap = getDraftCellMap();
+
+            for (let r = 0; r < boardSize; r++) {
+                for (let c = 0; c < boardSize; c++) {
+                    const cellDiv = document.createElement("div");
+                    cellDiv.className = "board-cell";
+                    cellDiv.style.width = `${cellPx}px`;
+                    cellDiv.style.height = `${cellPx}px`;
+                    cellDiv.style.fontSize = `${Math.max(10, Math.floor(cellPx * 0.54))}px`;
+
+                    const bCell = boardGrid[r][c];
+                    const dCell = draftMap.get(`${r},${c}`);
+
+                    if (dCell) {
+                        cellDiv.classList.add("draft-cell");
+                        cellDiv.innerText = dCell.ch;
+                        if (bCell.letter && bCell.letter === dCell.ch) {
+                            cellDiv.classList.add("shared-anchor");
+                        }
+                    } else if (bCell.letter) {
+                        cellDiv.style.backgroundColor = bCell.color || "#2563eb";
+                        cellDiv.style.color = "#ffffff";
+                        cellDiv.innerText = bCell.letter;
+                    } else {
+                        cellDiv.classList.add("empty-cell");
+                        cellDiv.innerText = "·";
+                    }
+
+                    if (cursor.r === r && cursor.c === c) {
+                        cellDiv.classList.add("cursor-cell");
+                    }
+
+                    cellDiv.addEventListener("click", () => {
+                        cursor = { r, c };
+                        if (bCell.letter && !dCell) {
+                            appendLetterToDraft(bCell.letter);
+                        } else {
+                            renderBoard();
+                            renderDraftBox();
+                        }
+                    });
+
+                    boardEl.appendChild(cellDiv);
+                }
+            }
+        }
+
+        function renderColorLegend() {
+            const listEl = document.getElementById("placed-colors-el");
+            listEl.innerHTML = "";
+
+            placedWords.forEach((entry, idx) => {
+                const rec = WORD_DB[entry.word.toUpperCase()];
+                const tr = rec ? ` · ${rec.es}` : "";
+                const chip = document.createElement("span");
+                chip.className = "color-chip";
+                chip.style.backgroundColor = entry.color;
+                chip.title = `${entry.word} → ${rec ? rec.es : ""}`;
+                chip.innerText = `${idx + 1}. ${entry.word}${tr}`;
+                listEl.appendChild(chip);
+            });
+        }
+
+        function updateHUD() {
+            const activePlayer = players[turnIdx];
+            document.getElementById("hud-turn").innerText = activePlayer;
+            document.getElementById("hud-count").innerText = `${placedWords.length} / ${goalCount}`;
+
+            let okTotal = 0;
+            let errTotal = 0;
+            players.forEach(p => {
+                okTotal += stats[p].ok;
+                errTotal += stats[p].err;
+            });
+            document.getElementById("hud-stats").innerText = `${okTotal} / ${errTotal}`;
+        }
+
+        function submitDraftWord() {
+            clearMsg();
+            const info = inspectDraftWord();
+            const player = players[turnIdx];
+            const pStats = stats[player];
+
+            if (info.word.length < 2) {
+                showMsg("err", "Ingresa al menos 2 letras para formar una palabra.");
+                return;
+            }
+
+            if (placedWords.length > 0 && info.anchors < 1) {
+                pStats.err += 1;
+                historyLog.push({
+                    num: historyLog.length + 1,
+                    player,
+                    type: "err",
+                    tag: "SIN ENLACE",
+                    word: info.word,
+                    desc: `Intentó '${info.word}' sin compartir ninguna letra con el tablero.`
+                });
+                showMsg("err", `Mana allinchu: "${info.word}" debe incluir al menos una letra ya existente en el tablero.`);
+                turnIdx = (turnIdx + 1) % players.length;
+                clearDraft();
+                updateHUD();
+                return;
+            }
+
+            if (!DB_SET.has(info.word.toUpperCase())) {
+                pStats.err += 1;
+                historyLog.push({
+                    num: historyLog.length + 1,
+                    player,
+                    type: "err",
+                    tag: "NO EN BD",
+                    word: info.word,
+                    desc: `'${info.word}' no figura en bd_nominales_sustantivos.txt.`
+                });
+                showMsg("err", `Mana allinchu: "${info.word}" no está en la base de datos nominal.`);
+                turnIdx = (turnIdx + 1) % players.length;
+                clearDraft();
+                updateHUD();
+                return;
+            }
+
+            if (usedWordSet.has(info.word.toUpperCase())) {
+                pStats.err += 1;
+                historyLog.push({
+                    num: historyLog.length + 1,
+                    player,
+                    type: "err",
+                    tag: "REPETIDA",
+                    word: info.word,
+                    desc: `La palabra '${info.word}' ya había sido colocada.`
+                });
+                showMsg("err", `La palabra "${info.word}" ya está en el tablero.`);
+                turnIdx = (turnIdx + 1) % players.length;
+                clearDraft();
+                updateHUD();
+                return;
+            }
+
+            const color = WORD_PALETTE[placedWords.length % WORD_PALETTE.length];
+            const matchedCanonical = DB_LIST.find(w => w.toUpperCase() === info.word.toUpperCase()) || info.word.toLowerCase();
+
+            for (const item of info.cells) {
+                const cell = boardGrid[item.r][item.c];
+                cell.letter = item.ch;
+                cell.color = color;
+                if (!cell.words.includes(matchedCanonical)) {
+                    cell.words.push(matchedCanonical);
+                }
+            }
+
+            placedWords.push({
+                word: matchedCanonical,
+                color,
+                cells: info.cells.map(x => ({ r: x.r, c: x.c })),
+                player
+            });
+            usedWordSet.add(info.word.toUpperCase());
+            pStats.ok += 1;
+
+            historyLog.push({
+                num: historyLog.length + 1,
+                player,
+                type: "ok",
+                tag: "ACIERTO",
+                word: matchedCanonical,
+                desc: `Colocó '${matchedCanonical}' en el tablero (${info.anchors} enlace(s)).`
+            });
+
+            showMsg("ok", `¡Allinmi! ${player} colocó "${matchedCanonical}" en el tablero.`);
+            showTranslationPopup(matchedCanonical);
+            autoAdaptDirectionAfterTwoWords();
+
+            draftLetters = [];
+            document.getElementById("board-dim-label").innerText = `Tablero ${boardSize}×${boardSize} · Clic en casilla y escribe`;
+            renderBoard();
+            renderDraftBox();
+            renderColorLegend();
+            renderDatabaseList();
+
+            if (placedWords.length >= goalCount) {
+                setTimeout(finishSession, 2000);
+                return;
+            }
+
+            turnIdx = (turnIdx + 1) % players.length;
+            updateHUD();
+        }
+
+        function passTurn() {
+            clearMsg();
+            const player = players[turnIdx];
+            stats[player].pass += 1;
+            historyLog.push({
+                num: historyLog.length + 1,
+                player,
+                type: "pass",
+                tag: "PASE",
+                word: "-",
+                desc: `${player} pasó su turno.`
+            });
+            clearDraft();
+            turnIdx = (turnIdx + 1) % players.length;
+            updateHUD();
+            showMsg("ok", `${player} pasó el turno. Turno de ${players[turnIdx]}.`);
+        }
+
+        function tickTimer() {
+            const now = new Date();
+            const sec = Math.max(0, Math.floor((now - startTime) / 1000));
+            const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+            const ss = String(sec % 60).padStart(2, "0");
+            document.getElementById("hud-time").innerText = `${mm}:${ss}`;
+        }
+
+        function startSession() {
+            clearMsg();
+            const rawPlayers = (document.getElementById("players-input").value || "").trim();
+            const parsed = rawPlayers
+                ? rawPlayers.split(/\r?\n/).map(p => p.trim()).filter(Boolean)
+                : [];
+            players = parsed.length > 0 ? parsed : ["Participante 1"];
+
+            const rawGoal = parseInt(document.getElementById("words-goal").value, 10);
+            goalCount = Math.min(Math.max(3, isNaN(rawGoal) ? 10 : rawGoal), 30);
+            document.getElementById("words-goal").value = goalCount;
+
+            const sizeVal = parseInt(document.getElementById("board-size-select").value, 10) || 11;
+            initEmptyBoard(sizeVal);
+            seedInitialWord();
+
+            stats = {};
+            players.forEach(p => {
+                stats[p] = { ok: 0, err: 0, pass: 0 };
+            });
+
+            turnIdx = 0;
+            draftLetters = [];
+            historyLog = [];
+
+            document.getElementById("board-dim-label").innerText = `Tablero ${boardSize}×${boardSize} · Clic en casilla y escribe`;
+            renderBoard();
+            renderDraftBox();
+            renderColorLegend();
+            renderDatabaseList();
+            updateHUD();
+
+            document.getElementById("screen-setup").classList.remove("active");
+            document.getElementById("screen-results").classList.remove("active");
+            document.getElementById("screen-game").classList.add("active");
+
+            if (timerId) clearInterval(timerId);
+            startTime = new Date();
+            document.getElementById("hud-time").innerText = "00:00";
+            timerId = setInterval(tickTimer, 1000);
+        }
+
+        function finishSession() {
+            if (timerId) clearInterval(timerId);
+            const endTime = new Date();
+            const elapsed = Math.max(0, Math.floor((endTime - startTime) / 1000));
+            const mins = Math.floor(elapsed / 60);
+            const secs = elapsed % 60;
+
+            document.getElementById("screen-game").classList.remove("active");
+            document.getElementById("screen-results").classList.add("active");
+
+            document.getElementById("results-meta").innerHTML =
+                `Palabras en tablero: <strong>${placedWords.length}</strong> · Duración: <strong>${mins}m ${secs}s</strong> · Jugadas registradas: <strong>${historyLog.length}</strong>`;
+
+            const tbody = document.getElementById("results-tbody");
+            tbody.innerHTML = "";
+
+            players.forEach(p => {
+                const s = stats[p];
+                const attempts = s.ok + s.err;
+                const pct = attempts > 0 ? ((s.ok / attempts) * 100).toFixed(1) : "0.0";
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><strong>${p}</strong></td>
+                    <td style="color:#059669; font-weight:800;">${s.ok}</td>
+                    <td style="color:#dc2626; font-weight:800;">${s.err}</td>
+                    <td>${s.pass}</td>
+                    <td><strong>${pct}%</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const histEl = document.getElementById("results-history");
+            histEl.innerHTML = "";
+
+            if (historyLog.length === 0) {
+                histEl.innerHTML = `<div style="color:var(--muted);">No se registraron respuestas en esta partida.</div>`;
+            } else {
+                historyLog.forEach(item => {
+                    const row = document.createElement("div");
+                    row.className = `hist-row ${item.type}`;
+                    row.innerHTML = `
+                        <div>
+                            <strong>#${item.num} · ${item.player}</strong> [${item.tag}]<br>
+                            <span>${item.desc}</span>
+                        </div>
+                        <div style="font-weight:900; font-size:1.05rem;">${item.word}</div>
+                    `;
+                    histEl.appendChild(row);
+                });
+            }
+        }
+
+        function backToSetup() {
+            if (timerId) clearInterval(timerId);
+            clearMsg();
+            document.getElementById("screen-results").classList.remove("active");
+            document.getElementById("screen-game").classList.remove("active");
+            document.getElementById("screen-setup").classList.add("active");
+        }
+
+        function expandBoardAround(deltaEachSide = 1) {
+            const oldSize = boardSize;
+            const newSize = oldSize + deltaEachSide * 2;
+            if (newSize > 23) {
+                showMsg("err", "El tablero ya alcanzó su tamaño máximo de 23×23 casillas.");
+                return;
+            }
+
+            const newGrid = Array.from({ length: newSize }, () =>
+                Array.from({ length: newSize }, () => ({ letter: "", color: null, words: [] }))
+            );
+
+            for (let r = 0; r < oldSize; r++) {
+                for (let c = 0; c < oldSize; c++) {
+                    newGrid[r + deltaEachSide][c + deltaEachSide] = { ...boardGrid[r][c] };
+                }
+            }
+
+            boardGrid = newGrid;
+            boardSize = newSize;
+
+            placedWords.forEach(pw => {
+                pw.cells = pw.cells.map(pt => ({ r: pt.r + deltaEachSide, c: pt.c + deltaEachSide }));
+            });
+
+            draftLetters = draftLetters.map(dl => ({
+                ...dl,
+                r: dl.r + deltaEachSide,
+                c: dl.c + deltaEachSide
+            }));
+
+            cursor = {
+                r: Math.min(newSize - 1, Math.max(0, cursor.r + deltaEachSide)),
+                c: Math.min(newSize - 1, Math.max(0, cursor.c + deltaEachSide))
+            };
+
+            document.getElementById("board-dim-label").innerText = `Tablero ${boardSize}×${boardSize} · Clic en casilla y escribe`;
+            renderBoard();
+            renderDraftBox();
+            showMsg("ok", `Se añadieron filas y columnas alrededor. Nuevo tamaño: ${boardSize}×${boardSize}.`);
+        }
+
+        function renderDatabaseList() {
+            const q = (document.getElementById("db-search-input").value || "").trim().toLowerCase();
+            const grid = document.getElementById("db-words-grid");
+            grid.innerHTML = "";
+
+            const matches = DB_LIST.filter(w => {
+                if (!q) return true;
+                const rec = WORD_DB[w.toUpperCase()];
+                const es = rec ? rec.es.toLowerCase() : "";
+                return w.toLowerCase().includes(q) || es.includes(q);
+            });
+            document.getElementById("db-filtered-count").innerText = `${matches.length} / ${DB_LIST.length}`;
+
+            matches.forEach(word => {
+                const rec = WORD_DB[word.toUpperCase()];
+                const trText = rec ? rec.es : "";
+                const tag = document.createElement("button");
+                tag.type = "button";
+                const isUsed = usedWordSet.has(word.toUpperCase());
+                tag.className = "db-word-tag" + (isUsed ? " used-tag" : "");
+                tag.title = `${word} → ${trText}${isUsed ? " (Ya colocada)" : " · Clic para escribir en el borrador"}`;
+                tag.innerHTML = `<strong>${word}</strong> <span style="opacity:0.84;">(${trText})</span>${isUsed ? " ✓" : ""}`;
+                tag.addEventListener("click", () => {
+                    clearDraft();
+                    for (const ch of word) {
+                        appendLetterToDraft(ch);
+                    }
+                    showMsg("ok", `Palabra "${word}" (${trText}) cargada en el borrador. Revisa la casilla de inicio y confirma.`);
+                });
+                grid.appendChild(tag);
+            });
+        }
+
+        function buildKeypad() {
+            const kp = document.getElementById("keypad-el");
+            kp.innerHTML = "";
+            KEYPAD_LETTERS.forEach(ch => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "key-btn";
+                b.innerText = ch;
+                b.addEventListener("click", () => appendLetterToDraft(ch));
+                kp.appendChild(b);
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("db-badge").innerText = `${DB_LIST.length} palabras · BD Nominales`;
+            buildKeypad();
+
+            document.getElementById("start-game-btn").addEventListener("click", startSession);
+            document.getElementById("expand-board-btn").addEventListener("click", () => expandBoardAround(1));
+            document.getElementById("toggle-db-btn").addEventListener("click", () => {
+                const drawer = document.getElementById("db-drawer");
+                drawer.classList.toggle("open");
+                if (drawer.classList.contains("open")) {
+                    renderDatabaseList();
+                }
+            });
+            document.getElementById("close-db-btn").addEventListener("click", () => {
+                document.getElementById("db-drawer").classList.remove("open");
+            });
+            document.getElementById("db-search-input").addEventListener("input", renderDatabaseList);
+            document.getElementById("backspace-btn").addEventListener("click", handleBackspace);
+            document.getElementById("clear-draft-btn").addEventListener("click", clearDraft);
+            document.getElementById("submit-word-btn").addEventListener("click", submitDraftWord);
+            document.getElementById("pass-turn-btn").addEventListener("click", passTurn);
+            document.getElementById("end-game-btn").addEventListener("click", finishSession);
+            document.getElementById("play-again-btn").addEventListener("click", backToSetup);
+
+            document.querySelectorAll(".dir-chip-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    setDirection(btn.dataset.dir, `Manual: ${DIRS[btn.dataset.dir].label}`);
+                });
+            });
+
+            document.addEventListener("keydown", (e) => {
+                const gameActive = document.getElementById("screen-game").classList.contains("active");
+                if (!gameActive) return;
+
+                if (e.key === "Backspace") {
+                    e.preventDefault();
+                    handleBackspace();
+                } else if (e.key === "Enter") {
+                    e.preventDefault();
+                    submitDraftWord();
+                } else if (e.key === "ArrowRight") {
+                    e.preventDefault();
+                    setDirection("E");
+                    cursor.c = Math.min(boardSize - 1, cursor.c + 1);
+                    renderBoard();
+                } else if (e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    setDirection("W");
+                    cursor.c = Math.max(0, cursor.c - 1);
+                    renderBoard();
+                } else if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setDirection("S");
+                    cursor.r = Math.min(boardSize - 1, cursor.r + 1);
+                    renderBoard();
+                } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setDirection("N");
+                    cursor.r = Math.max(0, cursor.r - 1);
+                    renderBoard();
+                } else if (e.key.length === 1 && /^[a-zA-ZñÑ']$/.test(e.key)) {
+                    e.preventDefault();
+                    appendLetterToDraft(e.key);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+```[cite: 15]
