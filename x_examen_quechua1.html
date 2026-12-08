@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examen Interactivo de Quechua (Banco de 200 Preguntas)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --primary: #1b4965;
+      --primary-dark: #123247;
+      --accent: #c85a32;
+      --accent-soft: #fdf2ee;
+      --success: #1f7a4c;
+      --success-bg: #eaf7f0;
+      --danger: #b83232;
+      --danger-bg: #fdeeee;
+      --warning: #b07314;
+      --warning-bg: #fef7e6;
+      --text: #1f2933;
+      --muted: #5b6876;
+      --border: #d9e2ec;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(18, 50, 71, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 28px 28px 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #c85a32, #e09f3e, #2a9d8f, #c85a32);
+    }
+
+    .hero h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: #d8e6f2;
+      font-size: 0.96rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #edf2f7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label.field-label {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--primary-dark);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 73, 101, 0.14);
+    }
+
+    .quick-nums {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--primary);
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover, .chip-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .sections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .check-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      background: #fafcfd;
+      transition: border-color 0.15s, background 0.15s;
+      font-size: 0.9rem;
+    }
+
+    .check-card:hover {
+      border-color: var(--primary);
+      background: #f0f6fa;
+    }
+
+    .check-card input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 6px;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .toggle-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      background: #a94724;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #165e3a;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: #eef5f9;
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 0.85rem;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border: 1px solid #f2bcbc;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+      display: none;
+    }
+
+    /* Sticky Exam Top Bar */
+    .exam-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 18px rgba(18, 50, 71, 0.1);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .exam-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.92rem;
+    }
+
+    .pill {
+      background: #eef4f8;
+      color: var(--primary-dark);
+      padding: 4px 11px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 7px;
+      background: #e4ebf1;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #2a9d8f);
+      transition: width 0.25s ease;
+    }
+
+    /* Question Cards */
+    .q-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(18, 50, 71, 0.04);
+      transition: border-color 0.2s;
+    }
+
+    .q-card.answered {
+      border-left: 5px solid var(--primary);
+    }
+
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .q-num {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.96rem;
+    }
+
+    .sec-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .sec-vf { background: #e3f2fd; color: #124e78; }
+    .sec-mc { background: #ede7f6; color: #4a237a; }
+    .sec-fill { background: #fff3e0; color: #9c4d00; }
+    .sec-match { background: #e8f5e9; color: #1b5e20; }
+
+    .q-text {
+      font-size: 1.04rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+      color: #111827;
+    }
+
+    .q-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* VF Buttons */
+    .vf-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      max-width: 420px;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: #fafcfd;
+      color: var(--text);
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--primary);
+      background: #f0f6fa;
+    }
+
+    .opt-btn.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .opt-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: #e6eef5;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.selected .opt-key {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .mc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .mc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Fill Input */
+    .fill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 520px;
+    }
+
+    .fill-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .char-helper {
+      display: flex;
+      gap: 5px;
+    }
+
+    .char-btn {
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #f4f7fa;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .char-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Navigation for single-question mode */
+    .single-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .nav-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+      max-height: 120px;
+      overflow-y: auto;
+      padding: 6px 2px;
+    }
+
+    .dot-btn {
+      width: 32px;
+      height: 30px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .dot-btn.answered {
+      background: #dcebf5;
+      color: var(--primary-dark);
+      border-color: var(--primary);
+    }
+
+    .dot-btn.current {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Results Screen */
+    .score-banner {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: center;
+      background: linear-gradient(135deg, #f8fbfe 0%, #eef5fa 100%);
+      border: 1.5px solid #cfe0ec;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .score-banner {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+      }
+    }
+
+    .score-circle {
+      width: 142px;
+      height: 142px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 9px solid var(--primary);
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .score-circle.pass { border-color: var(--success); }
+    .score-circle.fail { border-color: var(--danger); }
+
+    .score-pct {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--primary-dark);
+    }
+
+    .score-circle.pass .score-pct { color: var(--success); }
+    .score-circle.fail .score-pct { color: var(--danger); }
+
+    .score-sub {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    tr.row-correct {
+      background: #f4fbf7;
+    }
+
+    tr.row-wrong {
+      background: #fff6f6;
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag-ok { background: var(--success-bg); color: var(--success); }
+    .tag-bad { background: var(--danger-bg); color: var(--danger); }
+    .tag-empty { background: var(--warning-bg); color: var(--warning); }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Print styling (US Letter, blanco y negro limpio) */
+    @page {
+      size: letter;
+      margin: 1.4cm;
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 10pt;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .hero {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1.5px solid #000;
+        box-shadow: none;
+        padding: 14px;
+      }
+      .hero p { color: #000 !important; }
+      .hero::after { display: none; }
+      .card, .score-banner {
+        box-shadow: none !important;
+        border: 1px solid #000 !important;
+        background: #fff !important;
+        break-inside: avoid;
+      }
+      .score-circle {
+        border-color: #000 !important;
+      }
+      .score-pct, .stat-val, .card-title {
+        color: #000 !important;
+      }
+      .no-print, .actions-row, .filter-bar, .exam-bar {
+        display: none !important;
+      }
+      tr.row-correct, tr.row-wrong {
+        background: #fff !important;
+      }
+      .status-tag {
+        border: 1px solid #000;
+        background: #fff !important;
+        color: #000 !important;
+      }
+      table {
+        font-size: 8.8pt;
+      }
+      th {
+        background: #eee !important;
+        color: #000 !important;
+      }
+      th, td {
+        border: 1px solid #444 !important;
+        padding: 5px 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <h1>EXAMEN DE QUECHUA</h1>
+      <p>Evaluación interactiva con banco completo de 200 preguntas: Falso y Verdadero, Selección Múltiple, Complemento y Pareamiento.</p>
+    </header>
+
+    <!-- ==================== PANTALLA DE INICIO ==================== -->
+    <section id="screen-start">
+      <div class="card">
+        <div class="card-title">
+          <span>Configuración del Examen</span>
+          <span class="pill" id="available-badge">200 preguntas disponibles</span>
+        </div>
+
+        <form id="start-form" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="field-label" for="student-name">Apellidos y Nombres del Estudiante *</label>
+              <input type="text" id="student-name" placeholder="Ej.: Mamani Quispe Juan Carlos" autocomplete="name" required>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="num-questions">Número de preguntas (1 a <span id="max-q-label">200</span>) *</label>
+              <input type="number" id="num-questions" min="1" max="200" value="20" required>
+              <div class="quick-nums" id="quick-nums">
+                <button type="button" class="chip-btn" data-n="10">10</button>
+                <button type="button" class="chip-btn active" data-n="20">20</button>
+                <button type="button" class="chip-btn" data-n="40">40</button>
+                <button type="button" class="chip-btn" data-n="50">50</button>
+                <button type="button" class="chip-btn" data-n="100">100</button>
+                <button type="button" class="chip-btn" data-n="200">Todas (200)</button>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label class="field-label">Secciones incluidas en el examen</label>
+              <div class="sections-grid">
+                <label class="check-card">
+                  <input type="checkbox" name="sec" value="vf" checked>
+                  <span><strong>I. Falso y Verdadero</strong><br><small style="color:var(--muted)">Preguntas 1 – 50 (50)</small></span>
+                </label>
+                <label class="check-card">
+                  <input type="checkbox" name="sec" value="mc" checked>
+                  <span><strong>II. Selección Múltiple</strong><br><small style="color:var(--muted)">Preguntas 51 – 100 (50)</small></span>
+                </label>
+                <label class="check-card">
+                  <input type="checkbox" name="sec" value="fill" checked>
+                  <span><strong>III. Complemento</strong><br><small style="color:var(--muted)">Preguntas 101 – 150 (50)</small></span>
+                </label>
+                <label class="check-card">
+                  <input type="checkbox" name="sec" value="match" checked>
+                  <span><strong>IV. Pareamiento</strong><br><small style="color:var(--muted)">Preguntas 151 – 200 (50)</small></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label class="field-label">Opciones de presentación</label>
+              <div class="options-row">
+                <label class="toggle-label">
+                  <input type="checkbox" id="opt-shuffle-q" checked>
+                  Mezclar preguntas aleatoriamente
+                </label>
+                <label class="toggle-label">
+                  <input type="checkbox" id="opt-shuffle-opts" checked>
+                  Mezclar opciones de respuesta
+                </label>
+                <label class="toggle-label">
+                  <input type="checkbox" id="opt-single-mode">
+                  Mostrar una pregunta a la vez
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div id="start-error" class="error-msg"></div>
+
+          <div class="actions-row" style="margin-top:20px;">
+            <button type="submit" class="btn btn-primary" style="padding:13px 28px; font-size:1.02rem;">
+              Iniciar Examen
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Historial guardado de intentos previos -->
+      <div class="card hidden" id="saved-history-card">
+        <div class="card-title">
+          <span>Registro de Intentos Anteriores</span>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-clear-history">Limpiar historial</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha y Hora</th>
+                <th>Estudiante</th>
+                <th>Preguntas</th>
+                <th>Correctas</th>
+                <th>Nota (%)</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="saved-history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANTALLA DEL EXAMEN ==================== -->
+    <section id="screen-exam" class="hidden">
+      <div class="exam-bar">
+        <div class="exam-meta">
+          <span><strong>Estudiante:</strong> <span id="bar-student"></span></span>
+          <span class="pill" id="bar-progress">Respondidas: 0 / 0</span>
+          <span class="pill" id="bar-timer">Tiempo: 00:00</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-cancel-exam">Salir</button>
+          <button type="button" class="btn btn-accent btn-sm" id="btn-finish-top">Finalizar y Calificar</button>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="questions-container"></div>
+
+      <!-- Controles para modo pregunta por pregunta -->
+      <div id="single-controls" class="card hidden">
+        <div class="single-nav">
+          <button type="button" class="btn btn-outline" id="btn-prev-q">← Anterior</button>
+          <span id="single-counter" style="font-weight:700; color:var(--primary);"></span>
+          <button type="button" class="btn btn-primary" id="btn-next-q">Siguiente →</button>
+        </div>
+        <div class="nav-dots" id="nav-dots"></div>
+      </div>
+
+      <div class="card" style="text-align:center;" id="finish-bottom-card">
+        <p style="margin-bottom:14px; color:var(--muted);">Verifique sus respuestas antes de enviar el examen.</p>
+        <button type="button" class="btn btn-success" id="btn-finish-bottom" style="padding:13px 32px; font-size:1.03rem;">
+          Finalizar Examen y Ver Nota
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PANTALLA DE RESULTADOS ==================== -->
+    <section id="screen-results" class="hidden">
+      <div class="score-banner">
+        <div class="score-circle" id="res-circle">
+          <div class="score-pct" id="res-pct">0%</div>
+          <div class="score-sub" id="res-status-text">---</div>
+        </div>
+        <div>
+          <h2 id="res-student" style="color:var(--primary-dark); margin-bottom:4px;"></h2>
+          <p id="res-meta" style="color:var(--muted); font-size:0.9rem;"></p>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Nota Final</div>
+              <div class="stat-val" id="stat-grade">0.0%</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Correctas</div>
+              <div class="stat-val" style="color:var(--success);" id="stat-correct">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Incorrectas</div>
+              <div class="stat-val" style="color:var(--danger);" id="stat-wrong">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Sin responder</div>
+              <div class="stat-val" style="color:var(--warning);" id="stat-empty">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desglose por sección -->
+      <div class="card">
+        <div class="card-title"><span>Desglose por Sección</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sección</th>
+                <th>Correctas</th>
+                <th>Total</th>
+                <th>Porcentaje</th>
+              </tr>
+            </thead>
+            <tbody id="section-breakdown-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Historial de respuestas del examen -->
+      <div class="card">
+        <div class="card-title">
+          <span>Historial Detallado de Respuestas</span>
+          <span class="pill" id="review-count-badge"></span>
+        </div>
+
+        <div class="filter-bar no-print">
+          <button type="button" class="chip-btn active" data-filter="all">Todas</button>
+          <button type="button" class="chip-btn" data-filter="correct">Solo Correctas</button>
+          <button type="button" class="chip-btn" data-filter="wrong">Solo Incorrectas / Sin responder</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:60px;">N°</th>
+                <th style="width:125px;">Sección</th>
+                <th>Pregunta</th>
+                <th style="width:175px;">Tu Respuesta</th>
+                <th style="width:175px;">Respuesta Correcta</th>
+                <th style="width:105px;">Resultado</th>
+              </tr>
+            </thead>
+            <tbody id="review-body"></tbody>
+          </table>
+        </div>
+
+        <div class="actions-row no-print">
+          <button type="button" class="btn btn-primary" id="btn-new-exam">Nuevo Examen</button>
+          <button type="button" class="btn btn-outline" id="btn-retry-same">Repetir Mismo Examen</button>
+          <button type="button" class="btn btn-accent" id="btn-print">Imprimir / Guardar PDF</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ============================================================
+    // BANCO DE 200 PREGUNTAS (EXTRAÍDO DE EXAMEN DE QUECHUA)
+    // ============================================================
+    const QUESTION_BANK = [{"id": 1, "section": "vf", "q": "El orden sintáctico general de la oración en quechua es Sujeto - Complemento - Verbo (SCV).", "ans": "V"}, {"id": 2, "section": "vf", "q": "El sufijo aglutinante -manta indica dirección hacia un lugar (\"a\" o \"hacia\").", "ans": "F"}, {"id": 3, "section": "vf", "q": "La palabra Wasichu? se traduce al castellano como \"¿Es una casa?\".", "ans": "V"}, {"id": 4, "section": "vf", "q": "En quechua boliviano, el alfabeto oficial fue aprobado mediante el Decreto Supremo N° 20227 de 1984.", "ans": "V"}, {"id": 5, "section": "vf", "q": "Las vocales i y u tienen pronunciación abierta cuando están en contacto con q, q' o qh.", "ans": "V"}, {"id": 6, "section": "vf", "q": "El pronombre Ñuqanchik corresponde al plural exclusivo (\"nosotros, pero tú no\").", "ans": "F"}, {"id": 7, "section": "vf", "q": "La expresión Sumaq sukhayay significa \"Buenas tardes\".", "ans": "V"}, {"id": 8, "section": "vf", "q": "El término Wawqi designa al hermano de la hermana (mujer hacia varón).", "ans": "F"}, {"id": 9, "section": "vf", "q": "La palabra Q'illu corresponde al color verde en castellano.", "ans": "F"}, {"id": 10, "section": "vf", "q": "Imataq sana sutiyki? se utiliza para preguntar \"¿Cuál es tu apellido?\".", "ans": "V"}, {"id": 11, "section": "vf", "q": "El sufijo -jina expresa comparación o semejanza (\"como\").", "ans": "V"}, {"id": 12, "section": "vf", "q": "La forma verbal Ñuqa takichkani significa \"Yo estoy cantando\".", "ans": "V"}, {"id": 13, "section": "vf", "q": "En el sistema numérico quechua, Pusaq pachak iskay chunka suqtayuq equivale a 826.", "ans": "V"}, {"id": 14, "section": "vf", "q": "La palabra Tulqa significa \"yerno\" dentro del vocabulario de parentesco.", "ans": "V"}, {"id": 15, "section": "vf", "q": "La consonante Ch en final de sílaba (como en phuchka o machkha) se pronuncia como Sh.", "ans": "V"}, {"id": 16, "section": "vf", "q": "Diuspagarasunki es una expresión de despedida que significa \"Hasta pronto\".", "ans": "F"}, {"id": 17, "section": "vf", "q": "La oración Umay nanachkawan se traduce como \"Me duele la cabeza\".", "ans": "V"}, {"id": 18, "section": "vf", "q": "El adjetivo Sullk'a se refiere al hermano o hermana mayor (el primero).", "ans": "F"}, {"id": 19, "section": "vf", "q": "El sufijo -kama indica límite espacial o temporal (\"hasta\").", "ans": "V"}, {"id": 20, "section": "vf", "q": "La palabra Khumpa designa a un compañero o amigo muy cercano, casi como un hermano.", "ans": "V"}, {"id": 21, "section": "vf", "q": "Minchhakama significa \"Hasta pasado mañana\".", "ans": "V"}, {"id": 22, "section": "vf", "q": "En anatomía, Q'isipra significa \"pestaña\" y Tiklla significa \"ceja\".", "ans": "V"}, {"id": 23, "section": "vf", "q": "La palabra interrogativa Machkha se emplea para preguntar \"¿Cuánto?\".", "ans": "V"}, {"id": 24, "section": "vf", "q": "El sufijo -rayku indica causa o motivo (\"por\" o \"a causa de\").", "ans": "V"}, {"id": 25, "section": "vf", "q": "Kulli es el término en quechua para el color violeta.", "ans": "V"}, {"id": 26, "section": "vf", "q": "La palabra Ipa designa al tío paterno o materno.", "ans": "F"}, {"id": 27, "section": "vf", "q": "Ama jina kaychu se traduce como \"No seas así, por favor\".", "ans": "V"}, {"id": 28, "section": "vf", "q": "El número Jisq'un representa al nueve (9).", "ans": "V"}, {"id": 29, "section": "vf", "q": "La palabra Waqcha significa \"hijo único\".", "ans": "F"}, {"id": 30, "section": "vf", "q": "La frase Ñawiwan qhawanchik significa \"Vemos con los ojos\".", "ans": "V"}, {"id": 31, "section": "vf", "q": "Allchhi es la palabra quechua para \"nieto\" o \"nieta\".", "ans": "V"}, {"id": 32, "section": "vf", "q": "El sufijo posesivo de primera persona singular en Wallpayki indica \"Mi gallina\".", "ans": "F"}, {"id": 33, "section": "vf", "q": "La palabra Ch'iqchi designa al color gris uniforme.", "ans": "F"}, {"id": 34, "section": "vf", "q": "Tinkunanchikkama significa \"Hasta que nos encontremos\".", "ans": "V"}, {"id": 35, "section": "vf", "q": "La pregunta Maymanta kanki? se usa para averiguar \"¿De dónde eres?\".", "ans": "V"}, {"id": 36, "section": "vf", "q": "Tunquri corresponde a la garganta y Kunka al cuello.", "ans": "V"}, {"id": 37, "section": "vf", "q": "La oración Payqa La Pazpi tiyakun significa \"Él viene de La Paz\".", "ans": "F"}, {"id": 38, "section": "vf", "q": "Ch'usaq representa al número cero en quechua.", "ans": "V"}, {"id": 39, "section": "vf", "q": "La expresión Waliqlla ripuy significa \"Que te vaya bien\".", "ans": "V"}, {"id": 40, "section": "vf", "q": "La palabra Ñaña es utilizada por una mujer para referirse a su hermana.", "ans": "V"}, {"id": 41, "section": "vf", "q": "En la frase Allqupaq mikhuyta wakichin, el sufijo -paq indica destinatario (\"para el perro\").", "ans": "V"}, {"id": 42, "section": "vf", "q": "Sayk'usqa significa \"enfermo\" y Unqusqa significa \"cansado\".", "ans": "F"}, {"id": 43, "section": "vf", "q": "La consonante Q en final de sílaba (como en suqta o pusaq) tiene una articulación fricativa tipo Jj.", "ans": "V"}, {"id": 44, "section": "vf", "q": "Sipasniy se traduce como \"Mi hija\" o \"Mi jovencita\".", "ans": "V"}, {"id": 45, "section": "vf", "q": "El demostrativo Jaqay señala algo lejano (\"aquel\" o \"aquella\").", "ans": "V"}, {"id": 46, "section": "vf", "q": "La pregunta Nanachkasunkichu? significa \"¿Me está doliendo?\".", "ans": "F"}, {"id": 47, "section": "vf", "q": "Qhasqu es el término anatómico para \"pecho\".", "ans": "V"}, {"id": 48, "section": "vf", "q": "La palabra Imamanta se utiliza para responder \"De nada\" ante un agradecimiento.", "ans": "V"}, {"id": 49, "section": "vf", "q": "Tawa waranqa pusaqniyuq corresponde a la cifra 4 008.", "ans": "V"}, {"id": 50, "section": "vf", "q": "La oración Tatayrayku allin runa kani significa \"Por mi padre soy una buena persona\".", "ans": "V"}, {"id": 51, "section": "mc", "q": "¿Traducción de Warmiykiwan?", "opts": ["Para tu esposa", "Como tu mujer", "Con tu esposa", "De tu esposa"], "ans": "Con tu esposa"}, {"id": 52, "section": "mc", "q": "¿\"Hasta el próximo año\"?", "opts": ["Killakama", "Watakama", "Wakkama", "Ch'isikama"], "ans": "Watakama"}, {"id": 53, "section": "mc", "q": "¿\"Hermano de la hermana\"?", "opts": ["Wawqi", "Pana", "Tura", "Ñaña"], "ans": "Tura"}, {"id": 54, "section": "mc", "q": "¿\"Nosotros caminamos (exclusivo)\"?", "opts": ["Ñuqanchik purinchik", "Ñuqayku puriyku", "Qamkuna purinkichik", "Paykuna purinku"], "ans": "Ñuqayku puriyku"}, {"id": 55, "section": "mc", "q": "¿Qué significa Ch'umpi?", "opts": ["Gris", "Rosado", "Café", "Violeta"], "ans": "Café"}, {"id": 56, "section": "mc", "q": "¿Pregunta que significa \"¿Por qué?\"?", "opts": ["Imapaq", "Imarayku", "Imayna", "Mayqin"], "ans": "Imarayku"}, {"id": 57, "section": "mc", "q": "En Carla quchapi wayt'an, ¿qué indica -pi?", "opts": ["Hacia el lago", "Desde el lago", "En el lago", "Hasta el lago"], "ans": "En el lago"}, {"id": 58, "section": "mc", "q": "¿Número 78 en quechua?", "opts": ["Suqta chunka qanchisniyuq", "Qanchis chunka pusaqniyuq", "Pusaq chunka qanchisniyuq", "Qanchis pachak pusaqniyuq"], "ans": "Qanchis chunka pusaqniyuq"}, {"id": 59, "section": "mc", "q": "¿Qué parte del cuerpo es Muqu?", "opts": ["Talón", "Pantorrilla", "Rodilla", "Cadera"], "ans": "Rodilla"}, {"id": 60, "section": "mc", "q": "¿Qué significa Wawaychu?", "opts": ["¿Es un bebé?", "¿Es mi hijo/a?", "¿Es tu hijo/a?", "¿Son mis hijos?"], "ans": "¿Es mi hijo/a?"}, {"id": 61, "section": "mc", "q": "¿Traducción de Allqunchik?", "opts": ["Su perro de ellos", "Nuestro perro", "Tu perro", "Mi perro"], "ans": "Nuestro perro"}, {"id": 62, "section": "mc", "q": "¿\"Hijastro (hijo de la pareja)\"?", "opts": ["Churi masi", "Sullk'a", "Kuraq", "Sapallan"], "ans": "Churi masi"}, {"id": 63, "section": "mc", "q": "¿\"Me duele el estómago\"?", "opts": ["Umay nanachkawan", "Wiksay nanachkawan", "Wasay nanachkawan", "Chakiy nanachkawan"], "ans": "Wiksay nanachkawan"}, {"id": 64, "section": "mc", "q": "¿Qué significa Mikhuriy?", "opts": ["Por favor vení", "Por favor servite la comida", "Está bien", "Que así sea"], "ans": "Por favor servite la comida"}, {"id": 65, "section": "mc", "q": "¿Allin p'unchay llaqtamasikuna?", "opts": ["Buen día vecino", "Buen día paisanos", "Buenos días profesor", "Buenos días para usted"], "ans": "Buen día paisanos"}, {"id": 66, "section": "mc", "q": "¿Término para \"Párpado\"?", "opts": ["Ñawi qara", "Q'isipra", "Tiklla", "Ch'apa"], "ans": "Ñawi qara"}, {"id": 67, "section": "mc", "q": "¿Wawqiypaq p'anqata rantini?", "opts": ["Compro libro para mi padre", "Compro libro para mi hermano", "Leo con mi hermano", "Traigo libro de mi hermano"], "ans": "Compro libro para mi hermano"}, {"id": 68, "section": "mc", "q": "¿Traducción de Pitayta yachankichu?", "opts": ["¿Trabajas?", "¿Fumas?", "¿Tomas medicamentos?", "¿Bebes alcohol?"], "ans": "¿Fumas?"}, {"id": 69, "section": "mc", "q": "¿Pachak chunka jukniyuq?", "opts": ["101", "111", "110", "121"], "ans": "111"}, {"id": 70, "section": "mc", "q": "¿Término para \"abuela\" (Cap. 2)?", "opts": ["Achachi", "Awicha", "Paya", "Ipa"], "ans": "Awicha"}, {"id": 71, "section": "mc", "q": "¿Qué significa Kikillanchu kachkanki?", "opts": ["¿Estás empeorando?", "¿Estás igual nomás?", "¿Te duele ahora?", "¿Estás enfermo?"], "ans": "¿Estás igual nomás?"}, {"id": 72, "section": "mc", "q": "¿Significado de Mayk'aq o Jayk'aq?", "opts": ["Dónde", "Cuándo", "Cuál", "Quién"], "ans": "Cuándo"}, {"id": 73, "section": "mc", "q": "En Joseqa jawamanta ukhuman yaykun, ¿jawamanta?", "opts": ["Hacia afuera", "De afuera", "Adentro", "Encima"], "ans": "De afuera"}, {"id": 74, "section": "mc", "q": "¿Palabra que significa \"Quijada\"?", "opts": ["Much'u", "K'aki", "Qallu", "Thuqay"], "ans": "K'aki"}, {"id": 75, "section": "mc", "q": "¿Cómo se dice \"Millón\"?", "opts": ["Waranqa", "Pachak", "Junu", "Ch'usaq"], "ans": "Junu"}, {"id": 76, "section": "mc", "q": "¿Qué significa Ñawiypaq?", "opts": ["Con mi ojo", "Para mi ojo", "De mi ojo", "En mi ojo"], "ans": "Para mi ojo"}, {"id": 77, "section": "mc", "q": "¿Jaqay k'ulluqa llamt'apaq?", "opts": ["Esta puerta es para casa", "Aquel tronco es para leña", "Ese perro come", "Aquel joven gatea"], "ans": "Aquel tronco es para leña"}, {"id": 78, "section": "mc", "q": "¿\"Hermano o hermana mayor\"?", "opts": ["Sullk'a", "Kuraq", "Uña", "Sapallan"], "ans": "Kuraq"}, {"id": 79, "section": "mc", "q": "¿Qamkuna takichkankichik?", "opts": ["Ustedes caminan", "Ustedes están cantando", "Ellos cantan", "Nosotros cantamos"], "ans": "Ustedes están cantando"}, {"id": 80, "section": "mc", "q": "¿Qué parte del cuerpo es Rikra?", "opts": ["Hombro", "Axila", "Codo", "Dedo"], "ans": "Hombro"}, {"id": 81, "section": "mc", "q": "¿Qué significa la palabra Panti?", "opts": ["Azul", "Rosado", "Blanco", "Amarillo"], "ans": "Rosado"}, {"id": 82, "section": "mc", "q": "¿\"¿Tomas medicamentos?\" en quechua?", "opts": ["Machayta yachankichu?", "Jampita upyayta yachankichu?", "Llamk'ankichu?", "Unqusqachu?"], "ans": "Jampita upyayta yachankichu?"}, {"id": 83, "section": "mc", "q": "¿Qué significa Ñawikunay nanachkawan?", "opts": ["Me duele el ojo", "Mis ojos me están doliendo", "Te duele el ojo", "Me duele la espalda"], "ans": "Mis ojos me están doliendo"}, {"id": 84, "section": "mc", "q": "¿Significado de Kutimunanchikkama?", "opts": ["Hasta nuestro retorno", "Hasta la noche", "Hasta otra ocasión", "Hasta pasado mañana"], "ans": "Hasta nuestro retorno"}, {"id": 85, "section": "mc", "q": "¿Qué palabra designa al \"esposo\"?", "opts": ["Warmi", "Qusa", "Tulqa", "Qhari"], "ans": "Qusa"}, {"id": 86, "section": "mc", "q": "En Puñuna patapi tusun, ¿qué significa?", "opts": ["Duerme en la cama", "Baila encima de la cama", "Salta sobre la mesa", "Vive en la casa"], "ans": "Baila encima de la cama"}, {"id": 87, "section": "mc", "q": "¿Qué parte del cuerpo humano es Takillpa?", "opts": ["Rodilla", "Pantorrilla", "Talón", "Uña"], "ans": "Talón"}, {"id": 88, "section": "mc", "q": "¿Cómo se traduce Rumiykichik?", "opts": ["Mi piedra", "Su piedra (de ustedes)", "Nuestra piedra", "Sus piedras (de ellos)"], "ans": "Su piedra (de ustedes)"}, {"id": 89, "section": "mc", "q": "¿Qué significa Waliqllachu?", "opts": ["¿Cómo estás?", "¿Estás bien nomás?", "¿Y usted?", "¿De dónde eres?"], "ans": "¿Estás bien nomás?"}, {"id": 90, "section": "mc", "q": "¿Traducción de Kiruwan mikhunchik?", "opts": ["Vivimos con pan", "Comemos con los dientes", "Vemos con los ojos", "Hablamos con la lengua"], "ans": "Comemos con los dientes"}, {"id": 91, "section": "mc", "q": "¿Qué número representa Chunka tawayuq?", "opts": ["11", "14", "40", "41"], "ans": "14"}, {"id": 92, "section": "mc", "q": "¿\"Hermana del hermano\" (varón a mujer)?", "opts": ["Ñaña", "Pana", "Tura", "Ususi"], "ans": "Pana"}, {"id": 93, "section": "mc", "q": "¿Qué significa Intichaykama?", "opts": ["Hasta otro día", "Hasta el domingo", "Hasta mañana", "Hasta el próximo mes"], "ans": "Hasta el domingo"}, {"id": 94, "section": "mc", "q": "¿Jaqay waynaqa wawajina lat'an?", "opts": ["Ese perro come como gente", "Aquel joven gatea como un niño", "Aquel hombre trabaja", "Este joven juega"], "ans": "Aquel joven gatea como un niño"}, {"id": 95, "section": "mc", "q": "¿Término anatómico para \"Seso\"?", "opts": ["Ñuqtun", "Mat'i", "Sunqu", "Pupu"], "ans": "Ñuqtun"}, {"id": 96, "section": "mc", "q": "¿Qué significa Mana allinchu kachkani?", "opts": ["Estoy muy bien", "No estoy muy bien", "Estoy feliz", "Estoy cansado"], "ans": "No estoy muy bien"}, {"id": 97, "section": "mc", "q": "¿Cuál es la traducción de Mayunku?", "opts": ["Nuestro río", "Su río (de ellos)", "Mi río", "Tu río"], "ans": "Su río (de ellos)"}, {"id": 98, "section": "mc", "q": "¿Palabra para \"anciano\" o \"viejo\"?", "opts": ["Paya", "Machu", "Wayna", "Achachi"], "ans": "Machu"}, {"id": 99, "section": "mc", "q": "¿\"La chala es de maíz\" en quechua?", "opts": ["Chhallaqa saramanta", "T'antawan kawsanchik", "Sarawan mikhunchik", "Chhallaqa sarapaq"], "ans": "Chhallaqa saramanta"}, {"id": 100, "section": "mc", "q": "¿Qué significa Chakiyki nanachkasunki?", "opts": ["Me duele el pie", "Tu pie te está doliendo", "Tu cabeza te duele", "¿Te duele el pie?"], "ans": "Tu pie te está doliendo"}, {"id": 101, "section": "fill", "q": "Para decir \"Con la casa\" se añade a Wasi el sufijo instrumental _______________", "ans": "-wan", "accept": ["-wan", "wan"]}, {"id": 102, "section": "fill", "q": "El saludo \"Buenas noches\" en quechua se dice Sumaq tuta o Sumaq _______________", "ans": "ch'isi", "accept": ["ch'isi", "chisi", "ch'isiyay"]}, {"id": 103, "section": "fill", "q": "La palabra interrogativa que significa \"¿Dónde?\" es _______________", "ans": "Maypi", "accept": ["may", "maypi", "maytaq", "maypitaq"]}, {"id": 104, "section": "fill", "q": "El color rojo se dice Puka y el color blanco se dice _______________", "ans": "Yuraq", "accept": ["yuraq"]}, {"id": 105, "section": "fill", "q": "Para expresar \"Yo camino\" se conjuga el verbo como Ñuqa _______________", "ans": "purini", "accept": ["purini"]}, {"id": 106, "section": "fill", "q": "En el vocabulario familiar, el padre es Tata y el abuelo es _______________ tata", "ans": "Jatun", "accept": ["jatun", "hatun"]}, {"id": 107, "section": "fill", "q": "La palabra que significa \"Gracias\" (de origen nativo corto) es _______________", "ans": "Pachi", "accept": ["pachi", "añay", "sulpayki"]}, {"id": 108, "section": "fill", "q": "El número siete en quechua se escribe _______________", "ans": "Qanchis", "accept": ["qanchis"]}, {"id": 109, "section": "fill", "q": "Para preguntar \"¿Cuál es tu nombre?\" se dice Imataq _______________?", "ans": "sutiyki", "accept": ["sutiyki"]}, {"id": 110, "section": "fill", "q": "La parte del cuerpo llamada \"corazón\" en quechua es _______________", "ans": "Sunqu", "accept": ["sunqu"]}, {"id": 111, "section": "fill", "q": "El pronombre personal que significa \"Ustedes\" es _______________", "ans": "Qamkuna", "accept": ["qamkuna", "qankuna"]}, {"id": 112, "section": "fill", "q": "La despedida \"Hasta mañana\" se dice Q'ayakama o _______________", "ans": "Paqarinkama", "accept": ["paqarinkama"]}, {"id": 113, "section": "fill", "q": "El estado de ánimo \"feliz\" se expresa con la palabra _______________", "ans": "Kusisqa", "accept": ["kusisqa"]}, {"id": 114, "section": "fill", "q": "Para indicar \"De mí\" o \"Desde mí\", al pronombre Ñuqa se le agrega el sufijo _______________", "ans": "-manta", "accept": ["-manta", "manta"]}, {"id": 115, "section": "fill", "q": "La palabra que designa al \"hijo varón\" de los padres es _______________", "ans": "Churi", "accept": ["churi"]}, {"id": 116, "section": "fill", "q": "El color negro en quechua se denomina _______________", "ans": "Yana", "accept": ["yana"]}, {"id": 117, "section": "fill", "q": "En anatomía, \"mano\" es Maki y \"codo\" es Maki _______________", "ans": "muqu", "accept": ["muqu"]}, {"id": 118, "section": "fill", "q": "La oración \"Voy a Punata\" se traduce como Punataman _______________", "ans": "rini", "accept": ["rini", "richkani"]}, {"id": 119, "section": "fill", "q": "El adjetivo demostrativo que significa \"este\" o \"esta\" es _______________", "ans": "Kay", "accept": ["kay"]}, {"id": 120, "section": "fill", "q": "Para decir \"Por él\" se une el pronombre Pay con el sufijo causal _______________", "ans": "-rayku", "accept": ["-rayku", "rayku"]}, {"id": 121, "section": "fill", "q": "La palabra que significa \"triste\" es _______________", "ans": "Llakisqa", "accept": ["llakisqa"]}, {"id": 122, "section": "fill", "q": "En el sistema numérico, cien se dice Pachak y mil se dice _______________", "ans": "Waranqa", "accept": ["waranqa"]}, {"id": 123, "section": "fill", "q": "La expresión \"Está bien\" (de aprobación) se dice Kusa _______________", "ans": "kachkan", "accept": ["kachkan", "ari", "kachun", "puni"]}, {"id": 124, "section": "fill", "q": "El término que designa a la \"mujer\" es _______________", "ans": "Warmi", "accept": ["warmi"]}, {"id": 125, "section": "fill", "q": "Para decir \"Mi casa\" se añade el sufijo posesivo -y a la raíz _______________", "ans": "Wasi", "accept": ["wasi"]}, {"id": 126, "section": "fill", "q": "La palabra interrogativa que significa \"¿Quién?\" es _______________", "ans": "Pi", "accept": ["pi", "pitaq"]}, {"id": 127, "section": "fill", "q": "El color azul se escribe en quechua como _______________", "ans": "Anqas", "accept": ["anqas"]}, {"id": 128, "section": "fill", "q": "En la familia, la \"hija\" mujer se denomina _______________", "ans": "Ususi", "accept": ["ususi"]}, {"id": 129, "section": "fill", "q": "Para expresar \"Tú caminas\" se dice Qam _______________", "ans": "purinki", "accept": ["purinki"]}, {"id": 130, "section": "fill", "q": "La parte del cuerpo llamada \"nariz\" en quechua es _______________", "ans": "Sinqa", "accept": ["sinqa"]}, {"id": 131, "section": "fill", "q": "La despedida \"Hasta la noche\" se construye como _______________", "ans": "Ch'isikama", "accept": ["ch'isikama", "chisikama", "tutakama"]}, {"id": 132, "section": "fill", "q": "El número cinco en quechua se escribe _______________", "ans": "Phichqa", "accept": ["phichqa", "phisqa", "pichqa"]}, {"id": 133, "section": "fill", "q": "La palabra que significa \"jovencita\" es _______________", "ans": "Sipas", "accept": ["sipas"]}, {"id": 134, "section": "fill", "q": "Para preguntar \"¿Cómo?\" se utiliza la palabra interrogativa _______________", "ans": "Imayna", "accept": ["imayna", "imaynataq"]}, {"id": 135, "section": "fill", "q": "En la frase \"Vivimos con pan\", \"pan\" se traduce como _______________", "ans": "T'anta", "accept": ["t'anta", "tanta"]}, {"id": 136, "section": "fill", "q": "La palabra que designa al \"hombre\" o \"varón\" es _______________", "ans": "Qhari", "accept": ["qhari"]}, {"id": 137, "section": "fill", "q": "El término anatómico que significa \"espalda\" es _______________", "ans": "Wasa", "accept": ["wasa"]}, {"id": 138, "section": "fill", "q": "Para decir \"Su mujer (de él)\" se añade el sufijo posesivo -n formando la palabra _______________", "ans": "Warmin", "accept": ["warmin"]}, {"id": 139, "section": "fill", "q": "La pregunta \"¿Cómo estás?\" se formula como Imaynalla _______________?", "ans": "kachkanki", "accept": ["kachkanki", "kanki"]}, {"id": 140, "section": "fill", "q": "El color verde en quechua se escribe _______________", "ans": "Q'umir", "accept": ["q'umir", "qumir"]}, {"id": 141, "section": "fill", "q": "La palabra que significa \"persona\" o \"ser humano\" es _______________", "ans": "Runa", "accept": ["runa"]}, {"id": 142, "section": "fill", "q": "En el cuerpo humano, \"diente\" se dice _______________", "ans": "Kiru", "accept": ["kiru"]}, {"id": 143, "section": "fill", "q": "La expresión \"Por favor vení\" se traduce en una sola palabra como _______________", "ans": "Jamuriy", "accept": ["jamuriy", "hamuriy"]}, {"id": 144, "section": "fill", "q": "El pronombre personal \"Ellos\" o \"Ellas\" es _______________", "ans": "Paykuna", "accept": ["paykuna"]}, {"id": 145, "section": "fill", "q": "Para indicar \"Para usted\", a Qam se le agrega el sufijo _______________", "ans": "-paq", "accept": ["-paq", "paq"]}, {"id": 146, "section": "fill", "q": "La palabra que significa \"lengua\" (órgano bucal) es _______________", "ans": "Qallu", "accept": ["qallu"]}, {"id": 147, "section": "fill", "q": "El número once (11) en quechua se escribe Chunka _______________", "ans": "jukniyuq", "accept": ["jukniyuq", "hukniyuq"]}, {"id": 148, "section": "fill", "q": "La palabra que significa \"pequeño\" (referido a crías o niños) es _______________", "ans": "Uña", "accept": ["uña", "juch'uy"]}, {"id": 149, "section": "fill", "q": "Para preguntar \"¿Para qué?\" se emplea el interrogativo _______________", "ans": "Imapaq", "accept": ["imapaq", "imapaqtaq"]}, {"id": 150, "section": "fill", "q": "La oración \"Llegó hasta el río\" se traduce como Mayukama _______________", "ans": "chayarqan", "accept": ["chayarqan", "chayarqa", "chayamurqan", "chayamurqa", "chayan"]}, {"id": 151, "section": "match", "block": 1, "blockTitle": "Bloque 1: Sufijos con Wasi", "q": "Wasiman", "opts": [{"key": "A", "text": "Hasta la casa"}, {"key": "B", "text": "Como la casa"}, {"key": "C", "text": "A la casa"}, {"key": "D", "text": "Desde la casa"}, {"key": "E", "text": "Para la casa"}], "ans": "A la casa", "ansKey": "C"}, {"id": 152, "section": "match", "block": 1, "blockTitle": "Bloque 1: Sufijos con Wasi", "q": "Wasipaq", "opts": [{"key": "A", "text": "Hasta la casa"}, {"key": "B", "text": "Como la casa"}, {"key": "C", "text": "A la casa"}, {"key": "D", "text": "Desde la casa"}, {"key": "E", "text": "Para la casa"}], "ans": "Para la casa", "ansKey": "E"}, {"id": 153, "section": "match", "block": 1, "blockTitle": "Bloque 1: Sufijos con Wasi", "q": "Wasijina", "opts": [{"key": "A", "text": "Hasta la casa"}, {"key": "B", "text": "Como la casa"}, {"key": "C", "text": "A la casa"}, {"key": "D", "text": "Desde la casa"}, {"key": "E", "text": "Para la casa"}], "ans": "Como la casa", "ansKey": "B"}, {"id": 154, "section": "match", "block": 1, "blockTitle": "Bloque 1: Sufijos con Wasi", "q": "Wasikama", "opts": [{"key": "A", "text": "Hasta la casa"}, {"key": "B", "text": "Como la casa"}, {"key": "C", "text": "A la casa"}, {"key": "D", "text": "Desde la casa"}, {"key": "E", "text": "Para la casa"}], "ans": "Hasta la casa", "ansKey": "A"}, {"id": 155, "section": "match", "block": 1, "blockTitle": "Bloque 1: Sufijos con Wasi", "q": "Wasimanta", "opts": [{"key": "A", "text": "Hasta la casa"}, {"key": "B", "text": "Como la casa"}, {"key": "C", "text": "A la casa"}, {"key": "D", "text": "Desde la casa"}, {"key": "E", "text": "Para la casa"}], "ans": "Desde la casa", "ansKey": "D"}, {"id": 156, "section": "match", "block": 2, "blockTitle": "Bloque 2: Anatomía I", "q": "Mat'i", "opts": [{"key": "A", "text": "Mejilla"}, {"key": "B", "text": "Nuca"}, {"key": "C", "text": "Frente"}, {"key": "D", "text": "Axila"}, {"key": "E", "text": "Oreja"}], "ans": "Frente", "ansKey": "C"}, {"id": 157, "section": "match", "block": 2, "blockTitle": "Bloque 2: Anatomía I", "q": "Ninri", "opts": [{"key": "A", "text": "Mejilla"}, {"key": "B", "text": "Nuca"}, {"key": "C", "text": "Frente"}, {"key": "D", "text": "Axila"}, {"key": "E", "text": "Oreja"}], "ans": "Oreja", "ansKey": "E"}, {"id": 158, "section": "match", "block": 2, "blockTitle": "Bloque 2: Anatomía I", "q": "Ch'apa", "opts": [{"key": "A", "text": "Mejilla"}, {"key": "B", "text": "Nuca"}, {"key": "C", "text": "Frente"}, {"key": "D", "text": "Axila"}, {"key": "E", "text": "Oreja"}], "ans": "Mejilla", "ansKey": "A"}, {"id": 159, "section": "match", "block": 2, "blockTitle": "Bloque 2: Anatomía I", "q": "Much'u", "opts": [{"key": "A", "text": "Mejilla"}, {"key": "B", "text": "Nuca"}, {"key": "C", "text": "Frente"}, {"key": "D", "text": "Axila"}, {"key": "E", "text": "Oreja"}], "ans": "Nuca", "ansKey": "B"}, {"id": 160, "section": "match", "block": 2, "blockTitle": "Bloque 2: Anatomía I", "q": "Wallak'u", "opts": [{"key": "A", "text": "Mejilla"}, {"key": "B", "text": "Nuca"}, {"key": "C", "text": "Frente"}, {"key": "D", "text": "Axila"}, {"key": "E", "text": "Oreja"}], "ans": "Axila", "ansKey": "D"}, {"id": 161, "section": "match", "block": 3, "blockTitle": "Bloque 3: Familia y Personas", "q": "Tiyu", "opts": [{"key": "A", "text": "Compañero muy cercano"}, {"key": "B", "text": "Anciana"}, {"key": "C", "text": "Tío"}, {"key": "D", "text": "Chica / Muchacha"}, {"key": "E", "text": "Joven (varón)"}], "ans": "Tío", "ansKey": "C"}, {"id": 162, "section": "match", "block": 3, "blockTitle": "Bloque 3: Familia y Personas", "q": "Wayna", "opts": [{"key": "A", "text": "Compañero muy cercano"}, {"key": "B", "text": "Anciana"}, {"key": "C", "text": "Tío"}, {"key": "D", "text": "Chica / Muchacha"}, {"key": "E", "text": "Joven (varón)"}], "ans": "Joven (varón)", "ansKey": "E"}, {"id": 163, "section": "match", "block": 3, "blockTitle": "Bloque 3: Familia y Personas", "q": "Imilla", "opts": [{"key": "A", "text": "Compañero muy cercano"}, {"key": "B", "text": "Anciana"}, {"key": "C", "text": "Tío"}, {"key": "D", "text": "Chica / Muchacha"}, {"key": "E", "text": "Joven (varón)"}], "ans": "Chica / Muchacha", "ansKey": "D"}, {"id": 164, "section": "match", "block": 3, "blockTitle": "Bloque 3: Familia y Personas", "q": "Khumpa", "opts": [{"key": "A", "text": "Compañero muy cercano"}, {"key": "B", "text": "Anciana"}, {"key": "C", "text": "Tío"}, {"key": "D", "text": "Chica / Muchacha"}, {"key": "E", "text": "Joven (varón)"}], "ans": "Compañero muy cercano", "ansKey": "A"}, {"id": 165, "section": "match", "block": 3, "blockTitle": "Bloque 3: Familia y Personas", "q": "Paya", "opts": [{"key": "A", "text": "Compañero muy cercano"}, {"key": "B", "text": "Anciana"}, {"key": "C", "text": "Tío"}, {"key": "D", "text": "Chica / Muchacha"}, {"key": "E", "text": "Joven (varón)"}], "ans": "Anciana", "ansKey": "B"}, {"id": 166, "section": "match", "block": 4, "blockTitle": "Bloque 4: Conjugación Verbal", "q": "Pay purin", "opts": [{"key": "A", "text": "Ellos/ellas están cantando"}, {"key": "B", "text": "Él/ella está cantando"}, {"key": "C", "text": "Él/ella camina"}, {"key": "D", "text": "Ellos/ellas caminan"}, {"key": "E", "text": "Nosotros caminamos (inclusivo)"}], "ans": "Él/ella camina", "ansKey": "C"}, {"id": 167, "section": "match", "block": 4, "blockTitle": "Bloque 4: Conjugación Verbal", "q": "Ñuqanchik purinchik", "opts": [{"key": "A", "text": "Ellos/ellas están cantando"}, {"key": "B", "text": "Él/ella está cantando"}, {"key": "C", "text": "Él/ella camina"}, {"key": "D", "text": "Ellos/ellas caminan"}, {"key": "E", "text": "Nosotros caminamos (inclusivo)"}], "ans": "Nosotros caminamos (inclusivo)", "ansKey": "E"}, {"id": 168, "section": "match", "block": 4, "blockTitle": "Bloque 4: Conjugación Verbal", "q": "Paykuna purinku", "opts": [{"key": "A", "text": "Ellos/ellas están cantando"}, {"key": "B", "text": "Él/ella está cantando"}, {"key": "C", "text": "Él/ella camina"}, {"key": "D", "text": "Ellos/ellas caminan"}, {"key": "E", "text": "Nosotros caminamos (inclusivo)"}], "ans": "Ellos/ellas caminan", "ansKey": "D"}, {"id": 169, "section": "match", "block": 4, "blockTitle": "Bloque 4: Conjugación Verbal", "q": "Pay takichkan", "opts": [{"key": "A", "text": "Ellos/ellas están cantando"}, {"key": "B", "text": "Él/ella está cantando"}, {"key": "C", "text": "Él/ella camina"}, {"key": "D", "text": "Ellos/ellas caminan"}, {"key": "E", "text": "Nosotros caminamos (inclusivo)"}], "ans": "Él/ella está cantando", "ansKey": "B"}, {"id": 170, "section": "match", "block": 4, "blockTitle": "Bloque 4: Conjugación Verbal", "q": "Paykuna takichkanku", "opts": [{"key": "A", "text": "Ellos/ellas están cantando"}, {"key": "B", "text": "Él/ella está cantando"}, {"key": "C", "text": "Él/ella camina"}, {"key": "D", "text": "Ellos/ellas caminan"}, {"key": "E", "text": "Nosotros caminamos (inclusivo)"}], "ans": "Ellos/ellas están cantando", "ansKey": "A"}, {"id": 171, "section": "match", "block": 5, "blockTitle": "Bloque 5: Colores", "q": "Uqi", "opts": [{"key": "A", "text": "Amarillo"}, {"key": "B", "text": "Granulado"}, {"key": "C", "text": "Gris"}, {"key": "D", "text": "Café"}, {"key": "E", "text": "Blanco"}], "ans": "Gris", "ansKey": "C"}, {"id": 172, "section": "match", "block": 5, "blockTitle": "Bloque 5: Colores", "q": "Q'illu", "opts": [{"key": "A", "text": "Amarillo"}, {"key": "B", "text": "Granulado"}, {"key": "C", "text": "Gris"}, {"key": "D", "text": "Café"}, {"key": "E", "text": "Blanco"}], "ans": "Amarillo", "ansKey": "A"}, {"id": 173, "section": "match", "block": 5, "blockTitle": "Bloque 5: Colores", "q": "Ch'iqchi", "opts": [{"key": "A", "text": "Amarillo"}, {"key": "B", "text": "Granulado"}, {"key": "C", "text": "Gris"}, {"key": "D", "text": "Café"}, {"key": "E", "text": "Blanco"}], "ans": "Granulado", "ansKey": "B"}, {"id": 174, "section": "match", "block": 5, "blockTitle": "Bloque 5: Colores", "q": "Yuraq", "opts": [{"key": "A", "text": "Amarillo"}, {"key": "B", "text": "Granulado"}, {"key": "C", "text": "Gris"}, {"key": "D", "text": "Café"}, {"key": "E", "text": "Blanco"}], "ans": "Blanco", "ansKey": "E"}, {"id": 175, "section": "match", "block": 5, "blockTitle": "Bloque 5: Colores", "q": "Ch'umpi", "opts": [{"key": "A", "text": "Amarillo"}, {"key": "B", "text": "Granulado"}, {"key": "C", "text": "Gris"}, {"key": "D", "text": "Café"}, {"key": "E", "text": "Blanco"}], "ans": "Café", "ansKey": "D"}, {"id": 176, "section": "match", "block": 6, "blockTitle": "Bloque 6: Números", "q": "Juk", "opts": [{"key": "A", "text": "Ocho"}, {"key": "B", "text": "Seis"}, {"key": "C", "text": "Diez"}, {"key": "D", "text": "Uno"}, {"key": "E", "text": "Tres"}], "ans": "Uno", "ansKey": "D"}, {"id": 177, "section": "match", "block": 6, "blockTitle": "Bloque 6: Números", "q": "Kimsa", "opts": [{"key": "A", "text": "Ocho"}, {"key": "B", "text": "Seis"}, {"key": "C", "text": "Diez"}, {"key": "D", "text": "Uno"}, {"key": "E", "text": "Tres"}], "ans": "Tres", "ansKey": "E"}, {"id": 178, "section": "match", "block": 6, "blockTitle": "Bloque 6: Números", "q": "Suqta", "opts": [{"key": "A", "text": "Ocho"}, {"key": "B", "text": "Seis"}, {"key": "C", "text": "Diez"}, {"key": "D", "text": "Uno"}, {"key": "E", "text": "Tres"}], "ans": "Seis", "ansKey": "B"}, {"id": 179, "section": "match", "block": 6, "blockTitle": "Bloque 6: Números", "q": "Pusaq", "opts": [{"key": "A", "text": "Ocho"}, {"key": "B", "text": "Seis"}, {"key": "C", "text": "Diez"}, {"key": "D", "text": "Uno"}, {"key": "E", "text": "Tres"}], "ans": "Ocho", "ansKey": "A"}, {"id": 180, "section": "match", "block": 6, "blockTitle": "Bloque 6: Números", "q": "Chunka", "opts": [{"key": "A", "text": "Ocho"}, {"key": "B", "text": "Seis"}, {"key": "C", "text": "Diez"}, {"key": "D", "text": "Uno"}, {"key": "E", "text": "Tres"}], "ans": "Diez", "ansKey": "C"}, {"id": 181, "section": "match", "block": 7, "blockTitle": "Bloque 7: Saludos y Expresiones", "q": "Sumaq p'unchay", "opts": [{"key": "A", "text": "Que así sea"}, {"key": "B", "text": "Hasta otra ocasión"}, {"key": "C", "text": "Buenos días"}, {"key": "D", "text": "Estoy bien"}, {"key": "E", "text": "Hasta luego / Hasta pronto"}], "ans": "Buenos días", "ansKey": "C"}, {"id": 182, "section": "match", "block": 7, "blockTitle": "Bloque 7: Saludos y Expresiones", "q": "Allillan kachkani", "opts": [{"key": "A", "text": "Que así sea"}, {"key": "B", "text": "Hasta otra ocasión"}, {"key": "C", "text": "Buenos días"}, {"key": "D", "text": "Estoy bien"}, {"key": "E", "text": "Hasta luego / Hasta pronto"}], "ans": "Estoy bien", "ansKey": "D"}, {"id": 183, "section": "match", "block": 7, "blockTitle": "Bloque 7: Saludos y Expresiones", "q": "Wakkama", "opts": [{"key": "A", "text": "Que así sea"}, {"key": "B", "text": "Hasta otra ocasión"}, {"key": "C", "text": "Buenos días"}, {"key": "D", "text": "Estoy bien"}, {"key": "E", "text": "Hasta luego / Hasta pronto"}], "ans": "Hasta otra ocasión", "ansKey": "B"}, {"id": 184, "section": "match", "block": 7, "blockTitle": "Bloque 7: Saludos y Expresiones", "q": "Jina kachun", "opts": [{"key": "A", "text": "Que así sea"}, {"key": "B", "text": "Hasta otra ocasión"}, {"key": "C", "text": "Buenos días"}, {"key": "D", "text": "Estoy bien"}, {"key": "E", "text": "Hasta luego / Hasta pronto"}], "ans": "Que así sea", "ansKey": "A"}, {"id": 185, "section": "match", "block": 7, "blockTitle": "Bloque 7: Saludos y Expresiones", "q": "Tinkunakama", "opts": [{"key": "A", "text": "Que así sea"}, {"key": "B", "text": "Hasta otra ocasión"}, {"key": "C", "text": "Buenos días"}, {"key": "D", "text": "Estoy bien"}, {"key": "E", "text": "Hasta luego / Hasta pronto"}], "ans": "Hasta luego / Hasta pronto", "ansKey": "E"}, {"id": 186, "section": "match", "block": 8, "blockTitle": "Bloque 8: Anatomía II", "q": "Ruk'ana", "opts": [{"key": "A", "text": "Ombligo"}, {"key": "B", "text": "Dedo"}, {"key": "C", "text": "Uña"}, {"key": "D", "text": "Sudor"}, {"key": "E", "text": "Pantorrilla"}], "ans": "Dedo", "ansKey": "B"}, {"id": 187, "section": "match", "block": 8, "blockTitle": "Bloque 8: Anatomía II", "q": "Pupu", "opts": [{"key": "A", "text": "Ombligo"}, {"key": "B", "text": "Dedo"}, {"key": "C", "text": "Uña"}, {"key": "D", "text": "Sudor"}, {"key": "E", "text": "Pantorrilla"}], "ans": "Ombligo", "ansKey": "A"}, {"id": 188, "section": "match", "block": 8, "blockTitle": "Bloque 8: Anatomía II", "q": "T'usu", "opts": [{"key": "A", "text": "Ombligo"}, {"key": "B", "text": "Dedo"}, {"key": "C", "text": "Uña"}, {"key": "D", "text": "Sudor"}, {"key": "E", "text": "Pantorrilla"}], "ans": "Pantorrilla", "ansKey": "E"}, {"id": 189, "section": "match", "block": 8, "blockTitle": "Bloque 8: Anatomía II", "q": "Sillu", "opts": [{"key": "A", "text": "Ombligo"}, {"key": "B", "text": "Dedo"}, {"key": "C", "text": "Uña"}, {"key": "D", "text": "Sudor"}, {"key": "E", "text": "Pantorrilla"}], "ans": "Uña", "ansKey": "C"}, {"id": 190, "section": "match", "block": 8, "blockTitle": "Bloque 8: Anatomía II", "q": "Jump'i", "opts": [{"key": "A", "text": "Ombligo"}, {"key": "B", "text": "Dedo"}, {"key": "C", "text": "Uña"}, {"key": "D", "text": "Sudor"}, {"key": "E", "text": "Pantorrilla"}], "ans": "Sudor", "ansKey": "D"}, {"id": 191, "section": "match", "block": 9, "blockTitle": "Bloque 9: Pronombres e Interrogativos", "q": "Ima", "opts": [{"key": "A", "text": "Cuál"}, {"key": "B", "text": "Qué"}, {"key": "C", "text": "Aquel, aquella"}, {"key": "D", "text": "Ese, esa"}, {"key": "E", "text": "Tú"}], "ans": "Qué", "ansKey": "B"}, {"id": 192, "section": "match", "block": 9, "blockTitle": "Bloque 9: Pronombres e Interrogativos", "q": "Mayqin", "opts": [{"key": "A", "text": "Cuál"}, {"key": "B", "text": "Qué"}, {"key": "C", "text": "Aquel, aquella"}, {"key": "D", "text": "Ese, esa"}, {"key": "E", "text": "Tú"}], "ans": "Cuál", "ansKey": "A"}, {"id": 193, "section": "match", "block": 9, "blockTitle": "Bloque 9: Pronombres e Interrogativos", "q": "Chay", "opts": [{"key": "A", "text": "Cuál"}, {"key": "B", "text": "Qué"}, {"key": "C", "text": "Aquel, aquella"}, {"key": "D", "text": "Ese, esa"}, {"key": "E", "text": "Tú"}], "ans": "Ese, esa", "ansKey": "D"}, {"id": 194, "section": "match", "block": 9, "blockTitle": "Bloque 9: Pronombres e Interrogativos", "q": "Jaqay", "opts": [{"key": "A", "text": "Cuál"}, {"key": "B", "text": "Qué"}, {"key": "C", "text": "Aquel, aquella"}, {"key": "D", "text": "Ese, esa"}, {"key": "E", "text": "Tú"}], "ans": "Aquel, aquella", "ansKey": "C"}, {"id": 195, "section": "match", "block": 9, "blockTitle": "Bloque 9: Pronombres e Interrogativos", "q": "Qam", "opts": [{"key": "A", "text": "Cuál"}, {"key": "B", "text": "Qué"}, {"key": "C", "text": "Aquel, aquella"}, {"key": "D", "text": "Ese, esa"}, {"key": "E", "text": "Tú"}], "ans": "Tú", "ansKey": "E"}, {"id": 196, "section": "match", "block": 10, "blockTitle": "Bloque 10: Oraciones", "q": "Clizamanta jamun", "opts": [{"key": "A", "text": "Trabaja por mi hijo"}, {"key": "B", "text": "Viene de Cliza"}, {"key": "C", "text": "Vendrás hasta la casa"}, {"key": "D", "text": "Come como perro"}, {"key": "E", "text": "Sofía baila con su madre"}], "ans": "Viene de Cliza", "ansKey": "B"}, {"id": 197, "section": "match", "block": 10, "blockTitle": "Bloque 10: Oraciones", "q": "Sofíaqa mamanwan tusun", "opts": [{"key": "A", "text": "Trabaja por mi hijo"}, {"key": "B", "text": "Viene de Cliza"}, {"key": "C", "text": "Vendrás hasta la casa"}, {"key": "D", "text": "Come como perro"}, {"key": "E", "text": "Sofía baila con su madre"}], "ans": "Sofía baila con su madre", "ansKey": "E"}, {"id": 198, "section": "match", "block": 10, "blockTitle": "Bloque 10: Oraciones", "q": "Wawayrayku llamk'ani", "opts": [{"key": "A", "text": "Trabaja por mi hijo"}, {"key": "B", "text": "Viene de Cliza"}, {"key": "C", "text": "Vendrás hasta la casa"}, {"key": "D", "text": "Come como perro"}, {"key": "E", "text": "Sofía baila con su madre"}], "ans": "Trabaja por mi hijo", "ansKey": "A"}, {"id": 199, "section": "match", "block": 10, "blockTitle": "Bloque 10: Oraciones", "q": "Wasikama jamunki", "opts": [{"key": "A", "text": "Trabaja por mi hijo"}, {"key": "B", "text": "Viene de Cliza"}, {"key": "C", "text": "Vendrás hasta la casa"}, {"key": "D", "text": "Come como perro"}, {"key": "E", "text": "Sofía baila con su madre"}], "ans": "Vendrás hasta la casa", "ansKey": "C"}, {"id": 200, "section": "match", "block": 10, "blockTitle": "Bloque 10: Oraciones", "q": "Allqujina mikhun", "opts": [{"key": "A", "text": "Trabaja por mi hijo"}, {"key": "B", "text": "Viene de Cliza"}, {"key": "C", "text": "Vendrás hasta la casa"}, {"key": "D", "text": "Come como perro"}, {"key": "E", "text": "Sofía baila con su madre"}], "ans": "Come como perro", "ansKey": "D"}];
+
+    const SECTION_META = {
+      vf:    { label: "I. Falso y Verdadero", short: "Falso / Verdadero", badgeClass: "sec-vf" },
+      mc:    { label: "II. Selección Múltiple", short: "Selección Múltiple", badgeClass: "sec-mc" },
+      fill:  { label: "III. Complemento", short: "Complemento", badgeClass: "sec-fill" },
+      match: { label: "IV. Pareamiento", short: "Pareamiento", badgeClass: "sec-match" }
+    };
+
+    const STORAGE_KEY = "examen_quechua_historial_v1";
+
+    // Estado de la aplicación
+    let state = {
+      studentName: "",
+      examQuestions: [],
+      answers: {},
+      singleMode: false,
+      currentIndex: 0,
+      startTime: null,
+      timerInterval: null,
+      elapsedSeconds: 0,
+      lastReview: []
+    };
+
+    // Referencias DOM
+    const elScreenStart = document.getElementById("screen-start");
+    const elScreenExam = document.getElementById("screen-exam");
+    const elScreenResults = document.getElementById("screen-results");
+
+    const elStudentName = document.getElementById("student-name");
+    const elNumQuestions = document.getElementById("num-questions");
+    const elMaxQLabel = document.getElementById("max-q-label");
+    const elAvailableBadge = document.getElementById("available-badge");
+    const elStartError = document.getElementById("start-error");
+    const elQuestionsContainer = document.getElementById("questions-container");
+
+    // Utilidad Fisher-Yates
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Normalización para preguntas de complemento (Sección III)
+    function normalizeFillAnswer(str) {
+      return String(str || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[’‘`´]/g, "'")
+        .replace(/\s+/g, " ")
+        .replace(/[¿?¡!.,;:]/g, "");
+    }
+
+    function checkFillCorrect(userVal, q) {
+      const normUser = normalizeFillAnswer(userVal);
+      if (!normUser) return false;
+      const normUserNoHyphen = normUser.replace(/^-+/, "");
+      return q.accept.some(acc => {
+        const normAcc = normalizeFillAnswer(acc);
+        const normAccNoHyphen = normAcc.replace(/^-+/, "");
+        return normUser === normAcc || normUserNoHyphen === normAccNoHyphen;
+      });
+    }
+
+    function formatTime(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+    }
+
+    // ============================================================
+    // CONFIGURACIÓN INICIAL
+    // ============================================================
+    function getSelectedSections() {
+      return Array.from(document.querySelectorAll('input[name="sec"]:checked')).map(el => el.value);
+    }
+
+    function updateAvailableCount() {
+      const secs = getSelectedSections();
+      const pool = QUESTION_BANK.filter(q => secs.includes(q.section));
+      const count = pool.length;
+      elMaxQLabel.textContent = count;
+      elAvailableBadge.textContent = count + (count === 1 ? " pregunta disponible" : " preguntas disponibles");
+      elNumQuestions.max = Math.max(1, count);
+      if (parseInt(elNumQuestions.value, 10) > count && count > 0) {
+        elNumQuestions.value = count;
+      }
+      syncQuickNumButtons();
+    }
+
+    function syncQuickNumButtons() {
+      const val = parseInt(elNumQuestions.value, 10);
+      document.querySelectorAll("#quick-nums .chip-btn").forEach(btn => {
+        const n = parseInt(btn.dataset.n, 10);
+        btn.classList.toggle("active", n === val);
+      });
+    }
+
+    document.querySelectorAll('input[name="sec"]').forEach(cb => {
+      cb.addEventListener("change", updateAvailableCount);
+    });
+
+    elNumQuestions.addEventListener("input", syncQuickNumButtons);
+
+    document.querySelectorAll("#quick-nums .chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const maxVal = parseInt(elNumQuestions.max, 10) || 200;
+        const target = Math.min(parseInt(btn.dataset.n, 10), maxVal);
+        elNumQuestions.value = target;
+        syncQuickNumButtons();
+      });
+    });
+
+    document.getElementById("start-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      elStartError.style.display = "none";
+
+      const name = elStudentName.value.trim();
+      const secs = getSelectedSections();
+      const pool = QUESTION_BANK.filter(q => secs.includes(q.section));
+      const requestedN = parseInt(elNumQuestions.value, 10);
+
+      if (!name) {
+        showStartError("Por favor, ingrese el nombre completo del estudiante.");
+        elStudentName.focus();
+        return;
+      }
+      if (secs.length === 0) {
+        showStartError("Seleccione al menos una sección para generar el examen.");
+        return;
+      }
+      if (isNaN(requestedN) || requestedN < 1 || requestedN > pool.length) {
+        showStartError("Ingrese un número válido de preguntas entre 1 y " + pool.length + ".");
+        elNumQuestions.focus();
+        return;
+      }
+
+      const shuffleQ = document.getElementById("opt-shuffle-q").checked;
+      const shuffleOpts = document.getElementById("opt-shuffle-opts").checked;
+      const singleMode = document.getElementById("opt-single-mode").checked;
+
+      let chosen = shuffleQ ? shuffleArray(pool).slice(0, requestedN) : pool.slice(0, requestedN);
+
+      // Preparar copia de preguntas con opciones (mezcladas si corresponde)
+      const prepared = chosen.map((q, idx) => {
+        const item = { ...q, examNum: idx + 1 };
+        if (q.section === "mc") {
+          item.renderOpts = shuffleOpts ? shuffleArray(q.opts) : q.opts.slice();
+        } else if (q.section === "match") {
+          item.renderOpts = shuffleOpts ? shuffleArray(q.opts) : q.opts.slice();
+        }
+        return item;
+      });
+
+      startExam(name, prepared, singleMode);
+    });
+
+    function showStartError(msg) {
+      elStartError.textContent = msg;
+      elStartError.style.display = "block";
+    }
+
+    // ============================================================
+    // EJECUCIÓN DEL EXAMEN
+    // ============================================================
+    function startExam(name, preparedQuestions, singleMode) {
+      state.studentName = name;
+      state.examQuestions = preparedQuestions;
+      state.answers = {};
+      state.singleMode = singleMode;
+      state.currentIndex = 0;
+      state.startTime = Date.now();
+      state.elapsedSeconds = 0;
+
+      document.getElementById("bar-student").textContent = name;
+      elScreenStart.classList.add("hidden");
+      elScreenResults.classList.add("hidden");
+      elScreenExam.classList.remove("hidden");
+
+      document.getElementById("single-controls").classList.toggle("hidden", !singleMode);
+      document.getElementById("finish-bottom-card").classList.toggle("hidden", singleMode);
+
+      startTimer();
+      renderExam();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startTimer() {
+      clearInterval(state.timerInterval);
+      document.getElementById("bar-timer").textContent = "Tiempo: 00:00";
+      state.timerInterval = setInterval(() => {
+        state.elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+        document.getElementById("bar-timer").textContent = "Tiempo: " + formatTime(state.elapsedSeconds);
+      }, 1000);
+    }
+
+    function renderExam() {
+      if (state.singleMode) {
+        renderSingleQuestion();
+      } else {
+        elQuestionsContainer.innerHTML = state.examQuestions.map(q => buildQuestionCardHTML(q)).join("");
+        bindQuestionEvents();
+      }
+    }
+
+    function renderSingleQuestion() {
+      const q = state.examQuestions[state.currentIndex];
+      elQuestionsContainer.innerHTML = buildQuestionCardHTML(q);
+      bindQuestionEvents();
+
+      const total = state.examQuestions.length;
+      document.getElementById("single-counter").textContent = `Pregunta ${state.currentIndex + 1} de ${total}`;
+      document.getElementById("btn-prev-q").disabled = state.currentIndex === 0;
+      const nextBtn = document.getElementById("btn-next-q");
+      if (state.currentIndex === total - 1) {
+        nextBtn.textContent = "Finalizar y Calificar ✓";
+        nextBtn.className = "btn btn-success";
+      } else {
+        nextBtn.textContent = "Siguiente →";
+        nextBtn.className = "btn btn-primary";
+      }
+      renderNavDots();
+    }
+
+    function renderNavDots() {
+      const dotsWrap = document.getElementById("nav-dots");
+      dotsWrap.innerHTML = state.examQuestions.map((q, idx) => {
+        const ans = state.answers[q.id];
+        const hasAns = ans !== undefined && String(ans).trim() !== "";
+        const cls = ["dot-btn"];
+        if (hasAns) cls.push("answered");
+        if (idx === state.currentIndex) cls.push("current");
+        return `<button type="button" class="${cls.join(" ")}" data-goto="${idx}">${idx + 1}</button>`;
+      }).join("");
+
+      dotsWrap.querySelectorAll(".dot-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.currentIndex = parseInt(btn.dataset.goto, 10);
+          renderSingleQuestion();
+        });
+      });
+    }
+
+    function buildQuestionCardHTML(q) {
+      const meta = SECTION_META[q.section];
+      const currentVal = state.answers[q.id] || "";
+      const isAnswered = String(currentVal).trim() !== "";
+      let bodyHtml = "";
+
+      if (q.section === "vf") {
+        bodyHtml = `
+          <div class="q-text">${escapeHtml(q.q)}</div>
+          <div class="vf-group">
+            <button type="button" class="opt-btn ${currentVal === 'V' ? 'selected' : ''}" data-qid="${q.id}" data-val="V">
+              <span class="opt-key">V</span><span>Verdadero</span>
+            </button>
+            <button type="button" class="opt-btn ${currentVal === 'F' ? 'selected' : ''}" data-qid="${q.id}" data-val="F">
+              <span class="opt-key">F</span><span>Falso</span>
+            </button>
+          </div>`;
+      } else if (q.section === "mc") {
+        const letters = ["a", "b", "c", "d"];
+        const optsHtml = q.renderOpts.map((opt, idx) => `
+          <button type="button" class="opt-btn ${currentVal === opt ? 'selected' : ''}" data-qid="${q.id}" data-val="${escapeHtml(opt)}">
+            <span class="opt-key">${letters[idx]}</span><span>${escapeHtml(opt)}</span>
+          </button>
+        `).join("");
+        bodyHtml = `
+          <div class="q-text">${escapeHtml(q.q)}</div>
+          <div class="mc-grid">${optsHtml}</div>`;
+      } else if (q.section === "fill") {
+        bodyHtml = `
+          <div class="q-text">${escapeHtml(q.q)}</div>
+          <div class="q-sub">Escriba la palabra o sufijo que completa correctamente la oración:</div>
+          <div class="fill-wrap">
+            <input type="text" class="fill-input" data-qid="${q.id}" value="${escapeHtml(currentVal)}" placeholder="Escriba su respuesta en quechua..." autocomplete="off" spellcheck="false">
+            <div class="char-helper" title="Insertar carácter especial">
+              <button type="button" class="char-btn" data-insert="'" data-target="${q.id}">'</button>
+              <button type="button" class="char-btn" data-insert="ñ" data-target="${q.id}">ñ</button>
+              <button type="button" class="char-btn" data-insert="Ñ" data-target="${q.id}">Ñ</button>
+            </div>
+          </div>`;
+      } else if (q.section === "match") {
+        const letters = ["A", "B", "C", "D", "E"];
+        const optsHtml = q.renderOpts.map((opt, idx) => `
+          <button type="button" class="opt-btn ${currentVal === opt.text ? 'selected' : ''}" data-qid="${q.id}" data-val="${escapeHtml(opt.text)}">
+            <span class="opt-key">${letters[idx]}</span><span>${escapeHtml(opt.text)}</span>
+          </button>
+        `).join("");
+        bodyHtml = `
+          <div class="q-sub">Seleccione la equivalencia correcta (${escapeHtml(q.blockTitle)}):</div>
+          <div class="q-text" style="font-size:1.14rem; color:var(--primary-dark); font-weight:700;">${escapeHtml(q.q)}</div>
+          <div class="mc-grid">${optsHtml}</div>`;
+      }
+
+      return `
+        <article class="q-card ${isAnswered ? 'answered' : ''}" id="card-q-${q.id}">
+          <div class="q-header">
+            <span class="q-num">Pregunta ${q.examNum} <small style="color:var(--muted); font-weight:500;">(Banco #${q.id})</small></span>
+            <span class="sec-badge ${meta.badgeClass}">${meta.short}</span>
+          </div>
+          ${bodyHtml}
+        </article>`;
+    }
+
+    function bindQuestionEvents() {
+      // Botones de opción (VF, MC, Match)
+      elQuestionsContainer.querySelectorAll(".opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const qid = parseInt(btn.dataset.qid, 10);
+          const val = btn.dataset.val;
+          state.answers[qid] = val;
+
+          const card = document.getElementById("card-q-" + qid);
+          if (card) {
+            card.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            card.classList.add("answered");
+          }
+          updateProgress();
+          if (state.singleMode) renderNavDots();
+        });
+      });
+
+      // Campos de complemento
+      elQuestionsContainer.querySelectorAll(".fill-input").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const qid = parseInt(inp.dataset.qid, 10);
+          state.answers[qid] = inp.value;
+          const card = document.getElementById("card-q-" + qid);
+          if (card) {
+            card.classList.toggle("answered", inp.value.trim() !== "");
+          }
+          updateProgress();
+          if (state.singleMode) renderNavDots();
+        });
+      });
+
+      // Botones de caracteres especiales (' ñ Ñ)
+      elQuestionsContainer.querySelectorAll(".char-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const qid = btn.dataset.target;
+          const ch = btn.dataset.insert;
+          const inp = elQuestionsContainer.querySelector(`.fill-input[data-qid="${qid}"]`);
+          if (!inp) return;
+          const start = inp.selectionStart ?? inp.value.length;
+          const end = inp.selectionEnd ?? inp.value.length;
+          inp.value = inp.value.slice(0, start) + ch + inp.value.slice(end);
+          inp.focus();
+          inp.setSelectionRange(start + ch.length, start + ch.length);
+          inp.dispatchEvent(new Event("input"));
+        });
+      });
+    }
+
+    function updateProgress() {
+      const total = state.examQuestions.length;
+      let answered = 0;
+      state.examQuestions.forEach(q => {
+        const v = state.answers[q.id];
+        if (v !== undefined && String(v).trim() !== "") answered++;
+      });
+      document.getElementById("bar-progress").textContent = `Respondidas: ${answered} / ${total}`;
+      const pct = total > 0 ? (answered / total) * 100 : 0;
+      document.getElementById("progress-fill").style.width = pct.toFixed(1) + "%";
+    }
+
+    // Navegación modo 1 pregunta a la vez
+    document.getElementById("btn-prev-q").addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderSingleQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("btn-next-q").addEventListener("click", () => {
+      if (state.currentIndex < state.examQuestions.length - 1) {
+        state.currentIndex++;
+        renderSingleQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        confirmAndFinish();
+      }
+    });
+
+    document.getElementById("btn-finish-top").addEventListener("click", confirmAndFinish);
+    document.getElementById("btn-finish-bottom").addEventListener("click", confirmAndFinish);
+
+    document.getElementById("btn-cancel-exam").addEventListener("click", () => {
+      if (confirm("¿Desea salir del examen actual? Se perderán las respuestas en curso.")) {
+        clearInterval(state.timerInterval);
+        elScreenExam.classList.add("hidden");
+        elScreenStart.classList.remove("hidden");
+        renderSavedHistory();
+      }
+    });
+
+    function confirmAndFinish() {
+      const total = state.examQuestions.length;
+      const unanswered = state.examQuestions.filter(q => {
+        const v = state.answers[q.id];
+        return v === undefined || String(v).trim() === "";
+      }).length;
+
+      if (unanswered > 0) {
+        const msg = unanswered === 1
+          ? "Tiene 1 pregunta sin responder. ¿Desea finalizar y calificar de todos modos?"
+          : `Tiene ${unanswered} preguntas sin responder. ¿Desea finalizar y calificar de todos modos?`;
+        if (!confirm(msg)) return;
+      }
+      finishExam();
+    }
+
+    // ============================================================
+    // CALIFICACIÓN Y RESULTADOS
+    // ============================================================
+    function finishExam() {
+      clearInterval(state.timerInterval);
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      let emptyCount = 0;
+
+      const secStats = {
+        vf: { correct: 0, total: 0 },
+        mc: { correct: 0, total: 0 },
+        fill: { correct: 0, total: 0 },
+        match: { correct: 0, total: 0 }
+      };
+
+      const review = state.examQuestions.map(q => {
+        const rawUser = state.answers[q.id];
+        const userAns = rawUser !== undefined ? String(rawUser).trim() : "";
+        let isCorrect = false;
+        let isEmpty = userAns === "";
+
+        if (!isEmpty) {
+          if (q.section === "fill") {
+            isCorrect = checkFillCorrect(userAns, q);
+          } else {
+            isCorrect = userAns === q.ans;
+          }
+        }
+
+        secStats[q.section].total++;
+        if (isCorrect) {
+          correctCount++;
+          secStats[q.section].correct++;
+        } else if (isEmpty) {
+          emptyCount++;
+        } else {
+          wrongCount++;
+        }
+
+        let displayUser = isEmpty ? "(Sin responder)" : userAns;
+        let displayCorrect = q.ans;
+        if (q.section === "vf") {
+          if (!isEmpty) displayUser = userAns === "V" ? "V (Verdadero)" : "F (Falso)";
+          displayCorrect = q.ans === "V" ? "V (Verdadero)" : "F (Falso)";
+        }
+
+        return {
+          examNum: q.examNum,
+          id: q.id,
+          section: q.section,
+          qText: q.section === "match" ? `${q.q} (${q.blockTitle})` : q.q,
+          userAns: displayUser,
+          correctAns: displayCorrect,
+          isCorrect,
+          isEmpty
+        };
+      });
+
+      state.lastReview = review;
+
+      const total = state.examQuestions.length;
+      const pct = total > 0 ? (correctCount / total) * 100 : 0;
+      const pctText = pct.toFixed(1) + "%";
+      const passed = pct >= 51;
+
+      const nowStr = new Date().toLocaleString("es-BO", {
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit"
+      });
+
+      // Mostrar resumen
+      const circle = document.getElementById("res-circle");
+      circle.classList.remove("pass", "fail");
+      circle.classList.add(passed ? "pass" : "fail");
+      document.getElementById("res-pct").textContent = pctText;
+      document.getElementById("res-status-text").textContent = passed ? "APROBADO" : "REPROBADO";
+
+      document.getElementById("res-student").textContent = state.studentName;
+      document.getElementById("res-meta").textContent = `Fecha: ${nowStr}  •  Preguntas evaluadas: ${total}  •  Tiempo empleado: ${formatTime(state.elapsedSeconds)}`;
+
+      document.getElementById("stat-grade").textContent = pctText;
+      document.getElementById("stat-correct").textContent = `${correctCount} / ${total}`;
+      document.getElementById("stat-wrong").textContent = wrongCount;
+      document.getElementById("stat-empty").textContent = emptyCount;
+
+      // Desglose por sección
+      const secBody = document.getElementById("section-breakdown-body");
+      secBody.innerHTML = Object.keys(secStats)
+        .filter(k => secStats[k].total > 0)
+        .map(k => {
+          const s = secStats[k];
+          const sp = ((s.correct / s.total) * 100).toFixed(1) + "%";
+          return `
+            <tr>
+              <td><strong>${SECTION_META[k].label}</strong></td>
+              <td>${s.correct}</td>
+              <td>${s.total}</td>
+              <td><strong>${sp}</strong></td>
+            </tr>`;
+        }).join("");
+
+      // Guardar en historial local
+      saveAttemptToHistory({
+        date: nowStr,
+        student: state.studentName,
+        total,
+        correct: correctCount,
+        pct: pct.toFixed(1),
+        passed
+      });
+
+      // Renderizar historial detallado de respuestas
+      document.querySelectorAll(".filter-bar .chip-btn").forEach(b => b.classList.remove("active"));
+      document.querySelector('.filter-bar .chip-btn[data-filter="all"]').classList.add("active");
+      renderReviewTable("all");
+
+      elScreenExam.classList.add("hidden");
+      elScreenResults.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderReviewTable(filter) {
+      const rows = state.lastReview.filter(item => {
+        if (filter === "correct") return item.isCorrect;
+        if (filter === "wrong") return !item.isCorrect;
+        return true;
+      });
+
+      document.getElementById("review-count-badge").textContent = `${rows.length} mostradas`;
+
+      const tbody = document.getElementById("review-body");
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:20px;">No hay preguntas en esta categoría.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const rowClass = r.isCorrect ? "row-correct" : "row-wrong";
+        const tag = r.isCorrect
+          ? `<span class="status-tag tag-ok">✓ Correcta</span>`
+          : (r.isEmpty
+              ? `<span class="status-tag tag-empty">— Sin resp.</span>`
+              : `<span class="status-tag tag-bad">✗ Incorrecta</span>`);
+        return `
+          <tr class="${rowClass}">
+            <td><strong>${r.examNum}</strong><br><small style="color:var(--muted);">#${r.id}</small></td>
+            <td><span class="sec-badge ${SECTION_META[r.section].badgeClass}">${SECTION_META[r.section].short}</span></td>
+            <td>${escapeHtml(r.qText)}</td>
+            <td>${escapeHtml(r.userAns)}</td>
+            <td><strong>${escapeHtml(r.correctAns)}</strong></td>
+            <td>${tag}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    document.querySelectorAll(".filter-bar .chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-bar .chip-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderReviewTable(btn.dataset.filter);
+      });
+    });
+
+    // Botones finales
+    document.getElementById("btn-new-exam").addEventListener("click", () => {
+      elScreenResults.classList.add("hidden");
+      elScreenStart.classList.remove("hidden");
+      renderSavedHistory();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("btn-retry-same").addEventListener("click", () => {
+      startExam(state.studentName, state.examQuestions, state.singleMode);
+    });
+
+    document.getElementById("btn-print").addEventListener("click", () => {
+      renderReviewTable("all");
+      window.print();
+    });
+
+    // ============================================================
+    // HISTORIAL DE INTENTOS (localStorage)
+    // ============================================================
+    function loadSavedHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveAttemptToHistory(entry) {
+      try {
+        const list = loadSavedHistory();
+        list.unshift(entry);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 50)));
+      } catch (e) {
+        // Ignorar si localStorage no está disponible
+      }
+    }
+
+    function renderSavedHistory() {
+      const list = loadSavedHistory();
+      const card = document.getElementById("saved-history-card");
+      const tbody = document.getElementById("saved-history-body");
+      if (list.length === 0) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      tbody.innerHTML = list.map(item => `
+        <tr>
+          <td>${escapeHtml(item.date)}</td>
+          <td><strong>${escapeHtml(item.student)}</strong></td>
+          <td>${item.total}</td>
+          <td>${item.correct} / ${item.total}</td>
+          <td><strong>${item.pct}%</strong></td>
+          <td><span class="status-tag ${item.passed ? 'tag-ok' : 'tag-bad'}">${item.passed ? 'Aprobado' : 'Reprobado'}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("btn-clear-history").addEventListener("click", () => {
+      if (confirm("¿Desea borrar todo el registro de intentos anteriores?")) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        renderSavedHistory();
+      }
+    });
+
+    // Inicialización
+    updateAvailableCount();
+    renderSavedHistory();
+  </script>
+</body>
+</html>
