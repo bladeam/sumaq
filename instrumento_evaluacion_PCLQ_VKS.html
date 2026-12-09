@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instrumento de Evaluación del Aprendizaje (PCLQ-VKS)</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --primary: #16425b;
+      --primary-light: #2f6690;
+      --accent: #c85a32;
+      --accent-soft: #fdf2ee;
+      --teal: #2a9d8f;
+      --gold: #d99b26;
+      --success: #1f7a4c;
+      --success-bg: #eaf7f0;
+      --danger: #b83232;
+      --danger-bg: #fdeeee;
+      --warning: #a6690e;
+      --warning-bg: #fef7e6;
+      --text: #1e293b;
+      --muted: #5b6876;
+      --border: #d8e1eb;
+      --radius: 14px;
+      --shadow: 0 6px 22px rgba(22, 66, 91, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 60px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Andean Aguayo Ribbon Header */
+    .hero {
+      background: linear-gradient(135deg, #102e42 0%, var(--primary) 60%, var(--primary-light) 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 28px 30px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: repeating-linear-gradient(
+        90deg,
+        #c85a32 0px, #c85a32 24px,
+        #e09f3e 24px, #e09f3e 48px,
+        #2a9d8f 48px, #2a9d8f 72px,
+        #6d597a 72px, #6d597a 96px
+      );
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .hero h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: #d8e7f3;
+      font-size: 0.94rem;
+      max-width: 720px;
+    }
+
+    .badge-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Sticky Telemetry Bar */
+    .telemetry-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 90;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(16, 46, 66, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .telemetry-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-chip {
+      background: #f0f5f9;
+      color: var(--primary);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid #d5e2ed;
+    }
+
+    .stat-chip.timer-warn {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: #f3d299;
+    }
+
+    .stat-chip.timer-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #f2bcbc;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary-light), var(--teal), var(--accent));
+      transition: width 0.3s ease;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid #eef2f6;
+    }
+
+    .card-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .pts-tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #f2cbbd;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    /* Student Info Grid */
+    .student-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    @media (max-width: 720px) {
+      .student-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(47, 102, 144, 0.14);
+    }
+
+    /* Special Quechua Character Toolbar */
+    .char-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .char-btn {
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .char-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* VKS Rubric Table */
+    .rubric-box {
+      background: #f8fbfe;
+      border: 1px solid #d5e4f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+    }
+
+    .rubric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .rubric-item {
+      background: #fff;
+      border: 1px solid #dce6f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .rubric-item strong {
+      color: var(--primary);
+      display: block;
+      font-size: 0.85rem;
+    }
+
+    .rubric-item span {
+      font-size: 0.81rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .example-callout {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: var(--success-bg);
+      border-left: 4px solid var(--success);
+      border-radius: 6px;
+      font-size: 0.86rem;
+      color: #145332;
+    }
+
+    /* VKS Matrix Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.vks-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    table.vks-table th {
+      background: #eef4f9;
+      color: var(--primary);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 2px solid #cfdce8;
+      font-size: 0.83rem;
+      text-transform: uppercase;
+    }
+
+    table.vks-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    table.vks-table tr:hover {
+      background: #fafcff;
+    }
+
+    .q-word {
+      font-weight: 800;
+      font-size: 1.04rem;
+      color: var(--primary);
+    }
+
+    .cat-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .cat-verbo { background: #e0f2fe; color: #0369a1; }
+    .cat-color { background: #fef3c7; color: #92400e; }
+
+    .vks-levels {
+      display: flex;
+      gap: 5px;
+    }
+
+    .lvl-btn {
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .lvl-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .lvl-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      transform: scale(1.05);
+    }
+
+    .vks-input-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    /* Item Cards inside Part II */
+    .item-block {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      background: #fcfdff;
+    }
+
+    .item-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .item-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--primary);
+    }
+
+    .item-desc {
+      font-size: 0.91rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* Item 16 Matching Grid */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 18px;
+    }
+
+    @media (max-width: 680px) {
+      .match-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .match-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .match-suffix {
+      font-weight: 800;
+      color: var(--primary);
+      min-width: 82px;
+      font-size: 0.98rem;
+    }
+
+    /* Item 17 & 18 Rows */
+    .sub-q-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sub-q-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 12px;
+      align-items: center;
+      background: #fff;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    @media (max-width: 680px) {
+      .sub-q-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sub-q-prompt {
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .sub-q-prompt small {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Reading Box Item 19 */
+    .reading-passage {
+      background: linear-gradient(135deg, #fffdf9 0%, #fdf6ec 100%);
+      border: 1.5px solid #edd6b4;
+      border-left: 5px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      font-size: 1.02rem;
+      color: #2b2118;
+      line-height: 1.7;
+    }
+
+    .reading-passage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border: none;
+      border-radius: 9px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #0f2f42; }
+
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #a84723; }
+
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #165e3a; }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-outline:hover { background: #eef5fa; }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.83rem;
+    }
+
+    /* Feedback Badges after Grading */
+    .feedback-box {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .feedback-box.show { display: block; }
+    .fb-ok { background: var(--success-bg); color: var(--success); border: 1px solid #b7e4cc; }
+    .fb-bad { background: var(--danger-bg); color: var(--danger); border: 1px solid #f2bcbc; }
+    .fb-warn { background: var(--warning-bg); color: var(--warning); border: 1px solid #f3d299; }
+
+    /* Results Modal / Section */
+    #results-panel {
+      display: none;
+      border: 2px solid var(--primary);
+      background: linear-gradient(180deg, #f8fbfe 0%, #ffffff 100%);
+    }
+
+    .score-summary {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 22px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .score-summary {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+      }
+    }
+
+    .score-ring {
+      width: 138px;
+      height: 138px;
+      border-radius: 50%;
+      border: 9px solid var(--primary);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+    }
+
+    .score-ring .big-num {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .score-ring .sub-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .breakdown-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .bd-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .bd-card span {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .bd-card strong {
+      display: block;
+      font-size: 1.25rem;
+      color: var(--primary);
+      margin-top: 3px;
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    /* Print Mode (US Letter Blanco y Negro Limpio) */
+    @page {
+      size: letter;
+      margin: 1.3cm;
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        padding: 0;
+        font-size: 9.5pt;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .telemetry-bar, .char-toolbar, .no-print, .actions-bar {
+        display: none !important;
+      }
+      .hero {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1.5px solid #000;
+        box-shadow: none;
+        padding: 14px;
+      }
+      .hero p, .badge-pill {
+        color: #000 !important;
+        border-color: #000 !important;
+      }
+      .hero::after { display: none; }
+      .card, .item-block, .rubric-box, .reading-passage {
+        background: #fff !important;
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .lvl-btn {
+        border: 1px solid #000 !important;
+        color: #000 !important;
+        background: #fff !important;
+      }
+      .lvl-btn.active {
+        background: #000 !important;
+        color: #fff !important;
+      }
+      input, select, textarea {
+        border: 1px solid #444 !important;
+        color: #000 !important;
+        background: #fff !important;
+      }
+      .feedback-box.show {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Encabezado Principal -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>Instrumento de Evaluación del Aprendizaje (PCLQ-VKS)</h1>
+          <p>Evaluación diagnóstica y formativa en Quechua boliviano: Escala de Conocimiento Léxico (VKS), Morfología Nominal Aglutinante (MCER A1-A2) y Producción Comunicativa.</p>
+        </div>
+        <div class="badge-pill">Puntaje Total: 100 pts • 35 min</div>
+      </div>
+    </header>
+
+    <!-- Barra de Telemetría y Cronómetro -->
+    <div class="telemetry-bar">
+      <div class="telemetry-stats">
+        <span class="stat-chip" id="chip-timer">⏱ Tiempo restante: 35:00</span>
+        <span class="stat-chip" id="chip-progress">Progreso: 0 / 20 ítems</span>
+        <span class="stat-chip" id="chip-autosave">💾 Autoguardado activo</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-timer">Pausar</button>
+        <button type="button" class="btn btn-accent btn-sm" id="btn-grade-top">Calificar Prueba</button>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </div>
+
+    <!-- Datos del Estudiante e Instrucciones -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Datos del Estudiante e Instrucciones Generales</h2>
+        <span class="pts-tag">Quechua Boliviano</span>
+      </div>
+      <p style="font-size:0.93rem; color:var(--muted); margin-bottom:14px;">
+        <strong>Instrucciones Generales:</strong> Lea atentamente cada sección. Esta prueba evalúa su dominio del vocabulario (verbos y colores), morfología nominal (sufijos de caso) y comprensión/producción comunicativa en Quechua boliviano. Responda con sinceridad según lo que realmente conoce. Dispone de un tiempo máximo de <strong>35 minutos</strong>.
+      </p>
+      <div class="student-grid">
+        <div class="field-group">
+          <label for="student-name">Nombre completo del estudiante *</label>
+          <input type="text" id="student-name" placeholder="Apellidos y Nombres...">
+        </div>
+        <div class="field-group">
+          <label for="exam-date">Fecha</label>
+          <input type="date" id="exam-date">
+        </div>
+        <button type="button" class="btn btn-outline" id="btn-reset-all" title="Borrar todas las respuestas">Reiniciar</button>
+      </div>
+    </section>
+
+    <!-- Teclado Rápido de Grafías Quechuas -->
+    <div class="char-toolbar no-print">
+      <span><strong>Teclado rápido Quechua</strong> (haga clic para insertar en el campo activo):</span>
+      <button type="button" class="char-btn" data-char="'">' (glotal)</button>
+      <button type="button" class="char-btn" data-char="ñ">ñ</button>
+      <button type="button" class="char-btn" data-char="Ñ">Ñ</button>
+      <button type="button" class="char-btn" data-char="q'">q'</button>
+      <button type="button" class="char-btn" data-char="k'">k'</button>
+      <button type="button" class="char-btn" data-char="p'">p'</button>
+      <button type="button" class="char-btn" data-char="t'">t'</button>
+      <button type="button" class="char-btn" data-char="ch'">ch'</button>
+    </div>
+
+    <!-- ==================== PARTE I: ESCALA VKS ==================== -->
+    <section class="card" id="section-part1">
+      <div class="card-header">
+        <h2 class="card-title">PARTE I: Escala de Conocimiento Léxico (VKS) - Verbos y Colores</h2>
+        <span class="pts-tag">15 Ítems / Máximo 75 puntos</span>
+      </div>
+
+      <p style="font-size:0.93rem; margin-bottom:12px;">
+        Para cada una de las <strong>15 palabras en Quechua</strong> de la tabla (extraídas del banco léxico de verbos y colores), seleccione su nivel de conocimiento (<strong>I, II, III, IV o V</strong>). Si marca el <strong>Nivel III o IV</strong>, escriba el significado en español. Si marca el <strong>Nivel V</strong>, escriba una oración gramaticalmente correcta en Quechua utilizando dicha palabra.
+      </p>
+
+      <div class="rubric-box">
+        <strong style="color:var(--primary);">Tabla de Niveles VKS y Criterio de Puntuación:</strong>
+        <div class="rubric-grid">
+          <div class="rubric-item">
+            <strong>Nivel I (1 punto)</strong>
+            <span>No recuerdo haber visto ni escuchado esta palabra en quechua antes.</span>
+          </div>
+          <div class="rubric-item">
+            <strong>Nivel II (2 puntos)</strong>
+            <span>He visto/escuchado esta palabra antes, pero no sé qué significa.</span>
+          </div>
+          <div class="rubric-item">
+            <strong>Nivel III (3 puntos)</strong>
+            <span>He visto esta palabra antes y creo que significa: <em>(traducción tentativa correcta)</em>.</span>
+          </div>
+          <div class="rubric-item">
+            <strong>Nivel IV (4 puntos)</strong>
+            <span>Sé con seguridad qué significa esta palabra: <em>(traducción exacta)</em>.</span>
+          </div>
+          <div class="rubric-item">
+            <strong>Nivel V (5 puntos)</strong>
+            <span>Puedo usar esta palabra en una oración correcta en quechua.</span>
+          </div>
+        </div>
+        <div class="example-callout">
+          <strong>Ejemplo Resuelto:</strong> Palabra: <strong>Wasi</strong> | Nivel marcado: <strong>[X] V</strong> | Respuesta: <em>Ñuqa yuraq wasipi tiyani</em> (Puntaje asignado: <strong>5 pts</strong>).
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="vks-table">
+          <thead>
+            <tr>
+              <th style="width:45px;">N.°</th>
+              <th style="width:130px;">Palabra Quechua</th>
+              <th style="width:95px;">Categoría</th>
+              <th style="width:205px;">Nivel (Seleccione I - V)</th>
+              <th>Significado en español (Niveles III-IV) u Oración en Quechua (Nivel V)</th>
+            </tr>
+          </thead>
+          <tbody id="vks-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== PARTE II: MORFOLOGÍA Y COMUNICACIÓN ==================== -->
+    <section class="card" id="section-part2">
+      <div class="card-header">
+        <h2 class="card-title">PARTE II: Comprensión y Producción Morfológica Aglutinante (Adaptación MCER A1-A2)</h2>
+        <span class="pts-tag">5 Ítems / Máximo 25 puntos (5 pts c/u)</span>
+      </div>
+
+      <!-- ÍTEM 16 -->
+      <div class="item-block" id="block-item16">
+        <div class="item-header">
+          <span class="item-title">Ítem 16. Identificación y Significado de Sufijos Nominales</span>
+          <span class="pts-tag">5 pts (0.625 pts c/u)</span>
+        </div>
+        <p class="item-desc">
+          Relacione cada sufijo nominal en Quechua con su significado funcional exacto en español, seleccionando la letra correspondiente (0.625 pts cada acierto):
+        </p>
+        <div class="match-grid" id="item16-grid"></div>
+        <div class="feedback-box" id="fb-item16"></div>
+      </div>
+
+      <!-- ÍTEM 17 -->
+      <div class="item-block" id="block-item17">
+        <div class="item-header">
+          <span class="item-title">Ítem 17. Aglutinación Nominal en Contexto Cotidiano</span>
+          <span class="pts-tag">5 pts (1 pt c/u)</span>
+        </div>
+        <p class="item-desc">
+          Una la raíz nominal con el sufijo correspondiente según la oración en español y escriba la palabra aglutinada completa (1 pt cada uno):
+        </p>
+        <div class="sub-q-list" id="item17-list"></div>
+        <div class="feedback-box" id="fb-item17"></div>
+      </div>
+
+      <!-- ÍTEM 18 -->
+      <div class="item-block" id="block-item18">
+        <div class="item-header">
+          <span class="item-title">Ítem 18. Concordancia Adjetivo-Sustantivo y Conjugación Verbal Básica</span>
+          <span class="pts-tag">5 pts (1 pt c/u)</span>
+        </div>
+        <p class="item-desc">
+          Traduzca al Quechua las siguientes frases combinando los colores, verbos y sufijos estudiados (1 pt cada uno):
+        </p>
+        <div class="sub-q-list" id="item18-list"></div>
+        <div class="feedback-box" id="fb-item18"></div>
+      </div>
+
+      <!-- ÍTEM 19 -->
+      <div class="item-block" id="block-item19">
+        <div class="item-header">
+          <span class="item-title">Ítem 19. Comprensión Lectora Aplicada</span>
+          <span class="pts-tag">5 pts (1 pt c/u)</span>
+        </div>
+        <p class="item-desc">
+          Lea atentamente el siguiente relato breve en Quechua construido con los sufijos, verbos y colores estudiados, y responda las 5 preguntas en español (1 pt cada una):
+        </p>
+
+        <div class="reading-passage">
+          <div class="reading-passage-header">
+            <span>Texto de Lectura en Quechua</span>
+            <button type="button" class="btn btn-outline btn-sm no-print" id="btn-speak-reading">🔊 Escuchar relato</button>
+          </div>
+          <p id="reading-text">
+            "Sumaq p'unchay. Ñuqap sutiyqa Carlos. Tutamanta ñuqa puka p'achawan sayani, chanta wasimanta llaqtaman purini. Chaypi mamaypaq q'umir mantata kulli t'antatawan rantini. Tutapi yuraq puñunapi kusisqa puñuni."
+          </p>
+        </div>
+
+        <div class="sub-q-list" id="item19-list"></div>
+        <div class="feedback-box" id="fb-item19"></div>
+      </div>
+
+      <!-- ÍTEM 20 -->
+      <div class="item-block" id="block-item20">
+        <div class="item-header">
+          <span class="item-title">Ítem 20. Producción Escrita Guiada</span>
+          <span class="pts-tag">5 pts (1 pt c/u)</span>
+        </div>
+        <p class="item-desc">
+          Redacte <strong>5 oraciones completas en Quechua</strong> utilizando obligatoriamente en cada una un <strong>verbo</strong>, un <strong>color</strong> y un <strong>sufijo nominal</strong> de la lista estudiada (1 pt por cada oración gramaticalmente correcta):
+        </p>
+        <div class="sub-q-list" id="item20-list"></div>
+        <div class="feedback-box" id="fb-item20"></div>
+      </div>
+
+      <div class="actions-bar no-print" style="justify-content:center; margin-top:24px;">
+        <button type="button" class="btn btn-success" id="btn-grade-bottom" style="padding:14px 32px; font-size:1.05rem;">
+          ✓ Finalizar y Evaluar Instrumento (100 pts)
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL DE RESULTADOS ==================== -->
+    <section class="card" id="results-panel">
+      <div class="card-header">
+        <h2 class="card-title">Informe de Resultados (PCLQ-VKS)</h2>
+        <span class="pts-tag" id="res-date-badge"></span>
+      </div>
+
+      <div class="score-summary">
+        <div class="score-ring">
+          <span class="big-num" id="res-total-score">0.0</span>
+          <span class="sub-num">de 100 pts</span>
+        </div>
+        <div>
+          <h3 id="res-student-title" style="color:var(--primary); margin-bottom:4px;">Estudiante</h3>
+          <p id="res-level-desc" style="font-size:0.92rem; color:var(--muted); margin-bottom:12px;"></p>
+          <div class="breakdown-cards">
+            <div class="bd-card">
+              <span>Parte I: Léxico VKS</span>
+              <strong id="res-p1-score">0 / 75 pts</strong>
+            </div>
+            <div class="bd-card">
+              <span>Parte II: Morfología y Uso</span>
+              <strong id="res-p2-score">0 / 25 pts</strong>
+            </div>
+            <div class="bd-card">
+              <span>Porcentaje Global</span>
+              <strong id="res-pct">0.0%</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions-bar no-print">
+        <button type="button" class="btn btn-primary" id="btn-print">🖨 Imprimir / Guardar PDF</button>
+        <button type="button" class="btn btn-outline" id="btn-export-json">⬇ Exportar Resultados (.json)</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ============================================================
+    // DATOS EXACTOS DEL INSTRUMENTO PCLQ-VKS
+    // ============================================================
+    const VKS_ITEMS = [
+      { id: 1, word: "Puñuy", cat: "Verbo", meanings: ["dormir", "sueño"], root: "puñu" },
+      { id: 2, word: "Llamk'ay", cat: "Verbo", meanings: ["trabajar", "trabajo"], root: "llamk'a" },
+      { id: 3, word: "Puriy", cat: "Verbo", meanings: ["caminar", "andar", "recorrer"], root: "puri" },
+      { id: 4, word: "Qallariy", cat: "Verbo", meanings: ["empezar", "comenzar", "iniciar"], root: "qallari" },
+      { id: 5, word: "Rikuy", cat: "Verbo", meanings: ["ver", "mirar", "observar"], root: "riku" },
+      { id: 6, word: "Tiyay", cat: "Verbo", meanings: ["vivir", "sentarse", "residir", "haber", "estar"], root: "tiya" },
+      { id: 7, word: "Yachachiy", cat: "Verbo", meanings: ["enseñar", "instruir", "educar"], root: "yachachi" },
+      { id: 8, word: "Kawsay", cat: "Verbo", meanings: ["vivir", "vida", "existir"], root: "kawsa" },
+      { id: 9, word: "Rantiy", cat: "Verbo", meanings: ["comprar", "adquirir"], root: "ranti" },
+      { id: 10, word: "Puka", cat: "Color", meanings: ["rojo", "roja"], root: "puka" },
+      { id: 11, word: "Q'illu", cat: "Color", meanings: ["amarillo", "amarilla"], root: "q'illu" },
+      { id: 12, word: "Anqas", cat: "Color", meanings: ["azul"], root: "anqas" },
+      { id: 13, word: "Q'umir", cat: "Color", meanings: ["verde"], root: "q'umir" },
+      { id: 14, word: "Ch'umpi", cat: "Color", meanings: ["café", "marrón", "castaño"], root: "ch'umpi" },
+      { id: 15, word: "Kulli", cat: "Color", meanings: ["morado", "violeta", "lila", "púrpura"], root: "kulli" }
+    ];
+
+    const ITEM16_OPTIONS = [
+      { key: "a", text: "a) En / dentro de (locativo)" },
+      { key: "b", text: "b) Hacia / a (direccional)" },
+      { key: "c", text: "c) Desde / de (procedencia)" },
+      { key: "d", text: "d) Como / semejante a (comparativo)" },
+      { key: "e", text: "e) Con (compañía / instrumento)" },
+      { key: "f", text: "f) Hasta (límite espacial/temporal)" },
+      { key: "g", text: "g) Para (benefactivo / destino)" },
+      { key: "h", text: "h) Por / a causa de (causal)" }
+    ];
+
+    const ITEM16_PAIRS = [
+      { num: 1, suffix: "-man", ans: "b" },
+      { num: 2, suffix: "-wan", ans: "e" },
+      { num: 3, suffix: "-paq", ans: "g" },
+      { num: 4, suffix: "-pi", ans: "a" },
+      { num: 5, suffix: "-jina", ans: "d" },
+      { num: 6, suffix: "-rayku", ans: "h" },
+      { num: 7, suffix: "-manta", ans: "c" },
+      { num: 8, suffix: "-kama", ans: "f" }
+    ];
+
+    const ITEM17_QUESTIONS = [
+      { id: "a", label: 'a) Wasi (casa) + sufijo "hacia / a" =', hint: "(Hacia la casa)", accept: ["wasiman"] },
+      { id: "b", label: 'b) Llaqta (pueblo/ciudad) + sufijo "en" =', hint: "(En el pueblo)", accept: ["llaqtapi"] },
+      { id: "c", label: 'c) Masi (amigo/compañero) + sufijo "con" =', hint: "(Con el amigo)", accept: ["masiwan", "masiywan"] },
+      { id: "d", label: 'd) Mama (madre) + sufijo "para" =', hint: "(Para la madre)", accept: ["mamapaq", "mamaypaq"] },
+      { id: "e", label: 'e) Tutamanta (mañana) + sufijo "hasta" =', hint: "(Hasta mañana)", accept: ["tutamantakama"] }
+    ];
+
+    const ITEM18_QUESTIONS = [
+      { id: "a", label: "a) Casa blanca:", accept: ["yuraq wasi"] },
+      { id: "b", label: "b) Libro amarillo:", accept: ["q'illu p'anqa", "qillu panqa", "q'illu panqa", "qillu p'anqa", "q'illu liwru", "qillu liwru"] },
+      { id: "c", label: "c) Perro negro:", accept: ["yana allqu", "yana alqo"] },
+      { id: "d", label: "d) Yo trabajo en el pueblo (Ñuqa...):", accept: ["ñuqa llaqtapi llamk'ani", "ñuqa llaqtapi llamkani", "ñuqaqa llaqtapi llamk'ani", "ñuqaqa llaqtapi llamkani"] },
+      { id: "e", label: "e) Ella compra pan rojo/dorado (Pay...):", accept: ["pay puka t'antata rantin", "pay puka tantata rantin", "payqa puka t'antata rantin", "payqa puka tantata rantin", "pay puka t'anta rantin"] }
+    ];
+
+    const ITEM19_QUESTIONS = [
+      {
+        id: "1",
+        label: "1. ¿De qué color es la ropa con la que Carlos se levanta en la mañana?",
+        keywords: ["rojo", "roja", "puka"],
+        model: "De color rojo (puka p'acha)."
+      },
+      {
+        id: "2",
+        label: "2. ¿Desde dónde y hacia dónde camina Carlos?",
+        keywords: ["casa", "pueblo", "ciudad", "wasi", "llaqta"],
+        model: "Camina desde su casa (wasimanta) hacia el pueblo/ciudad (llaqtaman)."
+      },
+      {
+        id: "3",
+        label: "3. ¿Para quién realiza sus compras en la ciudad?",
+        keywords: ["mamá", "mama", "madre"],
+        model: "Para su madre / mamá (mamaypaq)."
+      },
+      {
+        id: "4",
+        label: "4. ¿Qué objetos y de qué colores compra Carlos?",
+        keywords: ["manta", "pan", "verde", "morado", "violeta", "lila", "q'umir", "kulli"],
+        model: "Compra una manta verde (q'umir manta) y pan morado/violeta (kulli t'anta)."
+      },
+      {
+        id: "5",
+        label: "5. ¿Dónde y de qué manera duerme Carlos por la noche?",
+        keywords: ["cama", "blanca", "feliz", "contento", "alegre", "puñuna", "yuraq", "kusisqa"],
+        model: "Duerme en una cama blanca (yuraq puñunapi) de manera feliz/contenta (kusisqa)."
+      }
+    ];
+
+    const ITEM20_PROMPTS = [
+      { id: "1", label: "1. (Usando -man o -manta):", requiredSuffixes: ["man", "manta"] },
+      { id: "2", label: "2. (Usando -pi):", requiredSuffixes: ["pi"] },
+      { id: "3", label: "3. (Usando -wan):", requiredSuffixes: ["wan"] },
+      { id: "4", label: "4. (Usando -paq o -rayku):", requiredSuffixes: ["paq", "rayku"] },
+      { id: "5", label: "5. (Usando -kama o -jina):", requiredSuffixes: ["kama", "jina", "hina"] }
+    ];
+
+    const LEXICON_COLORS = ["puka", "q'illu", "qillu", "anqas", "q'umir", "qumir", "ch'umpi", "chumpi", "kulli", "yuraq", "yana", "uqi", "panti"];
+    const LEXICON_VERB_ROOTS = ["puñu", "llamk'a", "llamka", "puri", "qallari", "riku", "tiya", "yachachi", "kawsa", "ranti", "mikhu", "upy", "taki", "tusu", "qillqa", "ñawi", "saya", "jamu", "hamu", "ri"];
+
+    const STORAGE_KEY = "pclq_vks_state_v1";
+    let lastFocusedInput = null;
+    let remainingSeconds = 35 * 60;
+    let timerPaused = false;
+    let timerId = null;
+
+    // ============================================================
+    // UTILIDADES
+    // ============================================================
+    function normalizeText(str) {
+      return String(str || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD").replace(/[̀-ͯ]/g, "")
+        .replace(/[’‘`´]/g, "'")
+        .replace(/[¿?¡!.,;:"]/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    function normalizeKeepTilde(str) {
+      return String(str || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[’‘`´]/g, "'")
+        .replace(/[¿?¡!.,;:"]/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ============================================================
+    // RENDERIZADO DE SECCIONES
+    // ============================================================
+    function renderAll() {
+      // Fecha por defecto hoy
+      const dateInput = document.getElementById("exam-date");
+      if (!dateInput.value) {
+        dateInput.value = new Date().toISOString().split("T")[0];
+      }
+
+      // Parte I: Tabla VKS
+      const vksBody = document.getElementById("vks-tbody");
+      vksBody.innerHTML = VKS_ITEMS.map(item => `
+        <tr id="vks-row-${item.id}">
+          <td><strong>${item.id}</strong></td>
+          <td><span class="q-word">${escapeHtml(item.word)}</span></td>
+          <td><span class="cat-badge ${item.cat === 'Verbo' ? 'cat-verbo' : 'cat-color'}">${item.cat}</span></td>
+          <td>
+            <div class="vks-levels" role="group" aria-label="Nivel VKS para ${item.word}">
+              ${[1, 2, 3, 4, 5].map(lvl => {
+                const roman = ["I", "II", "III", "IV", "V"][lvl - 1];
+                return `<button type="button" class="lvl-btn" data-vks-id="${item.id}" data-lvl="${lvl}">${roman}</button>`;
+              }).join("")}
+            </div>
+          </td>
+          <td>
+            <span class="vks-input-hint" id="vks-hint-${item.id}">Seleccione un nivel (I a V)</span>
+            <input type="text" id="vks-text-${item.id}" data-vks-input="${item.id}" placeholder="Complete solo si marca Nivel III, IV o V..." disabled>
+            <div class="feedback-box" id="fb-vks-${item.id}"></div>
+          </td>
+        </tr>
+      `).join("");
+
+      // Ítem 16
+      const i16Grid = document.getElementById("item16-grid");
+      i16Grid.innerHTML = ITEM16_PAIRS.map(p => `
+        <div class="match-row">
+          <span class="match-suffix">${p.num}. (${p.suffix})</span>
+          <select id="i16-${p.num}" data-track="1">
+            <option value="">-- Seleccione significado --</option>
+            ${ITEM16_OPTIONS.map(o => `<option value="${o.key}">${escapeHtml(o.text)}</option>`).join("")}
+          </select>
+        </div>
+      `).join("");
+
+      // Ítem 17
+      const i17List = document.getElementById("item17-list");
+      i17List.innerHTML = ITEM17_QUESTIONS.map(q => `
+        <div class="sub-q-row">
+          <div class="sub-q-prompt">${escapeHtml(q.label)} <small>${escapeHtml(q.hint)}</small></div>
+          <div>
+            <input type="text" id="i17-${q.id}" data-track="1" placeholder="Palabra aglutinada...">
+            <div class="feedback-box" id="fb-i17-${q.id}"></div>
+          </div>
+        </div>
+      `).join("");
+
+      // Ítem 18
+      const i18List = document.getElementById("item18-list");
+      i18List.innerHTML = ITEM18_QUESTIONS.map(q => `
+        <div class="sub-q-row">
+          <div class="sub-q-prompt">${escapeHtml(q.label)}</div>
+          <div>
+            <input type="text" id="i18-${q.id}" data-track="1" placeholder="Traducción en Quechua...">
+            <div class="feedback-box" id="fb-i18-${q.id}"></div>
+          </div>
+        </div>
+      `).join("");
+
+      // Ítem 19
+      const i19List = document.getElementById("item19-list");
+      i19List.innerHTML = ITEM19_QUESTIONS.map(q => `
+        <div class="sub-q-row">
+          <div class="sub-q-prompt">${escapeHtml(q.label)}</div>
+          <div>
+            <input type="text" id="i19-${q.id}" data-track="1" placeholder="Respuesta en español...">
+            <div class="feedback-box" id="fb-i19-${q.id}"></div>
+          </div>
+        </div>
+      `).join("");
+
+      // Ítem 20
+      const i20List = document.getElementById("item20-list");
+      i20List.innerHTML = ITEM20_PROMPTS.map(q => `
+        <div class="sub-q-row">
+          <div class="sub-q-prompt">${escapeHtml(q.label)}</div>
+          <div>
+            <input type="text" id="i20-${q.id}" data-track="1" placeholder="Oración en Quechua (verbo + color + sufijo)...">
+            <div class="feedback-box" id="fb-i20-${q.id}"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ============================================================
+    // INTERACCIÓN VKS Y EVENTOS
+    // ============================================================
+    function setVksLevel(id, lvl) {
+      const btns = document.querySelectorAll(`.lvl-btn[data-vks-id="${id}"]`);
+      btns.forEach(b => b.classList.toggle("active", parseInt(b.dataset.lvl, 10) === lvl));
+
+      const inp = document.getElementById(`vks-text-${id}`);
+      const hint = document.getElementById(`vks-hint-${id}`);
+      inp.dataset.selectedLvl = String(lvl);
+
+      if (lvl === 1 || lvl === 2) {
+        inp.disabled = true;
+        inp.value = "";
+        hint.textContent = lvl === 1
+          ? "Nivel I (1 pt): No requiere escritura."
+          : "Nivel II (2 pts): No requiere escritura.";
+      } else if (lvl === 3 || lvl === 4) {
+        inp.disabled = false;
+        inp.placeholder = "Escriba el significado en español...";
+        hint.textContent = lvl === 3
+          ? "Nivel III (hasta 3 pts): Escriba el significado tentativo en español."
+          : "Nivel IV (hasta 4 pts): Escriba el significado exacto en español.";
+      } else if (lvl === 5) {
+        inp.disabled = false;
+        inp.placeholder = "Escriba una oración correcta en Quechua...";
+        hint.textContent = "Nivel V (hasta 5 pts): Escriba una oración en Quechua usando esta palabra.";
+      }
+      updateProgress();
+      saveState();
+    }
+
+    function bindEvents() {
+      // Botones de nivel VKS
+      document.querySelectorAll(".lvl-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = parseInt(btn.dataset.vksId, 10);
+          const lvl = parseInt(btn.dataset.lvl, 10);
+          setVksLevel(id, lvl);
+          const inp = document.getElementById(`vks-text-${id}`);
+          if (!inp.disabled) inp.focus();
+        });
+      });
+
+      // Rastreo de foco para teclado rápido Quechua
+      document.addEventListener("focusin", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" && e.target.type === "text" || e.target.tagName === "TEXTAREA")) {
+          lastFocusedInput = e.target;
+        }
+      });
+
+      document.querySelectorAll(".char-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!lastFocusedInput || lastFocusedInput.disabled) return;
+          const ch = btn.dataset.char;
+          const start = lastFocusedInput.selectionStart ?? lastFocusedInput.value.length;
+          const end = lastFocusedInput.selectionEnd ?? lastFocusedInput.value.length;
+          lastFocusedInput.value = lastFocusedInput.value.slice(0, start) + ch + lastFocusedInput.value.slice(end);
+          lastFocusedInput.focus();
+          lastFocusedInput.setSelectionRange(start + ch.length, start + ch.length);
+          lastFocusedInput.dispatchEvent(new Event("input"));
+        });
+      });
+
+      // Autoguardado y progreso
+      document.querySelectorAll("input, select").forEach(el => {
+        el.addEventListener("input", () => { updateProgress(); saveState(); });
+        el.addEventListener("change", () => { updateProgress(); saveState(); });
+      });
+
+      // Cronómetro
+      document.getElementById("btn-toggle-timer").addEventListener("click", () => {
+        timerPaused = !timerPaused;
+        document.getElementById("btn-toggle-timer").textContent = timerPaused ? "Reanudar" : "Pausar";
+      });
+
+      // Lectura por voz (Web Speech API)
+      document.getElementById("btn-speak-reading").addEventListener("click", () => {
+        if (!("speechSynthesis" in window)) {
+          alert("Su navegador no soporta síntesis de voz.");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const text = document.getElementById("reading-text").textContent;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "es-BO";
+        utter.rate = 0.88;
+        window.speechSynthesis.speak(utter);
+      });
+
+      // Calificación
+      document.getElementById("btn-grade-top").addEventListener("click", gradeInstrument);
+      document.getElementById("btn-grade-bottom").addEventListener("click", gradeInstrument);
+
+      // Reiniciar
+      document.getElementById("btn-reset-all").addEventListener("click", () => {
+        if (!confirm("¿Desea borrar todas las respuestas y reiniciar el temporizador de 35 minutos?")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      });
+
+      // Imprimir y Exportar
+      document.getElementById("btn-print").addEventListener("click", () => window.print());
+      document.getElementById("btn-export-json").addEventListener("click", exportResultsJson);
+    }
+
+    function startTimer() {
+      const chip = document.getElementById("chip-timer");
+      timerId = setInterval(() => {
+        if (timerPaused) return;
+        if (remainingSeconds > 0) {
+          remainingSeconds--;
+          const m = Math.floor(remainingSeconds / 60);
+          const s = remainingSeconds % 60;
+          chip.textContent = `⏱ Tiempo restante: ${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+          if (remainingSeconds <= 300 && remainingSeconds > 60) {
+            chip.classList.add("timer-warn");
+          } else if (remainingSeconds <= 60) {
+            chip.classList.remove("timer-warn");
+            chip.classList.add("timer-danger");
+          }
+        } else {
+          clearInterval(timerId);
+          chip.textContent = "⏱ Tiempo agotado (00:00)";
+        }
+      }, 1000);
+    }
+
+    function updateProgress() {
+      let completedItems = 0;
+
+      // Ítems 1..15 (VKS)
+      VKS_ITEMS.forEach(item => {
+        const inp = document.getElementById(`vks-text-${item.id}`);
+        const lvl = parseInt(inp.dataset.selectedLvl || "0", 10);
+        if (lvl === 1 || lvl === 2) {
+          completedItems++;
+        } else if (lvl >= 3 && inp.value.trim() !== "") {
+          completedItems++;
+        }
+      });
+
+      // Ítem 16 (al menos 5 de 8 seleccionados cuenta como avanzado; 8/8 completo)
+      const i16Filled = ITEM16_PAIRS.filter(p => document.getElementById(`i16-${p.num}`).value !== "").length;
+      if (i16Filled === ITEM16_PAIRS.length) completedItems++;
+
+      // Ítem 17
+      const i17Filled = ITEM17_QUESTIONS.filter(q => document.getElementById(`i17-${q.id}`).value.trim() !== "").length;
+      if (i17Filled === ITEM17_QUESTIONS.length) completedItems++;
+
+      // Ítem 18
+      const i18Filled = ITEM18_QUESTIONS.filter(q => document.getElementById(`i18-${q.id}`).value.trim() !== "").length;
+      if (i18Filled === ITEM18_QUESTIONS.length) completedItems++;
+
+      // Ítem 19
+      const i19Filled = ITEM19_QUESTIONS.filter(q => document.getElementById(`i19-${q.id}`).value.trim() !== "").length;
+      if (i19Filled === ITEM19_QUESTIONS.length) completedItems++;
+
+      // Ítem 20
+      const i20Filled = ITEM20_PROMPTS.filter(q => document.getElementById(`i20-${q.id}`).value.trim() !== "").length;
+      if (i20Filled === ITEM20_PROMPTS.length) completedItems++;
+
+      document.getElementById("chip-progress").textContent = `Progreso: ${completedItems} / 20 ítems`;
+      document.getElementById("progress-bar").style.width = ((completedItems / 20) * 100).toFixed(0) + "%";
+    }
+
+    // ============================================================
+    // AUTOGUARDADO EN LOCALSTORAGE
+    // ============================================================
+    function saveState() {
+      try {
+        const data = {
+          name: document.getElementById("student-name").value,
+          date: document.getElementById("exam-date").value,
+          vks: {},
+          i16: {},
+          i17: {},
+          i18: {},
+          i19: {},
+          i20: {}
+        };
+        VKS_ITEMS.forEach(item => {
+          const inp = document.getElementById(`vks-text-${item.id}`);
+          data.vks[item.id] = {
+            lvl: parseInt(inp.dataset.selectedLvl || "0", 10),
+            text: inp.value
+          };
+        });
+        ITEM16_PAIRS.forEach(p => data.i16[p.num] = document.getElementById(`i16-${p.num}`).value);
+        ITEM17_QUESTIONS.forEach(q => data.i17[q.id] = document.getElementById(`i17-${q.id}`).value);
+        ITEM18_QUESTIONS.forEach(q => data.i18[q.id] = document.getElementById(`i18-${q.id}`).value);
+        ITEM19_QUESTIONS.forEach(q => data.i19[q.id] = document.getElementById(`i19-${q.id}`).value);
+        ITEM20_PROMPTS.forEach(q => data.i20[q.id] = document.getElementById(`i20-${q.id}`).value);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function restoreState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.name) document.getElementById("student-name").value = data.name;
+        if (data.date) document.getElementById("exam-date").value = data.date;
+        if (data.vks) {
+          VKS_ITEMS.forEach(item => {
+            const saved = data.vks[item.id];
+            if (saved && saved.lvl >= 1 && saved.lvl <= 5) {
+              setVksLevel(item.id, saved.lvl);
+              document.getElementById(`vks-text-${item.id}`).value = saved.text || "";
+            }
+          });
+        }
+        if (data.i16) ITEM16_PAIRS.forEach(p => { if (data.i16[p.num]) document.getElementById(`i16-${p.num}`).value = data.i16[p.num]; });
+        if (data.i17) ITEM17_QUESTIONS.forEach(q => { if (data.i17[q.id]) document.getElementById(`i17-${q.id}`).value = data.i17[q.id]; });
+        if (data.i18) ITEM18_QUESTIONS.forEach(q => { if (data.i18[q.id]) document.getElementById(`i18-${q.id}`).value = data.i18[q.id]; });
+        if (data.i19) ITEM19_QUESTIONS.forEach(q => { if (data.i19[q.id]) document.getElementById(`i19-${q.id}`).value = data.i19[q.id]; });
+        if (data.i20) ITEM20_PROMPTS.forEach(q => { if (data.i20[q.id]) document.getElementById(`i20-${q.id}`).value = data.i20[q.id]; });
+        updateProgress();
+      } catch (e) {}
+    }
+
+    // ============================================================
+    // MOTOR DE CALIFICACIÓN SEGÚN RÚBRICA PCLQ-VKS
+    // ============================================================
+    function showFeedback(elId, type, htmlMsg) {
+      const box = document.getElementById(elId);
+      if (!box) return;
+      box.className = `feedback-box show ${type}`;
+      box.innerHTML = htmlMsg;
+    }
+
+    function gradeInstrument() {
+      let part1Score = 0;
+
+      // 1. Calificar Parte I: Escala VKS (15 ítems, máx 75 pts)
+      VKS_ITEMS.forEach(item => {
+        const inp = document.getElementById(`vks-text-${item.id}`);
+        const lvl = parseInt(inp.dataset.selectedLvl || "0", 10);
+        const textVal = inp.value.trim();
+        const normVal = normalizeText(textVal);
+
+        if (lvl === 0) {
+          showFeedback(`fb-vks-${item.id}`, "fb-warn", "Sin nivel marcado (0 pts).");
+        } else if (lvl === 1) {
+          part1Score += 1;
+          showFeedback(`fb-vks-${item.id}`, "fb-ok", "Nivel I registrado (+1 pt).");
+        } else if (lvl === 2) {
+          part1Score += 2;
+          showFeedback(`fb-vks-${item.id}`, "fb-ok", "Nivel II registrado (+2 pts).");
+        } else if (lvl === 3 || lvl === 4) {
+          const matchesMeaning = item.meanings.some(m => normVal.includes(normalizeText(m)));
+          if (matchesMeaning) {
+            part1Score += lvl;
+            showFeedback(`fb-vks-${item.id}`, "fb-ok", `✓ Significado correcto (+${lvl} pts).`);
+          } else if (textVal === "") {
+            part1Score += 2;
+            showFeedback(`fb-vks-${item.id}`, "fb-warn", `No escribió el significado; se asigna Nivel II (+2 pts). Significado esperado: <strong>${item.meanings[0]}</strong>.`);
+          } else {
+            part1Score += 2;
+            showFeedback(`fb-vks-${item.id}`, "fb-bad", `✗ Traducción imprecisa (+2 pts según rúbrica VKS). Significado esperado: <strong>${item.meanings.join(" / ")}</strong>.`);
+          }
+        } else if (lvl === 5) {
+          const words = normVal.split(" ").filter(Boolean);
+          const normRoot = normalizeText(item.root);
+          const usesWord = normVal.includes(normRoot);
+          if (usesWord && words.length >= 2) {
+            part1Score += 5;
+            showFeedback(`fb-vks-${item.id}`, "fb-ok", "✓ Oración válida en Quechua usando el término (+5 pts).");
+          } else {
+            part1Score += 2;
+            showFeedback(`fb-vks-${item.id}`, "fb-bad", `✗ La oración debe contener al menos 2 palabras e incluir la raíz <strong>${item.root}-</strong> (+2 pts).`);
+          }
+        }
+      });
+
+      // 2. Calificar Parte II (25 pts totales)
+      let part2Score = 0;
+
+      // Ítem 16 (8 x 0.625 = 5 pts)
+      let i16Hits = 0;
+      const i16WrongDetails = [];
+      ITEM16_PAIRS.forEach(p => {
+        const val = document.getElementById(`i16-${p.num}`).value;
+        if (val === p.ans) {
+          i16Hits++;
+        } else {
+          const correctText = ITEM16_OPTIONS.find(o => o.key === p.ans).text;
+          i16WrongDetails.push(`${p.num}. (${p.suffix}) → <strong>${correctText}</strong>`);
+        }
+      });
+      const i16Pts = i16Hits * 0.625;
+      part2Score += i16Pts;
+      if (i16Hits === 8) {
+        showFeedback("fb-item16", "fb-ok", `✓ ¡Excelente! 8/8 aciertos (${i16Pts.toFixed(3)} / 5 pts).`);
+      } else {
+        showFeedback("fb-item16", i16Hits >= 4 ? "fb-warn" : "fb-bad",
+          `Aciertos: <strong>${i16Hits}/8</strong> (${i16Pts.toFixed(3)} / 5 pts). Correcciones: ${i16WrongDetails.join(" | ")}`);
+      }
+
+      // Ítem 17 (5 x 1 pt = 5 pts)
+      ITEM17_QUESTIONS.forEach(q => {
+        const val = normalizeKeepTilde(document.getElementById(`i17-${q.id}`).value);
+        if (q.accept.includes(val)) {
+          part2Score += 1;
+          showFeedback(`fb-i17-${q.id}`, "fb-ok", "✓ Correcto (+1 pt).");
+        } else {
+          showFeedback(`fb-i17-${q.id}`, "fb-bad", `✗ Respuesta esperada: <strong>${q.accept[0]}</strong> (0 pts).`);
+        }
+      });
+
+      // Ítem 18 (5 x 1 pt = 5 pts)
+      ITEM18_QUESTIONS.forEach(q => {
+        const val = normalizeKeepTilde(document.getElementById(`i18-${q.id}`).value);
+        const ok = q.accept.some(a => normalizeKeepTilde(a) === val);
+        if (ok) {
+          part2Score += 1;
+          showFeedback(`fb-i18-${q.id}`, "fb-ok", "✓ Traducción correcta (+1 pt).");
+        } else {
+          showFeedback(`fb-i18-${q.id}`, "fb-bad", `✗ Forma esperada: <strong>${q.accept[0]}</strong> (0 pts).`);
+        }
+      });
+
+      // Ítem 19 (5 x 1 pt = 5 pts)
+      ITEM19_QUESTIONS.forEach(q => {
+        const val = normalizeText(document.getElementById(`i19-${q.id}`).value);
+        const hitCount = q.keywords.filter(kw => val.includes(normalizeText(kw))).length;
+        const needed = q.id === "4" ? 2 : 1;
+        if (val.length >= 3 && hitCount >= needed) {
+          part2Score += 1;
+          showFeedback(`fb-i19-${q.id}`, "fb-ok", `✓ Comprensión correcta (+1 pt). Referencia: ${q.model}`);
+        } else {
+          showFeedback(`fb-i19-${q.id}`, "fb-bad", `✗ Respuesta esperada: <strong>${q.model}</strong> (0 pts).`);
+        }
+      });
+
+      // Ítem 20 (5 x 1 pt = 5 pts: verbo + color + sufijo solicitado)
+      ITEM20_PROMPTS.forEach(q => {
+        const raw = document.getElementById(`i20-${q.id}`).value.trim();
+        const norm = normalizeText(raw);
+        const words = norm.split(" ").filter(Boolean);
+
+        const hasSuffix = q.requiredSuffixes.some(suf =>
+          words.some(w => w.length > suf.length + 1 && w.endsWith(suf))
+        );
+        const hasColor = LEXICON_COLORS.some(c => words.includes(normalizeText(c)));
+        const hasVerb = LEXICON_VERB_ROOTS.some(r =>
+          words.some(w => w.startsWith(normalizeText(r)))
+        );
+
+        if (words.length >= 3 && hasSuffix && hasColor && hasVerb) {
+          part2Score += 1;
+          showFeedback(`fb-i20-${q.id}`, "fb-ok", "✓ Cumple con verbo, color y sufijo requerido (+1 pt).");
+        } else {
+          const missing = [];
+          if (!hasSuffix) missing.push(`sufijo (${q.requiredSuffixes.map(s => "-" + s).join(" o ")})`);
+          if (!hasColor) missing.push("color estudiado");
+          if (!hasVerb) missing.push("verbo conjugado");
+          if (words.length < 3) missing.push("oración completa (mín. 3 palabras)");
+          showFeedback(`fb-i20-${q.id}`, "fb-bad", `✗ Falta verificar: <strong>${missing.join(", ")}</strong> (0 pts).`);
+        }
+      });
+
+      // Mostrar Panel de Resultados
+      const totalScore = part1Score + part2Score;
+      const studentName = document.getElementById("student-name").value.trim() || "Estudiante (Sin nombre)";
+      const examDate = document.getElementById("exam-date").value || new Date().toISOString().split("T")[0];
+
+      document.getElementById("res-student-title").textContent = studentName;
+      document.getElementById("res-date-badge").textContent = `Fecha: ${examDate}`;
+      document.getElementById("res-total-score").textContent = totalScore.toFixed(1);
+      document.getElementById("res-p1-score").textContent = `${part1Score} / 75 pts`;
+      document.getElementById("res-p2-score").textContent = `${part2Score.toFixed(2)} / 25 pts`;
+      document.getElementById("res-pct").textContent = `${totalScore.toFixed(1)}%`;
+
+      let levelMsg = "";
+      if (totalScore >= 85) levelMsg = "Dominio sobresaliente (MCER A2 consolidado): excelente control léxico y morfológico aglutinante.";
+      else if (totalScore >= 65) levelMsg = "Dominio satisfactorio (MCER A1-A2): buen manejo de vocabulario básico y sufijos nominales.";
+      else if (totalScore >= 51) levelMsg = "Dominio básico aprobado (MCER A1): reconoce el vocabulario fundamental, reforzar aglutinación.";
+      else levelMsg = "En proceso de desarrollo: se recomienda repasar los verbos, colores y sufijos de caso.";
+
+      document.getElementById("res-level-desc").textContent = levelMsg;
+
+      const panel = document.getElementById("results-panel");
+      panel.style.display = "block";
+      panel.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function exportResultsJson() {
+      const payload = {
+        instrumento: "PCLQ-VKS",
+        estudiante: document.getElementById("student-name").value.trim() || "Sin nombre",
+        fecha: document.getElementById("exam-date").value,
+        puntajeTotal: document.getElementById("res-total-score").textContent,
+        parte1_VKS: document.getElementById("res-p1-score").textContent,
+        parte2_Morfologia: document.getElementById("res-p2-score").textContent,
+        respuestasRaw: JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `resultados_PCLQ_VKS_${payload.estudiante.replace(/\s+/g, "_")}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Inicialización
+    renderAll();
+    bindEvents();
+    restoreState();
+    startTimer();
+  </script>
+</body>
+</html>
