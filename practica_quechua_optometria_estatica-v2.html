@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Práctica Imprimible de Quechua para Optometría (137 Preguntas)</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --paper: #ffffff;
+      --ink: #000000;
+      --muted: #333333;
+      --border: #000000;
+      --light-border: #bbbbbb;
+      --primary: #1b4965;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding: 20px 12px 48px;
+    }
+
+    /* Barra superior solo visible en pantalla (no al imprimir) */
+    .toolbar {
+      max-width: 21.59cm;
+      margin: 0 auto 16px auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .toolbar-info {
+      font-size: 0.9rem;
+      color: #1e293b;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 1.5px solid #000;
+      background: #000;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #222;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: #000;
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+    }
+
+    /* Hoja tamaño Carta (US Letter) */
+    .sheet {
+      max-width: 21.59cm;
+      margin: 0 auto;
+      background: var(--paper);
+      padding: 1.5cm 1.6cm;
+      border: 1px solid #d1d5db;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Encabezado académico limpio blanco y negro */
+    .doc-header {
+      border: 1.5px solid #000;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .doc-title {
+      text-align: center;
+      font-size: 14pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .doc-subtitle {
+      text-align: center;
+      font-size: 10pt;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #000;
+    }
+
+    .student-fields {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px 18px;
+      font-size: 10.5pt;
+    }
+
+    .field-line {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .field-line strong {
+      white-space: nowrap;
+    }
+
+    .blank-rule {
+      flex: 1;
+      border-bottom: 1px solid #000;
+      height: 15px;
+    }
+
+    .instructions {
+      font-size: 9.8pt;
+      margin-bottom: 16px;
+      padding: 8px 12px;
+      border: 1px solid #000;
+      background: #fafafa;
+    }
+
+    /* Lista estática de preguntas */
+    .questions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .q-item {
+      border-bottom: 1px solid #cccccc;
+      padding-bottom: 9px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .q-statement {
+      font-size: 10.8pt;
+      color: #000;
+    }
+
+    .q-num {
+      font-weight: bold;
+    }
+
+    .q-type-tag {
+      font-size: 7.8pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      border: 1px solid #000;
+      padding: 1px 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Opciones estáticas para marcar con bolígrafo */
+    .vf-options {
+      display: flex;
+      gap: 28px;
+      padding-left: 18px;
+      margin-top: 4px;
+      font-size: 10.5pt;
+    }
+
+    .mc-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 18px;
+      padding-left: 18px;
+      margin-top: 4px;
+      font-size: 10.3pt;
+    }
+
+    .match-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 16px;
+      padding-left: 18px;
+      margin-top: 4px;
+      font-size: 10pt;
+    }
+
+    .opt-box {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border: 1.2px solid #000;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .fill-line {
+      padding-left: 18px;
+      margin-top: 6px;
+      font-size: 10.5pt;
+    }
+
+    .fill-blank {
+      display: inline-block;
+      width: 310px;
+      border-bottom: 1px solid #000;
+      height: 14px;
+    }
+
+    /* Impresión en hoja Carta blanco y negro limpia */
+    @page {
+      size: letter;
+      margin: 1.3cm 1.4cm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .sheet {
+        max-width: 100%;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+      }
+      .instructions {
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Barra superior de control (oculta al imprimir) -->
+  <div class="toolbar no-print">
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-outline" onclick="window.location.reload()">&#8635; Reordenar (Actualizar)</button>
+      <button type="button" class="btn" onclick="window.print()">&#128424; Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+
+  <!-- Documento imprimible estático -->
+  <main class="sheet">
+    <header class="doc-header">
+      <div class="doc-title">Práctica de Quechua para Optometría</div>
+      <div class="doc-subtitle">Ñawi Unquykuna (Enfermedades Oculares, Síntomas, Anatomía), Atención Optométrica y Verbos Derivados</div>
+      <div class="student-fields">
+        <div class="field-line"><strong>Apellidos y Nombres:</strong><span class="blank-rule"></span></div>
+        <div class="field-line"><strong>Fecha:</strong><span class="blank-rule"></span></div>
+        <div class="field-line"><strong>Carrera / Semestre:</strong><span class="blank-rule"></span></div>
+        <div class="field-line"><strong>Calificación:</strong><span class="blank-rule"></span></div>
+      </div>
+    </header>
+
+    <div class="instructions">
+      <strong>Instrucciones:</strong> Lea atentamente cada enunciado y complete la práctica de forma manuscrita. Marque con una <strong>X</strong> o encierre la opción correcta en las preguntas de Falso/Verdadero, Selección Múltiple y Pareamiento, y escriba en quechua el término correspondiente sobre la línea en las preguntas de Complemento.
+    </div>
+
+    <section class="questions-list" id="practice-container"></section>
+  </main>
+
+  <script>
+    // Banco estático de 137 preguntas
+    const QUESTIONS = [{"id": 1, "section": "vf", "q": "La afirmación \"Puka ñawi unquy\" significa conjuntivitis u ojo rojo."}, {"id": 2, "section": "vf", "q": "La afirmación \"Q'uyu ñawi unquy\" significa catarata u ojo nublado."}, {"id": 3, "section": "vf", "q": "La afirmación \"Ch'aki ñawi unquy\" significa ojo seco."}, {"id": 4, "section": "vf", "q": "La afirmación \"Tutalla qhawana unquy\" significa ceguera nocturna."}, {"id": 5, "section": "vf", "q": "La afirmación \"P'akisqa qhaway unquy\" significa astigmatismo o visión distorsionada."}, {"id": 6, "section": "vf", "q": "La afirmación \"Karullamanta qhawana unquy\" significa miopía."}, {"id": 7, "section": "vf", "q": "La afirmación \"Kayllallamanta qhawana unquy\" significa hipermetropía o presbicia."}, {"id": 8, "section": "vf", "q": "La afirmación \"Wirp'a ñawi\" o \"q'iwi ñawi\" se traduce como estrabismo u ojo desviado."}, {"id": 9, "section": "vf", "q": "La afirmación \"Glaucoma unquy\" se refiere a la presión ocular."}, {"id": 10, "section": "vf", "q": "La afirmación \"T'uqu ñawi unquy\" significa úlceras corneales o herida en el ojo."}, {"id": 11, "section": "vf", "q": "La afirmación \"Ch'ichi unquy\" significa infección ocular por mugre o cuerpo extraño."}, {"id": 12, "section": "vf", "q": "La afirmación \"Ch'ujchu ñawi unquy\" significa nistagmo o movimiento involuntario del ojo."}, {"id": 13, "section": "vf", "q": "La afirmación \"Ñawisa unquy\" significa ceguera total."}, {"id": 14, "section": "vf", "q": "La afirmación \"Ñawi siqsi\" significa picazón de ojos."}, {"id": 15, "section": "vf", "q": "La afirmación \"Ñawi ruphay\" significa ardor de ojos."}, {"id": 16, "section": "vf", "q": "La afirmación \"Nawi yaku phaway\" (o \"ñawi yaku phaway\") significa lagrimeo excesivo."}, {"id": 17, "section": "vf", "q": "La afirmación \"Ñawi llawsa\" significa lagaña o secreción ocular."}, {"id": 18, "section": "vf", "q": "La afirmación \"Inti k'anchay nanay\" se refiere a la fotofobia o molestia a la luz."}, {"id": 19, "section": "vf", "q": "La afirmación \"Ñawi qulana\" o \"llimphi\" corresponde al iris."}, {"id": 20, "section": "vf", "q": "La afirmación \"Ñawi ruru\" o \"liyun\" corresponde a la pupila."}, {"id": 21, "section": "vf", "q": "La afirmación \"Yuraq ñawi\" corresponde a la esclera (parte blanca del ojo)."}, {"id": 22, "section": "vf", "q": "La afirmación \"Ñawi qara\" o \"qara p'istuna\" corresponde al párpado."}, {"id": 24, "section": "vf", "q": "La afirmación \"Ñawip qichipran\" corresponde a las cejas."}, {"id": 25, "section": "vf", "q": "La afirmación \"Llawsa irqi\" corresponde a la glándula lagrimal."}, {"id": 26, "section": "vf", "q": "La afirmación \"K'illimsani\" corresponde a la córnea transparente."}, {"id": 27, "section": "vf", "q": "Makiwan ñawita sinchita qhaquna tiyan."}, {"id": 28, "section": "vf", "q": "Está prohibido tocarse el ojo con manos sucias (\"Ama ch'ichi makiwan ñawita llamkhankichu\")."}, {"id": 29, "section": "vf", "q": "\"Ruphasqa\" significa quemado (químico o térmico) en accidentes oculares."}, {"id": 30, "section": "vf", "q": "\"T'uqsisqa\" significa incisado, perforado o hincado."}, {"id": 31, "section": "vf", "q": "\"Khuchusqa\" significa cortado."}, {"id": 32, "section": "vf", "q": "\"Waqtasqa\" o \"p'anasqa\" significa golpeado o trauma ocular."}, {"id": 33, "section": "vf", "q": "\"Satisqa\" (o \"sat'isqa\") significa cuerpo extraño introducido en el ojo."}, {"id": 34, "section": "vf", "q": "El sufijo denominativo \"-cha\" aplicado a \"wasi\" da \"wasichay\" (construir una casa)."}, {"id": 35, "section": "vf", "q": "El sufijo adjetivo \"-ya\" aplicado a \"puka\" da \"pukayay\" (enrojecer)."}, {"id": 36, "section": "mc", "q": "¿Qué significa \"puka ñawi unquy\"?", "opts": ["Catarata", "Ojo seco", "Conjuntivitis (Ojo rojo)", "Glaucoma"]}, {"id": 37, "section": "mc", "q": "¿Qué significa \"q'uyu ñawi unquy\"?", "opts": ["Ceguera nocturna", "Catarata / Ojo nublado", "Astigmatismo", "Miopía"]}, {"id": 38, "section": "mc", "q": "¿Qué significa \"ch'aki ñawi unquy\"?", "opts": ["Ojo seco", "Conjuntivitis", "Úlcera corneal", "Estrabismo"]}, {"id": 39, "section": "mc", "q": "¿Cuál es el significado de \"tutalla qhawana unquy\"?", "opts": ["Ceguera total", "Ceguera nocturna", "Glaucoma", "Ojo rojo"]}, {"id": 40, "section": "mc", "q": "¿Qué significa \"p'akisqa qhaway unquy\"?", "opts": ["Miopía", "Hipermetropía", "Astigmatismo / Visión distorsionada", "Catarata"]}, {"id": 41, "section": "mc", "q": "¿Qué significa \"karullamanta qhawana unquy\"?", "opts": ["Miopía (Solo ve de cerca)", "Hipermetropía", "Presbicia", "Estrabismo"]}, {"id": 42, "section": "mc", "q": "¿Qué significa \"kayllallamanta qhawana unquy\"?", "opts": ["Miopía", "Hipermetropía / Presbicia (Solo ve de lejos)", "Ojo seco", "Conjuntivitis"]}, {"id": 43, "section": "mc", "q": "¿Qué significa \"wirp'a ñawi\" o \"q'iwi ñawi\"?", "opts": ["Glaucoma", "Estrabismo (Ojo desviado)", "Ceguera", "Catarata"]}, {"id": 44, "section": "mc", "q": "¿Qué es \"glaucoma unquy\"?", "opts": ["Presión ocular", "Infección por mugre", "Dolor de cabeza", "Lagrimeo"]}, {"id": 45, "section": "mc", "q": "¿Qué es \"t'uqu ñawi unquy\"?", "opts": ["Úlceras corneales / Herida en el ojo", "Pestaña caída", "Ceja poblada", "Iris pequeño"]}, {"id": 46, "section": "mc", "q": "¿Qué significa \"ch'ichi unquy\"?", "opts": ["Infección ocular por mugre/cuerpo extraño", "Ojo seco", "Catarata", "Miopía"]}, {"id": 47, "section": "mc", "q": "¿Qué es \"ch'ujchu ñawi unquy\"?", "opts": ["Nistagmo (Movimiento involuntario del ojo)", "Estrabismo", "Conjuntivitis", "Ceguera"]}, {"id": 48, "section": "mc", "q": "¿Qué significa \"ñawisa unquy\"?", "opts": ["Ceguera total", "Ojo rojo", "Astigmatismo", "Párpado caído"]}, {"id": 49, "section": "mc", "q": "¿Cómo se traduce \"Picazón de ojos\" en quechua?", "opts": ["Nawi ruphay", "Ñawi siqsi", "Ñawi llawsa", "Ñawi nanay"]}, {"id": 50, "section": "mc", "q": "¿Cómo se traduce \"Ardor de ojos\" en quechua?", "opts": ["Nawi ruphay", "Nawi yaku phaway", "Nawi siqsi", "Uma nanay"]}, {"id": 51, "section": "mc", "q": "¿Qué es \"ñawi yaku phaway\"?", "opts": ["Lagrimeo excesivo", "Secreción ocular", "Ardor", "Picazón"]}, {"id": 52, "section": "mc", "q": "¿Qué es \"ñawi llawsa\"?", "opts": ["Legaña / Secreción ocular", "Córnea", "Iris", "Párpado"]}, {"id": 53, "section": "mc", "q": "¿Qué significa \"Inti k'anchay nanay\"?", "opts": ["Dolor de cabeza", "Molestia a la luz / Fotofobia", "Ceguera nocturna", "Ojo seco"]}, {"id": 54, "section": "mc", "q": "En la anatomía del ojo, ¿qué es \"ñawi qulana\" o \"llimphi\"?", "opts": ["Pupila", "Iris", "Esclera", "Córnea"]}, {"id": 55, "section": "mc", "q": "En la anatomía del ojo, ¿qué es \"ñawi ruru\" o \"liyun\"?", "opts": ["Párpado", "Pupila", "Ceja", "Glándula lagrimal"]}, {"id": 56, "section": "mc", "q": "¿Qué significa \"yuraq ñawi\"?", "opts": ["Córnea", "Esclera", "Iris", "Pestaña"]}, {"id": 57, "section": "mc", "q": "¿Qué significa \"ñawi qara\" o \"qara p'istuna\"?", "opts": ["Párpado", "Ceja", "Pupila", "Esclera"]}, {"id": 59, "section": "mc", "q": "¿Qué significa \"ñawip qichipran\"?", "opts": ["Cejas", "Pestañas", "Párpado", "Córnea"]}, {"id": 60, "section": "mc", "q": "¿Qué significa \"llawsa irqi\"?", "opts": ["Glándula lagrimal", "Córnea", "Pupila", "Iris"]}, {"id": 61, "section": "mc", "q": "¿Qué es \"k'illimsani\"?", "opts": ["Córnea transparente", "Iris", "Esclera", "Párpado"]}, {"id": 62, "section": "mc", "q": "¿Qué significa \"ruphasqa\" en accidentes oculares?", "opts": ["Cortado", "Quemado (químico/térmico)", "Golpeado", "Perforado"]}, {"id": 63, "section": "mc", "q": "¿Qué significa \"t'uqsisqa\"?", "opts": ["Incisado / Perforado / Hincado", "Quemado", "Cortado", "Sano"]}, {"id": 64, "section": "mc", "q": "¿Qué significa \"khuchusqa\"?", "opts": ["Cortado", "Golpeado", "Quemado", "Perforado"]}, {"id": 65, "section": "mc", "q": "¿Qué significa \"waqtasqa\" o \"p'anasqa\"?", "opts": ["Quemado", "Cortado", "Golpeado (Trauma ocular)", "Hincado"]}, {"id": 66, "section": "mc", "q": "¿Qué significa \"sat'isqa\"?", "opts": ["Cuerpo extraño introducido", "Ojo seco", "Catarata", "Conjuntivitis"]}, {"id": 67, "section": "mc", "q": "¿Cómo se traduce \"¿Cómo estás?\" en la atención optométrica?", "opts": ["¿lmaynalla kachkanki?", "Machkha watayuq kanki?", "Ima sutiyki?", "Imapi llamk'anki?"]}, {"id": 68, "section": "mc", "q": "¿Qué significa \"Machkha watayuq kanki?\"", "opts": ["¿A qué te dedicas?", "¿Cuántos años tienes?", "¿Sabes leer?", "¿Cuál es tu nombre?"]}, {"id": 69, "section": "mc", "q": "¿Qué significa \"Nawiriy atinkichu?\" o \"Nawiriy yachankichu?\"", "opts": ["¿Dónde trabajas?", "¿Sabes leer?", "¿Tienes dinero?", "¿Te duele el ojo?"]}, {"id": 70, "section": "mc", "q": "¿Qué significa \"Kaypi tiyarinki\" o \"Kaypi chukurinki\"?", "opts": ["Ponte los lentes", "Siéntate aquí", "Levántate", "Mira la luz"]}, {"id": 71, "section": "mc", "q": "¿Qué significa \"Ama kuyurinkichu\"?", "opts": ["No te muevas por favor", "No parpadees", "Cierra los ojos", "Espera un momento"]}, {"id": 72, "section": "mc", "q": "¿Qué significa \"Chharpu\"?", "opts": ["Claro", "Borroso", "Sano", "Roto"]}, {"id": 73, "section": "mc", "q": "¿Qué significa el verbo derivado \"ñawichay\"?", "opts": ["Ensuciar el ojo", "Ver más claro / mejorar la vista / devolver la visión", "Cerrar los ojos", "Comprar lentes"]}, {"id": 74, "section": "mc", "q": "¿Qué significa el verbo derivado \"pukayay\"?", "opts": ["Blanquear", "Enrojecer", "Limpiar", "Endulzar"]}, {"id": 75, "section": "mc", "q": "¿Qué significa el verbo derivado \"llimphuchay\"?", "opts": ["Ensuciar", "Colorear de rojo", "Limpiar", "Adelantar"]}, {"id": 76, "section": "mc", "q": "¿Qué significa \"Kay chujas lintarpakun\"?", "opts": ["Estos lentes son buenos", "Estos lentes se han roto", "Estos lentes son baratos", "Estos lentes son caros"]}, {"id": 77, "section": "mc", "q": "¿Qué significa \"Nuqa kusa lentesta rantiyta munani\"?", "opts": ["Quiero comprarme lentes económicos", "Quiero comprarme lentes de calidad", "No tengo dinero", "Quiero lentes rojos"]}, {"id": 78, "section": "mc", "q": "¿Qué significa \"Tinkunakama\"?", "opts": ["Buenos días", "Hasta luego", "Gracias", "Por favor"]}, {"id": 79, "section": "mc", "q": "En la oración \"Ñuqa ch'aki ñawi unquywan kani\", ¿qué padece el sujeto?", "opts": ["Catarata", "Conjuntivitis", "Ojo seco", "Glaucoma"]}, {"id": 80, "section": "mc", "q": "¿Qué indica la instrucción \"Juk ñawiykita q'ipichay (wisk'ay)\"?", "opts": ["Tápate un ojo", "Mira arriba", "Cierra ambos ojos", "No te muevas"]}, {"id": 81, "section": "match", "blockTitle": "Conjunto A: Enfermedades y Condiciones Oculares (Ñawi Unquykuna)", "q": "Puka ñawi unquy", "opts": [{"key": "A", "text": "Catarata / Ojo nublado"}, {"key": "B", "text": "Conjuntivitis (Ojo rojo)"}, {"key": "C", "text": "Ceguera nocturna"}, {"key": "D", "text": "Ojo seco"}, {"key": "E", "text": "Miopía (Solo ve de cerca)"}]}, {"id": 82, "section": "match", "blockTitle": "Conjunto A: Enfermedades y Condiciones Oculares (Ñawi Unquykuna)", "q": "Q'uyu ñawi unquy", "opts": [{"key": "A", "text": "Catarata / Ojo nublado"}, {"key": "B", "text": "Conjuntivitis (Ojo rojo)"}, {"key": "C", "text": "Ceguera nocturna"}, {"key": "D", "text": "Ojo seco"}, {"key": "E", "text": "Miopía (Solo ve de cerca)"}]}, {"id": 83, "section": "match", "blockTitle": "Conjunto A: Enfermedades y Condiciones Oculares (Ñawi Unquykuna)", "q": "Ch'aki ñawi unquy", "opts": [{"key": "A", "text": "Catarata / Ojo nublado"}, {"key": "B", "text": "Conjuntivitis (Ojo rojo)"}, {"key": "C", "text": "Ceguera nocturna"}, {"key": "D", "text": "Ojo seco"}, {"key": "E", "text": "Miopía (Solo ve de cerca)"}]}, {"id": 84, "section": "match", "blockTitle": "Conjunto A: Enfermedades y Condiciones Oculares (Ñawi Unquykuna)", "q": "Tutalla qhawana unquy", "opts": [{"key": "A", "text": "Catarata / Ojo nublado"}, {"key": "B", "text": "Conjuntivitis (Ojo rojo)"}, {"key": "C", "text": "Ceguera nocturna"}, {"key": "D", "text": "Ojo seco"}, {"key": "E", "text": "Miopía (Solo ve de cerca)"}]}, {"id": 85, "section": "match", "blockTitle": "Conjunto A: Enfermedades y Condiciones Oculares (Ñawi Unquykuna)", "q": "Karullamanta qhawana unquy", "opts": [{"key": "A", "text": "Catarata / Ojo nublado"}, {"key": "B", "text": "Conjuntivitis (Ojo rojo)"}, {"key": "C", "text": "Ceguera nocturna"}, {"key": "D", "text": "Ojo seco"}, {"key": "E", "text": "Miopía (Solo ve de cerca)"}]}, {"id": 86, "section": "match", "blockTitle": "Conjunto A: Enfermedades y Condiciones Oculares (Ñawi Unquykuna)", "q": "P'akisqa qhaway unquy", "opts": [{"key": "F", "text": "Astigmatismo / Visión distorsionada"}, {"key": "G", "text": "Estrabismo (Ojo desviado)"}, {"key": "H", "text": "Hipermetropía / Presbicia"}, {"key": "I", "text": "Presión ocular"}, {"key": "J", "text": "Úlceras corneales / Herida en el ojo"}]}, {"id": 87, "section": "match", "blockTitle": "Conjunto A: Enfermedades y Condiciones Oculares (Ñawi Unquykuna)", "q": "Kayllallamanta qhawana unquy", "opts": [{"key": "F", "text": "Astigmatismo / Visión distorsionada"}, {"key": "G", "text": "Estrabismo (Ojo desviado)"}, {"key": "H", "text": "Hipermetropía / Presbicia"}, {"key": "I", "text": "Presión ocular"}, {"key": "J", "text": "Úlceras corneales / Herida en el ojo"}]}, {"id": 88, "section": "match", "blockTitle": "Conjunto A: Enfermedades y Condiciones Oculares (Ñawi Unquykuna)", "q": "Wirp'a ñawi / q'iwi ñawi", "opts": [{"key": "F", "text": "Astigmatismo / Visión distorsionada"}, {"key": "G", "text": "Estrabismo (Ojo desviado)"}, {"key": "H", "text": "Hipermetropía / Presbicia"}, {"key": "I", "text": "Presión ocular"}, {"key": "J", "text": "Úlceras corneales / Herida en el ojo"}]}, {"id": 89, "section": "match", "blockTitle": "Conjunto A: Enfermedades y Condiciones Oculares (Ñawi Unquykuna)", "q": "Glaucoma unquy", "opts": [{"key": "F", "text": "Astigmatismo / Visión distorsionada"}, {"key": "G", "text": "Estrabismo (Ojo desviado)"}, {"key": "H", "text": "Hipermetropía / Presbicia"}, {"key": "I", "text": "Presión ocular"}, {"key": "J", "text": "Úlceras corneales / Herida en el ojo"}]}, {"id": 90, "section": "match", "blockTitle": "Conjunto A: Enfermedades y Condiciones Oculares (Ñawi Unquykuna)", "q": "T'uqu ñawi unquy", "opts": [{"key": "F", "text": "Astigmatismo / Visión distorsionada"}, {"key": "G", "text": "Estrabismo (Ojo desviado)"}, {"key": "H", "text": "Hipermetropía / Presbicia"}, {"key": "I", "text": "Presión ocular"}, {"key": "J", "text": "Úlceras corneales / Herida en el ojo"}]}, {"id": 91, "section": "match", "blockTitle": "Conjunto B: Síntomas, Anatomía y Comandos Optométricos", "q": "Ñawi siqsi", "opts": [{"key": "A", "text": "Picazón de ojos"}, {"key": "B", "text": "Ardor de ojos"}, {"key": "C", "text": "Legaña / Secreción ocular"}, {"key": "D", "text": "Iris"}, {"key": "E", "text": "Pupila"}]}, {"id": 92, "section": "match", "blockTitle": "Conjunto B: Síntomas, Anatomía y Comandos Optométricos", "q": "Ñawi ruphay", "opts": [{"key": "A", "text": "Picazón de ojos"}, {"key": "B", "text": "Ardor de ojos"}, {"key": "C", "text": "Legaña / Secreción ocular"}, {"key": "D", "text": "Iris"}, {"key": "E", "text": "Pupila"}]}, {"id": 93, "section": "match", "blockTitle": "Conjunto B: Síntomas, Anatomía y Comandos Optométricos", "q": "Ñawi llawsa", "opts": [{"key": "A", "text": "Picazón de ojos"}, {"key": "B", "text": "Ardor de ojos"}, {"key": "C", "text": "Legaña / Secreción ocular"}, {"key": "D", "text": "Iris"}, {"key": "E", "text": "Pupila"}]}, {"id": 94, "section": "match", "blockTitle": "Conjunto B: Síntomas, Anatomía y Comandos Optométricos", "q": "Ñawi qulana / llimphi", "opts": [{"key": "A", "text": "Picazón de ojos"}, {"key": "B", "text": "Ardor de ojos"}, {"key": "C", "text": "Legaña / Secreción ocular"}, {"key": "D", "text": "Iris"}, {"key": "E", "text": "Pupila"}]}, {"id": 95, "section": "match", "blockTitle": "Conjunto B: Síntomas, Anatomía y Comandos Optométricos", "q": "Ñawi ruru / liyun", "opts": [{"key": "A", "text": "Picazón de ojos"}, {"key": "B", "text": "Ardor de ojos"}, {"key": "C", "text": "Legaña / Secreción ocular"}, {"key": "D", "text": "Iris"}, {"key": "E", "text": "Pupila"}]}, {"id": 96, "section": "match", "blockTitle": "Conjunto B: Síntomas, Anatomía y Comandos Optométricos", "q": "Yuraq ñawi", "opts": [{"key": "F", "text": "Esclera"}, {"key": "G", "text": "Pestañas"}, {"key": "H", "text": "Córnea transparente"}, {"key": "I", "text": "Siéntate aquí"}, {"key": "J", "text": "No te muevas por favor"}]}, {"id": 98, "section": "match", "blockTitle": "Conjunto B: Síntomas, Anatomía y Comandos Optométricos", "q": "K'illimsani", "opts": [{"key": "F", "text": "Esclera"}, {"key": "G", "text": "Pestañas"}, {"key": "H", "text": "Córnea transparente"}, {"key": "I", "text": "Siéntate aquí"}, {"key": "J", "text": "No te muevas por favor"}]}, {"id": 99, "section": "match", "blockTitle": "Conjunto B: Síntomas, Anatomía y Comandos Optométricos", "q": "Kaypi tiyarinki", "opts": [{"key": "F", "text": "Esclera"}, {"key": "G", "text": "Pestañas"}, {"key": "H", "text": "Córnea transparente"}, {"key": "I", "text": "Siéntate aquí"}, {"key": "J", "text": "No te muevas por favor"}]}, {"id": 100, "section": "match", "blockTitle": "Conjunto B: Síntomas, Anatomía y Comandos Optométricos", "q": "Ama kuyurinkichu", "opts": [{"key": "F", "text": "Esclera"}, {"key": "G", "text": "Pestañas"}, {"key": "H", "text": "Córnea transparente"}, {"key": "I", "text": "Siéntate aquí"}, {"key": "J", "text": "No te muevas por favor"}]}, {"id": 101, "section": "match", "blockTitle": "Conjunto C: Verbos Derivados y Expresiones Optométricas", "q": "ñawichay", "opts": [{"key": "A", "text": "Ver más claro / mejorar la vista / devolver la visión"}, {"key": "B", "text": "Enrojecer (volverse rojo)"}, {"key": "C", "text": "Limpiar"}, {"key": "D", "text": "Construir una casa"}, {"key": "E", "text": "Borroso"}]}, {"id": 102, "section": "match", "blockTitle": "Conjunto C: Verbos Derivados y Expresiones Optométricas", "q": "pukayay", "opts": [{"key": "A", "text": "Ver más claro / mejorar la vista / devolver la visión"}, {"key": "B", "text": "Enrojecer (volverse rojo)"}, {"key": "C", "text": "Limpiar"}, {"key": "D", "text": "Construir una casa"}, {"key": "E", "text": "Borroso"}]}, {"id": 103, "section": "match", "blockTitle": "Conjunto C: Verbos Derivados y Expresiones Optométricas", "q": "llimphuchay", "opts": [{"key": "A", "text": "Ver más claro / mejorar la vista / devolver la visión"}, {"key": "B", "text": "Enrojecer (volverse rojo)"}, {"key": "C", "text": "Limpiar"}, {"key": "D", "text": "Construir una casa"}, {"key": "E", "text": "Borroso"}]}, {"id": 104, "section": "match", "blockTitle": "Conjunto C: Verbos Derivados y Expresiones Optométricas", "q": "wasichay", "opts": [{"key": "A", "text": "Ver más claro / mejorar la vista / devolver la visión"}, {"key": "B", "text": "Enrojecer (volverse rojo)"}, {"key": "C", "text": "Limpiar"}, {"key": "D", "text": "Construir una casa"}, {"key": "E", "text": "Borroso"}]}, {"id": 105, "section": "match", "blockTitle": "Conjunto C: Verbos Derivados y Expresiones Optométricas", "q": "chharpu", "opts": [{"key": "A", "text": "Ver más claro / mejorar la vista / devolver la visión"}, {"key": "B", "text": "Enrojecer (volverse rojo)"}, {"key": "C", "text": "Limpiar"}, {"key": "D", "text": "Construir una casa"}, {"key": "E", "text": "Borroso"}]}, {"id": 106, "section": "match", "blockTitle": "Conjunto C: Verbos Derivados y Expresiones Optométricas", "q": "p'akikuqtin", "opts": [{"key": "F", "text": "Si se rompe / al romperse"}, {"key": "G", "text": "Tienes que hacerte gotear estas gotas"}, {"key": "H", "text": "Te debes frotar este ungüento"}, {"key": "I", "text": "Vas a tomar estas píldoras"}, {"key": "J", "text": "Hasta luego"}]}, {"id": 107, "section": "match", "blockTitle": "Conjunto C: Verbos Derivados y Expresiones Optométricas", "q": "Kay sut'uchinawan sut'uchikunki", "opts": [{"key": "F", "text": "Si se rompe / al romperse"}, {"key": "G", "text": "Tienes que hacerte gotear estas gotas"}, {"key": "H", "text": "Te debes frotar este ungüento"}, {"key": "I", "text": "Vas a tomar estas píldoras"}, {"key": "J", "text": "Hasta luego"}]}, {"id": 108, "section": "match", "blockTitle": "Conjunto C: Verbos Derivados y Expresiones Optométricas", "q": "Kay jawinawan jawikunki", "opts": [{"key": "F", "text": "Si se rompe / al romperse"}, {"key": "G", "text": "Tienes que hacerte gotear estas gotas"}, {"key": "H", "text": "Te debes frotar este ungüento"}, {"key": "I", "text": "Vas a tomar estas píldoras"}, {"key": "J", "text": "Hasta luego"}]}, {"id": 109, "section": "match", "blockTitle": "Conjunto C: Verbos Derivados y Expresiones Optométricas", "q": "Kay traganasta upyaykunki", "opts": [{"key": "F", "text": "Si se rompe / al romperse"}, {"key": "G", "text": "Tienes que hacerte gotear estas gotas"}, {"key": "H", "text": "Te debes frotar este ungüento"}, {"key": "I", "text": "Vas a tomar estas píldoras"}, {"key": "J", "text": "Hasta luego"}]}, {"id": 110, "section": "match", "blockTitle": "Conjunto C: Verbos Derivados y Expresiones Optométricas", "q": "Tinkunakama", "opts": [{"key": "F", "text": "Si se rompe / al romperse"}, {"key": "G", "text": "Tienes que hacerte gotear estas gotas"}, {"key": "H", "text": "Te debes frotar este ungüento"}, {"key": "I", "text": "Vas a tomar estas píldoras"}, {"key": "J", "text": "Hasta luego"}]}, {"id": 111, "section": "fill", "q": "La expresión en quechua para referirse a la \"conjuntivitis\" u ojo rojo es: _______________________________"}, {"id": 112, "section": "fill", "q": "La condición visual conocida como catarata u ojo nublado se denomina: _______________________________"}, {"id": 113, "section": "fill", "q": "El término en quechua para referirse al \"ojo seco\" es: _______________________________"}, {"id": 114, "section": "fill", "q": "La ceguera nocturna se traduce en los términos médicos como: _______________________________"}, {"id": 115, "section": "fill", "q": "El astigmatismo o visión distorsionada se denomina en quechua: _______________________________"}, {"id": 116, "section": "fill", "q": "La miopía (solo ve de cerca) se expresa correctamente como: _______________________________"}, {"id": 117, "section": "fill", "q": "La hipermetropía o presbicia se traduce en las lecciones como: _______________________________"}, {"id": 118, "section": "fill", "q": "El estrabismo u ojo desviado se nombra en quechua como: _______________________________"}, {"id": 119, "section": "fill", "q": "La presión ocular o glaucoma se conoce como: _______________________________"}, {"id": 120, "section": "fill", "q": "Las úlceras corneales o herida en el ojo se denominan: _______________________________"}, {"id": 121, "section": "fill", "q": "La infección ocular por mugre o cuerpo extraño se llama: _______________________________"}, {"id": 122, "section": "fill", "q": "El nistagmo (movimiento involuntario del ojo) se expresa como: _______________________________"}, {"id": 123, "section": "fill", "q": "La ceguera total se traduce en las lecciones de optometría como: _______________________________"}, {"id": 124, "section": "fill", "q": "El síntoma de \"picazón de ojos\" se nombra en quechua como: _______________________________"}, {"id": 125, "section": "fill", "q": "El síntoma de \"ardor de ojos\" se escribe en las lecciones como: _______________________________"}, {"id": 126, "section": "fill", "q": "La secreción ocular o lagaña se denomina en quechua: _______________________________"}, {"id": 127, "section": "fill", "q": "La fotofobia o molestia a la luz se traduce como: _______________________________"}, {"id": 128, "section": "fill", "q": "En la anatomía ocular externa, el iris se conoce en quechua como: _______________________________"}, {"id": 129, "section": "fill", "q": "La pupila se traduce en el vocabulario del ojo como: _______________________________"}, {"id": 130, "section": "fill", "q": "La esclera o parte blanca del ojo se denomina: _______________________________"}, {"id": 131, "section": "fill", "q": "El párpado se expresa en las lecciones como: _______________________________"}, {"id": 132, "section": "fill", "q": "Las pestañas se nombran en quechua como: _______________________________"}, {"id": 133, "section": "fill", "q": "Las cejas se traducen como: _______________________________"}, {"id": 134, "section": "fill", "q": "La córnea transparente se conoce como: _______________________________"}, {"id": 135, "section": "fill", "q": "El accidente ocular de tipo \"quemado\" (químico/térmico) se denomina: _______________________________"}, {"id": 136, "section": "fill", "q": "Un ojo perforado, incisado o hincado se traduce en los accidentes como: _______________________________"}, {"id": 137, "section": "fill", "q": "Un corte en el ojo (\"cortado\") se nombra en quechua como: _______________________________"}, {"id": 138, "section": "fill", "q": "El trauma o golpe ocular (\"golpeado\") se expresa como: _______________________________"}, {"id": 139, "section": "fill", "q": "El verbo derivado que significa ver más claro o mejorar la vista es: _______________________________"}, {"id": 140, "section": "fill", "q": "La despedida formal en quechua utilizada al finalizar la atención optométrica es: _______________________________"}];
+
+    // Algoritmo Fisher-Yates para mezcla aleatoria en cada carga/actualización
+    function shuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderStaticPractice() {
+      const container = document.getElementById("practice-container");
+      const randomized = shuffle(QUESTIONS);
+      const letters = ["a", "b", "c", "d"];
+
+      const html = randomized.map((item, idx) => {
+        const num = idx + 1;
+
+        if (item.section === "vf") {
+          return `
+            <article class="q-item">
+              <div class="q-top">
+                <div class="q-statement"><span class="q-num">${num}.</span> ${escapeHtml(item.q)}</div>
+                <span class="q-type-tag">Falso / Verdadero</span>
+              </div>
+              <div class="vf-options">
+                <span><span class="opt-box"></span>Verdadero (V)</span>
+                <span><span class="opt-box"></span>Falso (F)</span>
+              </div>
+            </article>`;
+        }
+
+        if (item.section === "mc") {
+          const opts = shuffle(item.opts);
+          const optsHtml = opts.map((opt, i) => `
+            <div><span class="opt-box"></span><strong>${letters[i]})</strong> ${escapeHtml(opt)}</div>
+          `).join("");
+          return `
+            <article class="q-item">
+              <div class="q-top">
+                <div class="q-statement"><span class="q-num">${num}.</span> ${escapeHtml(item.q)}</div>
+                <span class="q-type-tag">Selección Múltiple</span>
+              </div>
+              <div class="mc-options">${optsHtml}</div>
+            </article>`;
+        }
+
+        if (item.section === "match") {
+          const optsHtml = item.opts.map(opt => `
+            <div><span class="opt-box"></span><strong>${escapeHtml(opt.key)})</strong> ${escapeHtml(opt.text)}</div>
+          `).join("");
+          return `
+            <article class="q-item">
+              <div class="q-top">
+                <div class="q-statement"><span class="q-num">${num}.</span> Relacione el término: <strong>"${escapeHtml(item.q)}"</strong></div>
+                <span class="q-type-tag">Pareamiento</span>
+              </div>
+              <div class="match-options">${optsHtml}</div>
+            </article>`;
+        }
+
+        // section === "fill"
+        const cleanPrompt = item.q.replace(/_+/g, "").trim();
+        return `
+          <article class="q-item">
+            <div class="q-top">
+              <div class="q-statement"><span class="q-num">${num}.</span> ${escapeHtml(cleanPrompt)}</div>
+              <span class="q-type-tag">Complemento</span>
+            </div>
+            <div class="fill-line">Respuesta: <span class="fill-blank"></span></div>
+          </article>`;
+      }).join("");
+
+      container.innerHTML = html;
+    }
+
+    // Ejecutar inmediatamente al cargar la página (estático, sin campos interactivos)
+    renderStaticPractice();
+  </script>
+</body>
+</html>
